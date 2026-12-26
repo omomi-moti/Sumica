@@ -46,7 +46,7 @@ push 前にテストが通ること。GitHub Actions で同じテストが走る
 - 汚れ・通知・ごみの日の計算は `Engine/` に置く。View・ViewModel・描画層に書かない。
 - 画面と通知の文言は `Shared/Copy.swift` に集める。
 - 運用しながら変える値は `Engine/Tuning.swift` に置く。
-- 区画は**長方形のみ**。1部屋あたり最大5区画。最小タップ領域は 44pt 四方以上。
+- 区画は**長方形のみ**。1部屋あたり最大6区画。最小タップ領域は 44pt 四方以上。
 - 保存する項目を足すときは、`init(from:)` に `?? 既定値` で足す。`init(from:)` のない部屋の記録には Optional で足す。守らないと以前の記録を読めなくなる（[docs/architecture.md](docs/architecture.md) §5）。
 
 ## ドキュメント
