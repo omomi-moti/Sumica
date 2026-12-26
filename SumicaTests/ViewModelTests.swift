@@ -101,4 +101,16 @@ struct ViewModelTests {
         model.endAway()
         guard case .question = model.card else { Issue.record("問いに戻らない"); return }
     }
+
+    // MARK: - はじめて使うとき
+
+    @Test func 断ったら前に入れていた朝の通知も切る() async throws {
+        settings.isNotificationOn = true
+        let clock = hand.clock, store = try RoomStore(repository: InMemoryRoomRepository(), settings: settings, clock: clock)
+        let garage = try GarageStore(repository: InMemoryGarageRepository(), settings: settings, clock: clock)
+        let model = OnboardingViewModel(room: store, settings: settings, notifications: NotificationService(room: store, garage: garage, settings: settings, clock: clock), stage: stage)
+        model.finish(wantsNotification: false)
+        try await Task.sleep(for: .milliseconds(50))
+        #expect(!settings.isNotificationOn)
+    }
 }
