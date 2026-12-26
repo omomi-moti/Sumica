@@ -178,7 +178,7 @@ final class RoomModel {
         furniture.compactMap { $0.surfaceHeight(x, z) }.max()
     }
 
-    /// モップの頭を置いても、どの家具にもめり込まない高さ
+    /// 道具の頭を置いても、どの家具にもめり込まない高さ
     func clearance(_ x: Float, _ z: Float) -> Float {
         let reach = MopPath.head.x / 2
         var top = Self.dustHeight

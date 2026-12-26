@@ -103,7 +103,7 @@ extension Furniture {
         return solids.filter { !$0.isThin }.compactMap { $0.top(p.x, p.y) }.filter { $0 <= (base ?? highest) + 0.35 }.max() ?? base
     }
 
-    /// モップがぶつかる高さ。葉や傘のように、足元より外へ張り出した部分は数えない
+    /// 掃除道具がぶつかる高さ。葉や傘のように、足元より外へ張り出した部分は数えない
     func obstacleHeight(_ x: Float, _ z: Float) -> Float? {
         guard !kind.isFlat else { return nil }
         let p = local(x, z), half = kind.footprint / 2

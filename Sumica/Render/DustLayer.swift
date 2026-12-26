@@ -4,7 +4,7 @@ import UIKit
 import simd
 
 /// 1区画ぶんの埃の膜。
-/// 指やモップが通った場所をマスクに記録し、テクスチャとして床に貼る。
+/// 指や道具が通った場所をマスクに記録し、テクスチャとして床に貼る。
 final class DustLayer {
     let columns: Int
     let rows: Int

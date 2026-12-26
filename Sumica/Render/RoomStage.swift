@@ -128,16 +128,20 @@ final class RoomStage {
     var flakes: [Flake] = []
     var sparkles: [Sparkle] = []
     var confetti: [Confetti: MeshResource] = [:]
-    let mop = Entity()
-    let mopHead = Entity()
-    var mopHeading: Float = 0
+    var tool = CleaningTool.mop
+    var toolParts: [CleaningTool: [Entity]] = [:]
+    let toolBody = Entity()
+    let toolHead = Entity()
+    var toolHeading: Float = 0
+    /// スポンジが輪を描く角度
+    var scrubTurn: Float = 0
     /// 別の場所から経路に入ったときのずれ。すぐ 0 になる
-    var mopOffset: SIMD3<Float> = .zero
+    var toolOffset: SIMD3<Float> = .zero
     /// 掃除中の道のり。家具をよける計算が重いので、始めるときに一度だけ求める
     var sessionPath: [MopStep] = []
-    var mopScale: Float = 0
-    var mopTarget: SIMD3<Float> = .zero
-    var mopVelocity: SIMD3<Float> = .zero
+    var toolScale: Float = 0
+    var toolTarget: SIMD3<Float> = .zero
+    var toolVelocity: SIMD3<Float> = .zero
     var stroke: Stroke?
     /// 「終わった」を押してから弾けるまで
     nonisolated static let gatherSeconds = 0.95
@@ -172,7 +176,7 @@ final class RoomStage {
     var isReady: Bool { warmUpFrames == 0 }
 
     var currentZoom: Float { zoom }
-    /// 拭き取る半径。縁がぼけるので、見える跡の幅はモップの頭（46cm）とほぼ同じになる
+    /// 拭き取る半径。縁がぼけるので、見える跡の幅は道具の頭（46cm）とほぼ同じになる
     let brushRadius: Float = 0.28
     private var tileColors: [AreaKind: RGB] = [:]
     private let dt60: Float = 1 / 60
@@ -230,7 +234,7 @@ final class RoomStage {
         let size: Float
     }
 
-    /// モップの一筆。指で拭くときと、経路をなぞるときの両方で使う
+    /// 道具の一筆。指で拭くときと、経路をなぞるときの両方で使う
     enum Stroke {
         case finger(AreaKind, last: SIMD3<Float>?)
         case route(AreaKind, points: [MopStep], elapsed: Float, duration: Float, index: Int, finishes: Bool)
@@ -276,7 +280,7 @@ final class RoomStage {
         shockwave.isEnabled = false
         shockwave.orientation = simd_quatf(angle: -.pi / 2, axis: [1, 0, 0])
         setUpLights()
-        setUpMop()
+        setUpTools()
         buildSparkleMesh()
         garage.onMoment = { [weak self] in self?.handle($0) }
         attachModel()
@@ -312,7 +316,7 @@ final class RoomStage {
         ))
         hud.anchors = hud.anchors.filter { model.zones[$0.key] != nil }
         setUpZones()
-        model.root.addChild(mop)
+        model.root.addChild(toolBody)
         model.root.addChild(ring)
         buildTiles()
     }
@@ -596,7 +600,7 @@ final class RoomStage {
             for part in piece.parts { part.apply(level: 0, clay: 0, flash: piece.flash) }
         }
         tickFurniture(dt)
-        tickMop(dt)
+        tickTool(dt)
         tickFlakes(dt)
         ball.tick(dt, beat: beat(), isCalm: reduceMotion)
         tickSparkles(dt)
@@ -604,7 +608,7 @@ final class RoomStage {
         placeCat()
         cat.tick(
             dt, isPresent: mode == .live && !isRemodeling && shot != .plan && !isInGarage, camera: camera.position,
-            watching: sessionKind != nil && mop.isEnabled ? mop.position : nil, isCalm: reduceMotion
+            watching: sessionKind != nil && toolBody.isEnabled ? toolBody.position : nil, isCalm: reduceMotion
         )
         tickAnchors()
 
