@@ -16,12 +16,14 @@ final class SettingsStore {
     /// 家を空ける期間。過ぎた分も、汚れとごみを止めて数えるために残す
     private(set) var aways: [OffPeriod] { didSet { save((try? JSONEncoder().encode(aways)) ?? Data(), .aways) } }
     var isMuted: Bool { didSet { save(isMuted, .songMuted) } }
+    /// 掃除中の曲。nil なら時間に合わせる
+    var music: MusicMood? { didSet { save(music?.rawValue ?? "", .music) } }
 
     /// 通知を組み直すために使う
     @ObservationIgnored var onChange: () -> Void = {}
     @ObservationIgnored private let defaults: UserDefaults
 
-    private enum Key: String { case pace, notificationOn, notificationHour, notificationMinute, songMuted, aways }
+    private enum Key: String { case pace, notificationOn, notificationHour, notificationMinute, songMuted, music, aways }
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -31,6 +33,7 @@ final class SettingsStore {
         notificationTime = ClockTime(hour: defaults.integer(forKey: Key.notificationHour.rawValue), minute: defaults.integer(forKey: Key.notificationMinute.rawValue))
         aways = defaults.data(forKey: Key.aways.rawValue).flatMap { try? JSONDecoder().decode([OffPeriod].self, from: $0) } ?? []
         isMuted = defaults.bool(forKey: Key.songMuted.rawValue)
+        music = defaults.string(forKey: Key.music.rawValue).flatMap(MusicMood.init)
     }
 
     // MARK: - しばらく休む
@@ -52,7 +55,7 @@ final class SettingsStore {
 
     private func save(_ value: Any, _ key: Key) {
         defaults.set(value, forKey: key.rawValue)
-        // 曲の音は、通知の中身に関わらない
-        if key != .songMuted { onChange() }
+        // 曲は、通知の中身に関わらない
+        if key != .songMuted, key != .music { onChange() }
     }
 }
