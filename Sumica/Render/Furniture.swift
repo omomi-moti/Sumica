@@ -11,6 +11,7 @@ extension AreaKind {
         case .desk: 0.84
         case .floor: 0.06
         case .bed: 0.54
+        case .kitchen: 0.86
         case .bath, .toilet: 0.66
         }
     }
