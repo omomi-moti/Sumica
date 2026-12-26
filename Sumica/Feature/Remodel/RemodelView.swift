@@ -131,12 +131,7 @@ private struct RemodelCard: View {
 
     private var zones: some View {
         VStack(alignment: .leading, spacing: 14) {
-            // 標準の大きさなら5つが並ぶ。それより大きいと名前が入らないので、横に流す
-            if typeSize > .large {
-                ScrollView(.horizontal) { zoneChips(fits: false).padding(.horizontal, 16) }.scrollIndicators(.hidden)
-            } else {
-                zoneChips(fits: true).padding(.horizontal, 16)
-            }
+            ScrollView(.horizontal) { zoneChips.padding(.horizontal, 16) }.scrollIndicators(.hidden)
             ScrollView(.horizontal) {
                 HStack(spacing: 8) {
                     ForEach(RoomLayout.Preset.allCases) { preset in
@@ -159,13 +154,14 @@ private struct RemodelCard: View {
         }
     }
 
-    private func zoneChips(fits: Bool) -> some View {
+    /// 6つを1列に縮めると名前が読めないので、横に流す
+    private var zoneChips: some View {
         HStack(spacing: 6) {
             ForEach(AreaKind.allCases, id: \.self) { kind in
                 let isOn = remodel.layout.zone(kind) != nil
                 Button { remodel.toggleZone(kind) } label: {
-                    ChipLabel(symbol: isOn ? "checkmark" : "plus", name: kind.displayName, fits: fits)
-                        .frame(minWidth: fits ? nil : 64, maxWidth: fits ? .infinity : nil, minHeight: 60)
+                    ChipLabel(symbol: isOn ? "checkmark" : "plus", name: kind.displayName, fits: false)
+                        .frame(minWidth: 64, minHeight: 60)
                         .foregroundStyle(isOn ? Palette.tile(for: kind).labelColor : .primary)
                         .background(isOn ? Palette.tile(for: kind).color : .softFill, in: .rect(cornerRadius: 18))
                 }
@@ -433,7 +429,9 @@ private struct ZoneEditor: View {
                     .monospacedDigit()
                     .fixedSize()
                     .tagSurface()
-                    .offset(x: isWidth ? -10 : 30, y: isWidth ? 8 : 0)
+                    // 幅の数字は壁に沿って縦に書く。横に書くと、壁ぎわの区画の名前に重なる
+                    .rotationEffect(.degrees(isWidth ? 90 : 0))
+                    .offset(x: isWidth ? 0 : 30, y: isWidth ? 20 : 0)
             }
             .contentShape(Rectangle())
             .gesture(
