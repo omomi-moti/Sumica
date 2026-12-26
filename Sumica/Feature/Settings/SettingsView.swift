@@ -4,7 +4,6 @@ struct SettingsView: View {
     @State var model: SettingsViewModel
     let open: (AppViewModel.Sheet) -> Void
     @State private var isConfirmingReset = false
-    @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo: .body) private var iconWidth: CGFloat = 26
 
     var body: some View {
@@ -13,6 +12,7 @@ struct SettingsView: View {
                 SheetTitle(title: Copy.settings)
                 schedules
                 pace
+                music
                 VStack(spacing: 0) {
                     row(Copy.timeTravel, symbol: "clock.arrow.circlepath") { model.openTimeTravel() }
                     Divider()
@@ -23,7 +23,7 @@ struct SettingsView: View {
             .padding(.top, 10)
         }
         .scrollBounceBehavior(.basedOnSize)
-        .presentationDetents(typeSize.isAccessibilitySize ? [.large] : [.height(640), .large])
+        .presentationDetents([.large])
         .presentationDragIndicator(.visible)
         .confirmationDialog(Copy.resetTitle, isPresented: $isConfirmingReset, titleVisibility: .visible) {
             Button(Copy.resetConfirm, role: .destructive) { model.reset() }
@@ -66,23 +66,43 @@ struct SettingsView: View {
             Text(Copy.paceTitle).font(.ui(18))
             ButtonRow(spacing: 8) {
                 ForEach(Copy.paces, id: \.value) { option in
-                    let isSelected = model.pace == option.value
-                    Button { model.pace = option.value } label: {
-                        Text(option.label)
-                            .font(.ui(15))
-                            .foregroundStyle(isSelected ? Palette.ink.color : .primary)
-                            .frame(maxWidth: .infinity, minHeight: 52)
-                            .background(isSelected ? AnyShapeStyle(Palette.warmth.color) : AnyShapeStyle(Color.softFill), in: .rect(cornerRadius: 18))
-                            .contentShape(.rect(cornerRadius: 18))
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(isSelected ? .isSelected : [])
+                    choice(option.label, isSelected: model.pace == option.value) { model.pace = option.value }
                 }
             }
             .sensoryFeedback(.selection, trigger: model.pace)
             Text(model.paceNote).font(.ui(13)).foregroundStyle(Color.note).contentTransition(.numericText())
         }
         .animation(.snappy, value: model.pace)
+    }
+
+    private var music: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(Copy.musicTitle).font(.ui(18))
+            VStack(spacing: 8) {
+                choice(Copy.musicByTime, isSelected: model.music == nil) { model.music = nil }
+                ButtonRow(spacing: 8) {
+                    ForEach(MusicMood.allCases, id: \.self) { mood in
+                        choice(Copy.mood(mood), isSelected: model.music == mood) { model.music = mood }
+                    }
+                }
+            }
+            .sensoryFeedback(.selection, trigger: model.music)
+            Text(model.musicNote).font(.ui(13)).foregroundStyle(Color.note)
+        }
+        .animation(.snappy, value: model.music)
+    }
+
+    private func choice(_ label: String, isSelected: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(label)
+                .font(.ui(15))
+                .foregroundStyle(isSelected ? Palette.ink.color : .primary)
+                .frame(maxWidth: .infinity, minHeight: 52)
+                .background(isSelected ? AnyShapeStyle(Palette.warmth.color) : AnyShapeStyle(Color.softFill), in: .rect(cornerRadius: 18))
+                .contentShape(.rect(cornerRadius: 18))
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     private var reset: some View {

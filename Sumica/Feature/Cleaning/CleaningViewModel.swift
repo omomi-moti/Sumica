@@ -17,6 +17,8 @@ final class CleaningViewModel {
     /// 鳴っている楽器の数
     private(set) var instruments = 0
     private(set) var isComparing = false
+    /// 掃除を始めたときに決め、終わるまで変えない
+    private(set) var mood: MusicMood = .day
 
     /// 途中でやめたときだけ、伝える言葉を渡す
     @ObservationIgnored var onClose: (String?) -> Void = { _ in }
@@ -62,7 +64,8 @@ final class CleaningViewModel {
         stage.beginSession(kind)
         // 区画と日付を種にするので、同じ場所でも日ごとに違う曲になる
         let day = clock.now.dayKey
-        sound.startSong(seed: "\(kind.rawValue)-\(day)", key: Song.key(for: kind.rawValue))
+        mood = settings.music ?? .at(hour: clock.hour)
+        sound.startSong(mood, seed: "\(kind.rawValue)-\(day)", key: Song.key(for: kind.rawValue), startedAt: startedAt)
         // 置いたまま掃除するので、画面を消さない
         UIApplication.shared.isIdleTimerDisabled = true
         ticker = Task {
@@ -77,11 +80,11 @@ final class CleaningViewModel {
     private func advance() {
         guard phase == .cleaning else { return }
         let elapsed = clock.realNow.timeIntervalSince(startedAt)
-        let gains = CleaningPace.layerGains(at: elapsed)
+        let gains = CleaningPace.layerGains(at: elapsed, bar: mood.secondsPerBar)
         sound.setGains(gains)
         let count = gains.count { $0 > 0 }
         if count != instruments { withAnimation(.spring(duration: 0.4, bounce: 0.4)) { instruments = count } }
-        guard CleaningPace.strokeCount(at: elapsed) > strokes else { return }
+        guard CleaningPace.strokeCount(at: elapsed, bar: mood.secondsPerBar) > strokes else { return }
         strokes += 1
         stage.advanceSession(
             stroke: strokes, of: CleaningPace.strokes.count, limit: Float(CleaningPace.limit)

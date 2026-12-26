@@ -47,7 +47,7 @@ struct CleaningView: View {
                 .padding(.trailing, -8)
             }
             HStack(spacing: 12) {
-                InstrumentMeter(count: model.instruments)
+                InstrumentMeter(count: model.instruments, secondsPerBeat: model.mood.secondsPerBeat)
                 Spacer()
                 Text(model.startedAt, style: .timer).font(.ui(20)).monospacedDigit().contentTransition(.numericText())
             }
@@ -98,12 +98,12 @@ struct CleaningView: View {
 
 /// 鳴っている楽器の数。音を消していても、増えていくのが分かる
 private struct InstrumentMeter: View {
-    let count: Int
+    let count: Int, secondsPerBeat: TimeInterval
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         TimelineView(.animation(minimumInterval: 1 / 30, paused: reduceMotion)) { context in
-            let beat = context.date.timeIntervalSinceReferenceDate / Song.secondsPerBeat
+            let beat = context.date.timeIntervalSinceReferenceDate / secondsPerBeat
             HStack(alignment: .center, spacing: 4) {
                 ForEach(0..<5, id: \.self) { index in
                     let isOn = index < count

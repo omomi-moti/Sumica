@@ -26,6 +26,13 @@ final class SettingsViewModel {
         return Copy.paceNote(days: days.formatted(.number.precision(.fractionLength(0...1))))
     }
 
+    var music: MusicMood? {
+        get { settings.music }
+        set { settings.music = newValue }
+    }
+
+    var musicNote: String { Copy.musicNote(music ?? .at(hour: clock.hour), isAutomatic: music == nil) }
+
     /// 休んでいる間だけ、いつまでかを添える
     var awayNote: String? { settings.away(at: clock.realNow).map { Copy.awayUntil($0.until) } }
 

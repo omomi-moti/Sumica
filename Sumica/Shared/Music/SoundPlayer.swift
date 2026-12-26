@@ -1,12 +1,18 @@
+import Accelerate
 import AVFAudio
 
 /// 曲と効果音を鳴らす。音が出せない状況でも拍だけは進め、絵の動きは止めない
 final class SoundPlayer {
-    /// 曲・和音・効果音が重なっても割れない大きさ
-    private static let volume: Float = 0.55
+    /// 曲と効果音が重なっても割れない大きさ
+    private static let volume: Float = 0.7
+    /// 5つの重なり（和音・リズム・低音・彩り・旋律）を置く、左右の位置
+    private static let pans: [Float] = [-0.3, 0.12, 0, 0.42, -0.06]
 
     private let engine = AVAudioEngine()
-    private let format = AVAudioFormat(standardFormatWithSampleRate: Song.rate, channels: 1)
+    /// 曲と効果音を同じ部屋で鳴っているように聞かせる、控えめな残響
+    private let reverb = AVAudioUnitReverb()
+    private let room = AVAudioMixerNode()
+    private let format = AVAudioFormat(standardFormatWithSampleRate: Instrument.rate, channels: 1)
     private var loops: [AVAudioPlayerNode] = []
     private var effects: [AVAudioPlayerNode] = []
     private var nextEffect = 0
@@ -14,7 +20,10 @@ final class SoundPlayer {
     private var layers: [AVAudioPCMBuffer] = []
     private var gains = [Float](repeating: 0, count: 5)
     private var levels = [Float](repeating: 0, count: 5)
-    private var songStartedAt: Date?
+    /// 掃除を始めた時刻と、1拍の秒数。曲も絵の動きも、ここから拍を数える
+    private var tempo: (startedAt: Date, secondsPerBeat: TimeInterval)?
+    /// いまの `layers` の先頭が、曲の何フレーム目か
+    private var origin = 0
     private var fade: Task<Void, Never>?
     private var loading: Task<Void, Never>?
 
@@ -26,9 +35,9 @@ final class SoundPlayer {
 
     init() { loadSounds(key: 60) }
 
-    /// 曲が始まってからの拍。鳴っていなければ nil
+    /// 掃除を始めてからの拍。曲を止めたら nil
     var beat: Float? {
-        songStartedAt.map { Float(Date().timeIntervalSince($0) / Song.secondsPerBeat) }
+        tempo.map { Float(Date().timeIntervalSince($0.startedAt) / $0.secondsPerBeat) }
     }
 
     // MARK: - 準備
@@ -58,10 +67,18 @@ final class SoundPlayer {
         if loops.isEmpty {
             loops = (0..<5).map { _ in AVAudioPlayerNode() }
             effects = (0..<8).map { _ in AVAudioPlayerNode() }
+            reverb.loadFactoryPreset(.mediumRoom)
+            reverb.wetDryMix = 14
+            engine.attach(room)
+            engine.attach(reverb)
             for node in loops + effects {
                 engine.attach(node)
-                engine.connect(node, to: engine.mainMixerNode, format: format)
+                engine.connect(node, to: room, format: format)
             }
+            for (node, pan) in zip(loops, Self.pans) { node.pan = pan }
+            let stereo = AVAudioFormat(standardFormatWithSampleRate: Instrument.rate, channels: 2)
+            engine.connect(room, to: reverb, format: stereo)
+            engine.connect(reverb, to: engine.mainMixerNode, format: stereo)
         }
         engine.mainMixerNode.outputVolume = isMuted ? 0 : Self.volume
         return (try? engine.start()) != nil
@@ -98,32 +115,52 @@ final class SoundPlayer {
 
     // MARK: - 曲
 
-    func startSong(seed: String, key: Int) {
+    /// `startedAt` は掃除を始めた時刻。途中から再開しても、その時刻から数えた所を鳴らす
+    func startSong(_ mood: MusicMood, seed: String, key: Int, startedAt: Date) {
         clearSong()
         loadSounds(key: key)
-        songStartedAt = Date()
+        tempo = (startedAt, mood.secondsPerBeat)
         // 自分の好きな曲をかけているなら、そちらを優先する
         guard !AVAudioSession.sharedInstance().isOtherAudioPlaying else { return }
         loading = Task {
-            let song = await Task.detached(priority: .userInitiated) { Song.compose(seed: seed, key: key) }.value
+            var song = await Task.detached(priority: .userInitiated) { Song.compose(mood, seed: seed, key: key) }.value
             guard !Task.isCancelled else { return }
-            layers = song.layers.compactMap(buffer)
+            // 1本ずつ移して捨て、同じ曲を二重に持たない
+            while let layer = song.layers.popLast() { layers.append(contentsOf: [buffer(layer)].compactMap(\.self)) }
+            layers.reverse()
+            origin = 0
             playLoops()
         }
     }
 
     private func playLoops() {
-        guard layers.count == loops.count || loops.isEmpty, startEngine() else { return }
-        let begin = AVAudioTime(hostTime: mach_absolute_time() + AVAudioTime.hostTime(forSeconds: 0.1))
+        guard layers.count == loops.count || loops.isEmpty, startEngine(), let tempo else { return }
+        let lead = 0.1, length = Int(layers[0].frameLength)
+        let elapsed = max(0, Date().timeIntervalSince(tempo.startedAt)) + lead
+        turn(to: Int((elapsed * Instrument.rate).rounded()) % length)
+        let begin = AVAudioTime(hostTime: mach_absolute_time() + AVAudioTime.hostTime(forSeconds: lead))
         for (node, layer) in zip(loops, layers) {
             node.stop()
             node.volume = 0
             node.scheduleBuffer(layer, at: nil, options: .loops)
             node.play(at: begin)
         }
-        songStartedAt = Date().addingTimeInterval(0.1)
         levels = levels.map { _ in 0 }
         fadeLoops(over: 1.2)
+    }
+
+    /// 曲の `frame` から鳴り始めるよう、中身を回す。継ぎ目のない曲なので、どこから始めても同じようにつながる
+    private func turn(to frame: Int) {
+        let length = Int(layers[0].frameLength), shift = (frame - origin + length) % length
+        guard shift > 0 else { return }
+        for layer in layers {
+            guard let samples = layer.floatChannelData?[0] else { continue }
+            // 前後を別々に裏返してから全体を裏返すと、余分なメモリを使わずに回せる
+            vDSP_vrvrs(samples, 1, vDSP_Length(shift))
+            vDSP_vrvrs(samples + shift, 1, vDSP_Length(length - shift))
+            vDSP_vrvrs(samples, 1, vDSP_Length(length))
+        }
+        origin = frame
     }
 
     func setGains(_ next: [Float]) {
@@ -134,12 +171,12 @@ final class SoundPlayer {
 
     /// ほかのアプリへ移って止められた曲を、鳴らし直す
     func resume() {
-        if songStartedAt != nil, !layers.isEmpty, !engine.isRunning { playLoops() }
+        if tempo != nil, !layers.isEmpty, !engine.isRunning { playLoops() }
     }
 
     func stopSong() {
-        guard songStartedAt != nil else { return }
-        songStartedAt = nil
+        guard tempo != nil else { return }
+        tempo = nil
         loading?.cancel()
         gains = gains.map { _ in 0 }
         fadeLoops(over: 0.5, thenClear: true)
@@ -166,7 +203,7 @@ final class SoundPlayer {
         fade?.cancel()
         for node in loops { node.stop() }
         layers = []
-        songStartedAt = nil
+        tempo = nil
         gains = gains.map { _ in 0 }
         levels = levels.map { _ in 0 }
     }
