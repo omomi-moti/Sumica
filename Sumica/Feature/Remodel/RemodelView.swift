@@ -279,6 +279,8 @@ private struct ZoneEditor: View {
     /// つかんでいる区画と、つかんでからの指の動き
     @State private var held: (kind: AreaKind, translation: CGSize)?
     @State private var roomStart: SIMD2<Float>?
+    /// 指が触れている間だけ true。着信などで操作が打ち切られると、`onEnded` を待たずに false に戻る
+    @GestureState private var isTouching = false
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -315,6 +317,7 @@ private struct ZoneEditor: View {
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .coordinateSpace(.named(Self.space))
         .ignoresSafeArea()
+        .onChange(of: isTouching) { if !isTouching, held != nil || roomStart != nil || remodel.draft != nil { finish() } }
     }
 
     private func frame(_ zone: RoomLayout.Zone, _ room: CGRect, _ scale: CGFloat) -> CGRect {
@@ -364,6 +367,7 @@ private struct ZoneEditor: View {
             .contentShape(Rectangle())
             .gesture(
                 DragGesture(minimumDistance: 3, coordinateSpace: .named(Self.space))
+                    .updating($isTouching) { _, state, _ in state = true }
                     .onChanged { value in
                         if held == nil { remodel.selectZone(zone.kind) }
                         // 2本目の指が別の区画に触れても、最初の1枚だけを動かす
@@ -405,6 +409,7 @@ private struct ZoneEditor: View {
             .contentShape(Rectangle())
             .gesture(
                 DragGesture(minimumDistance: 1, coordinateSpace: .named(Self.space))
+                    .updating($isTouching) { _, state, _ in state = true }
                     .onChanged { value in remodel.stretchZone(zone.kind, corner: corner, by: meters(value.translation, scale)) }
                     .onEnded { _ in finish() }
             )
@@ -433,6 +438,7 @@ private struct ZoneEditor: View {
             .contentShape(Rectangle())
             .gesture(
                 DragGesture(minimumDistance: 1, coordinateSpace: .named(Self.space))
+                    .updating($isTouching) { _, state, _ in state = true }
                     .onChanged { gesture in
                         let origin = roomStart ?? [layout.width, layout.depth]
                         roomStart = origin

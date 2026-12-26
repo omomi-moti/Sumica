@@ -67,9 +67,10 @@ final class RemodelViewModel {
     // MARK: - 始める・終える
 
     func begin() {
+        // 完了したあとに開き直しても、間取りがそのままなら続きから元に戻せる
+        if layout != room.layout { history = [] }
         layout = room.layout
         before = room.record
-        history = []
         note = nil
         stage.isRemodeling = true
         setTool(.furniture)
@@ -81,20 +82,30 @@ final class RemodelViewModel {
         draft = nil
         partner = nil
         held = nil
-        history = []
         stage.isRemodeling = false
     }
 
-    func save() { room.apply(layout, over: before) }
+    func save() {
+        settle()
+        room.apply(layout, over: before)
+    }
+
+    /// 指の操作が途中で打ち切られても、そこまでの変更を1手として積む
+    private func settle() {
+        endDraft()
+        settleHeld()
+    }
 
     /// 部屋の記録を消したあと、3D の間取りも最初に戻す
     func reset() {
         layout = room.layout
+        history = []
         end()
         stage.load(layout)
     }
 
     func setTool(_ next: Tool) {
+        settle()
         tool = next
         select(nil)
         selectedZone = nil
@@ -102,6 +113,7 @@ final class RemodelViewModel {
     }
 
     func undo() {
+        settle()
         guard let last = history.popLast() else { return }
         let needsRebuild = last.zones != layout.zones || last.width != layout.width || last.depth != layout.depth
         layout = last
@@ -155,6 +167,7 @@ final class RemodelViewModel {
     func beginDrag(at point: CGPoint) -> Bool {
         guard tool == .furniture, let id = stage.item(at: point, preferring: selectedItem), let index = piece(id),
               id == selectedItem || !layout.items[index].kind.isFlat else { return false }
+        settleHeld()
         held = layout
         select(id)
         stage.beginMove(id, at: point)

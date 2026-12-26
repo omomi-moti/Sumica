@@ -102,6 +102,57 @@ struct ViewModelTests {
         guard case .question = model.card else { Issue.record("問いに戻らない"); return }
     }
 
+    // MARK: - 模様替え
+
+    private func remodel() throws -> (RoomStore, RemodelViewModel) {
+        let store = try RoomStore(repository: InMemoryRoomRepository(SumicaTests.room()), settings: settings, clock: hand.clock)
+        let model = RemodelViewModel(room: store, stage: stage)
+        model.begin()
+        return (store, model)
+    }
+
+    @Test func 家具と間取りを続けて変えても最初まで戻せる() throws {
+        let (_, model) = try remodel(), start = model.layout
+        model.add(.sofa)
+        model.setTool(.zones)
+        model.apply(.wide)
+        model.swapZones(.desk, .floor)
+        while model.canUndo { model.undo() }
+        #expect(model.layout == start)
+    }
+
+    @Test func 完了して開き直しても前の間取りに戻せる() throws {
+        let (store, model) = try remodel(), start = model.layout
+        model.add(.sofa)
+        model.apply(.wide)
+        model.save()
+        model.end()
+        model.begin()
+        #expect(model.canUndo)
+        while model.canUndo { model.undo() }
+        model.save()
+        #expect(store.layout == start)
+    }
+
+    @Test func 途中で打ち切られた操作も元に戻せる() throws {
+        let (_, model) = try remodel(), start = model.layout
+        model.resizeRoom(width: 5, depth: 6)
+        #expect(model.draft != nil)
+        model.undo()
+        #expect(model.draft == nil)
+        #expect(model.layout == start)
+    }
+
+    @Test func 最初からやり直したら前の部屋には戻れない() throws {
+        let (store, model) = try remodel()
+        model.apply(.wide)
+        model.save()
+        model.end()
+        store.reset()
+        model.reset()
+        #expect(!model.canUndo)
+    }
+
     // MARK: - はじめて使うとき
 
     @Test func 断ったら前に入れていた朝の通知も切る() async throws {
