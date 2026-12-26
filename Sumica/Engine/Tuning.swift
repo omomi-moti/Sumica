@@ -20,4 +20,12 @@ enum Tuning {
         case .toilet: 3.5 * 86_400
         }
     }
+    //掃除中に、画面の部屋がすっかり綺麗になるまでの時間
+    static func cleaningDuration(for kind: AreaKind) -> TimeInterval {
+        switch kind {
+        case .desk, .bed, .toilet: 2 * 60
+        case .floor, .kitchen: 3 * 60
+        case .bath: 4 * 60
+        }
+    }
 }

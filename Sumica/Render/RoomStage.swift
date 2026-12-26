@@ -143,6 +143,10 @@ final class RoomStage {
     var toolTarget: SIMD3<Float> = .zero
     var toolVelocity: SIMD3<Float> = .zero
     var stroke: Stroke?
+    /// 掃除中の一筆にかける時間
+    nonisolated static let strokeSeconds: Float = 4
+    /// 綺麗になったあとの一筆にかける時間。次の一筆（約10秒ごと）まで休ませない
+    nonisolated static let shineSeconds: Float = 9.4
     /// 「終わった」を押してから弾けるまで
     nonisolated static let gatherSeconds = 0.95
     let ball: DustBall
@@ -166,6 +170,9 @@ final class RoomStage {
     var peek: (kind: AreaKind, level: Float)?
     /// 掃除中の区画。この間は、拭いた跡を戻さない
     var sessionKind: AreaKind?
+    var isLastStroke = false
+    /// 決めた時間が来て、綺麗にし終えてからの秒数。「終わった」を待つ間、拭き残しを出さない
+    var sessionClean: Float?
     /// 家具が拍に乗る強さ。片付くほど大きくなる
     var groove: Float = 0
     var grooveTarget: Float = 0

@@ -27,7 +27,7 @@ struct CleaningView: View {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(Copy.cleaning(model.kind)).font(.ui(24))
-                    Text(Copy.cleaningNote).font(.ui(14)).opacity(0.7)
+                    Text(model.isRoomClean ? Copy.roomIsClean : Copy.cleaningNote).font(.ui(14)).opacity(0.7).contentTransition(.opacity)
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 Spacer()

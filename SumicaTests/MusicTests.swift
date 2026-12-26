@@ -32,7 +32,6 @@ struct MusicTests {
             #expect(CleaningPace.layerGains(at: start, bar: bar) == CleaningPace.layerGains(at: end, bar: bar))
         }
         #expect(CleaningPace.strokeCount(at: 0, bar: bar) == 0)
-        #expect(CleaningPace.strokeCount(at: 245, bar: bar) == CleaningPace.strokes.count)
         #expect(CleaningPace.layerGains(at: 0, bar: bar) == [1, 1, 0, 0, 0])
         #expect(CleaningPace.layerGains(at: 40, bar: bar) == [1, 1, 1, 1, 1])
     }
