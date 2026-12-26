@@ -109,5 +109,6 @@ PR を出すと、同じ単体テストが GitHub Actions で走ります。
 - [仕様](docs/spec.md)：何を作るか
 - [データと計算](docs/domain-model.md)：保存するものと計算の定義
 - [アーキテクチャ](docs/architecture.md)：なぜその作りにしたか
+- [曲と音源](docs/music.md)：楽器の録音の出どころとライセンス、曲の作り方
 - [ロードマップ](docs/roadmap.md)：進め方と、まだ決めていないこと
 - [仮説と検証](docs/hypotheses.md)・[使い続ける理由の検証](docs/retention-research.md)：何を根拠に入れたか、何を見送ったか

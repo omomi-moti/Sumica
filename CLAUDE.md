@@ -54,6 +54,7 @@ push 前にテストが通ること。GitHub Actions で同じテストが走る
 - [docs/spec.md](docs/spec.md) — 何を作るか（背景・方針・画面・通知）
 - [docs/domain-model.md](docs/domain-model.md) — データと計算の定義。実装と同期が要る
 - [docs/architecture.md](docs/architecture.md) — なぜそうするか（技術選定・層構成・テスト方針）
+- [docs/music.md](docs/music.md) — 楽器の録音の出どころとライセンス、曲の作り方
 - [docs/roadmap.md](docs/roadmap.md) — 進め方と未決事項。最も早く古くなる
 - [docs/hypotheses.md](docs/hypotheses.md)・[docs/retention-research.md](docs/retention-research.md) — 何を根拠に入れたか、何を見送ったか
 
