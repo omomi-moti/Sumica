@@ -40,7 +40,7 @@ GarageRecord
 │  ├─ kind: TrashKind                 // 燃える・プラ・びん缶・紙・燃えない
 │  ├─ weekdays / weeks                // 収集の曜日と、第何週か。weeks が空なら毎週
 │  ├─ fullDays: Double                // 何日でいっぱいになるか
-│  ├─ emptiedAt / baggedAt / takenOutAt / skippedAt
+│  ├─ emptiedAt / baggedAt / takenOutAt
 │  ├─ scheduledAt                     // ごみの日を決めた時刻
 │  └─ baggedFor / answeredFor         // どの収集日への返事か
 ├─ deadline                           // 何時までに出すか
