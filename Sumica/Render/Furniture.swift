@@ -235,9 +235,12 @@ struct FurnitureBuilder {
     static func heap(_ size: SIMD3<Float>, seed: Float) -> Sculpt {
         .pad(size, corner: min(size.x, size.z) * 0.49, edge: min(size.x, size.z) * 0.36, crown: size.y * 0.25, fine: true) { p in
             let angle = atan2(p.z, p.x), out = simd_length(SIMD2(p.x / size.x, p.z / size.z)) * 2
-            let fold = sin(angle * 5 + seed + out * 3) * 0.5 + sin(angle * 9 - seed * 2) * 0.3 + sin(p.x * 30 + p.z * 22 + seed) * 0.35
-            let high = max(0, p.y + size.y * 0.3) / size.y
-            return p * SIMD3(1 + fold * 0.07, 1, 1 + fold * 0.07) + [0, fold * size.y * 0.13 * high, 0]
+            let wide: Float = sin(angle * 5 + seed + out * 3) * 0.5, narrow: Float = sin(angle * 9 - seed * 2) * 0.3
+            let fine: Float = sin(p.x * 30 + p.z * 22 + seed) * 0.35
+            let fold: Float = wide + narrow + fine
+            let high: Float = max(0, p.y + size.y * 0.3) / size.y
+            let swell: Float = 1 + fold * 0.07, rise: Float = fold * size.y * 0.13 * high
+            return p * SIMD3<Float>(swell, 1, swell) + SIMD3<Float>(0, rise, 0)
         }
     }
 
@@ -324,11 +327,13 @@ struct FurnitureBuilder {
         let body = Sculpt.lathe([
             [0, 0], [0.27, 0], [0.365, 0.09], [0.355, 0.22], [0.27, 0.38], [0.15, 0.52], [0.055, 0.585], [0.03, 0.62], [0, 0.625],
         ], round: 0.10, around: 64) { p in
-            let tall = p.y / 0.62, angle = atan2(p.z, p.x)
-            let seat = exp(-(p.x * p.x / 0.055 + (p.z - 0.10) * (p.z - 0.10) / 0.045)) * Ease.smooth(0.10, 0.34, p.y)
-            let crease = sin(angle * 8) * 0.010 * Ease.smooth(0.35, 0.95, tall) + sin(angle * 13 + p.y * 9) * 0.004
-            let q = p * SIMD3(1 + crease * 4, 1, 1 + crease * 4)
-            return [q.x, q.y - 0.10 * seat, q.z - 0.17 * tall * tall]
+            let tall: Float = p.y / 0.62, angle: Float = atan2(p.z, p.x)
+            let side: Float = p.x * p.x / 0.055, front: Float = (p.z - 0.10) * (p.z - 0.10) / 0.045
+            let seat: Float = exp(-(side + front)) * Ease.smooth(0.10, 0.34, p.y)
+            let wide: Float = sin(angle * 8) * 0.010 * Ease.smooth(0.35, 0.95, tall), narrow: Float = sin(angle * 13 + p.y * 9) * 0.004
+            let swell: Float = 1 + (wide + narrow) * 4
+            let q = p * SIMD3<Float>(swell, 1, swell)
+            return SIMD3<Float>(q.x, q.y - 0.10 * seat, q.z - 0.17 * tall * tall)
         }
         kit.form(body, accent, .fabric, in: f.entity)
         surface(f, w: 0.36, d: 0.30, y: 0.42)

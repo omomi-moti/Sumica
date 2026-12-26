@@ -45,7 +45,8 @@ enum ContactShadow {
     static func model(around size: SIMD2<Float>, reach: Float, strength: Float) -> ModelComponent? {
         let full = size + SIMD2(repeating: reach * 2), columns = max(8, Int(full.x / 0.03)), rows = max(8, Int(full.y / 0.03))
         return model(columns: columns, rows: rows, size: full) { i in
-            let p = (SIMD2(Float(i % columns), Float(i / columns)) + 0.5) / SIMD2(Float(columns), Float(rows)) * full - full / 2
+            let cell = SIMD2<Float>(Float(i % columns), Float(i / columns)) + 0.5, count = SIMD2<Float>(Float(columns), Float(rows))
+            let p: SIMD2<Float> = cell / count * full - full / 2
             let d = simd_length(simd_max(simd_abs(p) - size / 2, .zero)) / reach
             return strength * pow(max(0, 1 - d), 2.2)
         }

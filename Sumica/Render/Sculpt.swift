@@ -200,9 +200,12 @@ struct Sculpt: Hashable {
         var result: [SIMD3<Float>] = []
         for i in 0..<(points.count - 1) {
             let a = points[max(i - 1, 0)], b = points[i], c = points[i + 1], d = points[min(i + 2, points.count - 1)]
+            let near: SIMD3<Float> = a * 2 - b * 5, round: SIMD3<Float> = near + c * 4 - d
+            let turn: SIMD3<Float> = b * 3 - a - c * 3, twist: SIMD3<Float> = turn + d
             for s in 0..<steps {
                 let t = Float(s) / Float(steps)
-                let linear = (c - a) * t, square = (a * 2 - b * 5 + c * 4 - d) * (t * t), cube = (b * 3 - a - c * 3 + d) * (t * t * t)
+                let linear: SIMD3<Float> = (c - a) * t
+                let square: SIMD3<Float> = round * (t * t), cube: SIMD3<Float> = twist * (t * t * t)
                 result.append(b + (linear + square + cube) * 0.5)
             }
         }
@@ -217,8 +220,9 @@ struct Sculpt: Hashable {
     static func cloth(_ columns: Int, _ rows: Int, thickness: Float, hem: Float = 0.04, _ point: (Float, Float) -> SIMD3<Float>) -> Sculpt {
         // 縁の丸みを出すため、端だけ細かく刻む
         func stops(_ count: Int) -> [Float] {
-            let edge = [0, 0.12, 0.45].map { Float($0) * hem }
-            return edge + (0...count).map { hem + (1 - 2 * hem) * Float($0) / Float(count) } + edge.reversed().map { 1 - $0 }
+            let near: [Float] = [Float(0), 0.12, 0.45].map { $0 * hem }, far: [Float] = near.reversed().map { 1 - $0 }
+            let middle: [Float] = (0...count).map { hem + (1 - 2 * hem) * Float($0) / Float(count) }
+            return near + middle + far
         }
         func thin(_ t: Float) -> Float {
             let d = 1 - min(min(t, 1 - t) / hem, 1)
