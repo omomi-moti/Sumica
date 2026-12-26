@@ -8,11 +8,61 @@ struct ViewModelTests {
     let settings = SettingsStore(defaults: emptyDefaults())
     let stage = RoomStage(layout: .initial)
 
+    private func garage(_ weekdays: [TrashKind: Set<Int>]) throws -> (GarageStore, GarageViewModel) {
+        var record = GarageRecord(bins: TrashKind.allCases.filter { weekdays[$0] != nil }.map { TrashBin($0, now: at(-20)) }, hasChosenNotification: true)
+        for i in record.bins.indices { record.bins[i].weekdays = weekdays[record.bins[i].kind] ?? [] }
+        let clock = hand.clock, store = try GarageStore(repository: InMemoryGarageRepository(record), settings: settings, clock: clock)
+        return (store, GarageViewModel(garage: store, settings: settings, notifications: try notifications(store, clock), clock: clock, stage: stage))
+    }
+
+    private func notifications(_ garage: GarageStore, _ clock: AppClock) throws -> NotificationService {
+        NotificationService(room: try RoomStore(repository: InMemoryRoomRepository(), settings: settings, clock: clock), garage: garage, settings: settings, clock: clock)
+    }
+
     private func room(_ record: RoomRecord) throws -> (RoomStore, RoomViewModel) {
         let clock = hand.clock, store = try RoomStore(repository: InMemoryRoomRepository(record), settings: settings, clock: clock)
         let garage = try GarageStore(repository: InMemoryGarageRepository(), settings: settings, clock: clock)
         let notifications = NotificationService(room: store, garage: garage, settings: settings, clock: clock)
         return (store, RoomViewModel(room: store, garage: garage, settings: settings, notifications: notifications, clock: clock, stage: stage))
+    }
+
+    // MARK: - ごみの通知のボタン
+
+    @Test func 古い通知のボタンはその通知の分だけを記録する() throws {
+        let (store, model) = try garage([.burnable: [2], .plastic: [4]])
+        let old = try #require(TrashTarget(NoticePlan.Notice(date: at(-2, 7), pickup: at(-2), message: .pickup([.burnable], isBagged: false, cleaning: [], rare: nil))))
+        model.perform(.takenOut, old, isShown: false)
+        #expect(store.bin(.burnable)?.answeredFor == at(-2))
+        #expect(store.bin(.plastic)?.takenOutAt == nil)
+        #expect(store.dueToday == [.plastic])
+        // 過ぎた分を、いまからまとめた扱いにはしない
+        model.perform(.bagged, old, isShown: false)
+        #expect(store.bin(.burnable)?.baggedAt == nil)
+    }
+
+    @Test func 置き場が無いうちに出しても収集車のカードで止まらない() throws {
+        let (store, model) = try garage([.burnable: [4]])
+        stage.onCollected = { model.didCollect() }
+        model.takeOut([.burnable])
+        #expect(store.dueToday.isEmpty)
+        guard case .message(_, _, canUndo: true) = model.card else { Issue.record("カードが \(model.card) のまま"); return }
+    }
+
+    @Test func 押し忘れた分は次の日のカードで聞く() throws {
+        let (_, model) = try garage([.burnable: [3]])
+        model.showBase()
+        #expect(model.card == .missed([.burnable], at(-1)))
+    }
+
+    @Test func ごみの日を決めたら一度だけ通知を入れるか聞く() async throws {
+        let (store, model) = try garage([.burnable: [7]])
+        store.update { $0.hasChosenNotification = false }
+        model.showBase()
+        #expect(model.card == .askNotice)
+        model.chooseNotice(false)
+        try await Task.sleep(for: .milliseconds(50))
+        #expect(model.card == .quiet)
+        #expect(!store.record.isEveOn)
     }
 
     // MARK: - 部屋のカード
