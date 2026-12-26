@@ -106,4 +106,29 @@ struct RoomLayoutTests {
         #expect(layout.zones.filter(\.kind.isWet).allSatisfy { !$0.contains(chair.x, chair.z) })
         #expect(layout.zone(.bath)!.contains(stool.x, stool.z))
     }
+
+    @Test(arguments: RoomLayout.Preset.allCases) func 見本のキッチンは自分の区画に置いてある(preset: RoomLayout.Preset) throws {
+        let layout = preset.layout, zone = try #require(layout.zone(.kitchen))
+        for kind in [FurnitureKind.kitchen, .fridge] {
+            let item = try #require(layout.items.first { $0.kind == kind }), half = item.halfExtents
+            #expect(item.x - half.x >= zone.x - 0.03 && item.x + half.x <= zone.maxX + 0.03)
+            #expect(item.z - half.y >= zone.z - 0.03 && item.z + half.y <= zone.maxZ + 0.03)
+        }
+    }
+
+    /// キッチンが無かったころの記録でも、あとから足せる
+    @Test(arguments: RoomLayout.Preset.allCases) func キッチンの無い間取りに足すと家具も付く(preset: RoomLayout.Preset) throws {
+        var old = preset.layout
+        old.zones.removeAll { $0.kind == .kitchen }
+        old.items.removeAll { $0.kind == .kitchen || $0.kind == .fridge }
+        var next = old
+        let isAdded = next.addZone(.kitchen)
+        #expect(isAdded)
+        next = old.refitted(to: next)
+        next.furnish(.kitchen)
+        #expect(isSound(next))
+        let zone = try #require(next.zone(.kitchen)), item = try #require(next.items.first { $0.kind == .kitchen })
+        #expect(zone.contains(item.x, item.z))
+        #expect(isInside(item, next))
+    }
 }

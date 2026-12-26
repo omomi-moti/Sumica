@@ -146,11 +146,12 @@ enum FurnitureKind: String, Codable, CaseIterable {
 
     var isFlat: Bool { height < 0.05 }
 
-    /// 足したときに置きたい水回りの区画
-    var wetZone: AreaKind? {
+    /// 足したときに置きたい区画
+    var homeZone: AreaKind? {
         switch self {
         case .tub, .bathStool, .bucket, .bathRack: .bath
         case .toilet, .basin, .rolls: .toilet
+        case .kitchen, .fridge: .kitchen
         default: nil
         }
     }

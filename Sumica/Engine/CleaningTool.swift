@@ -9,7 +9,7 @@ extension AreaKind {
         switch self {
         case .desk: .mop
         case .floor, .bed: .vacuum
-        case .bath, .toilet: .sponge
+        case .kitchen, .bath, .toilet: .sponge
         }
     }
 }

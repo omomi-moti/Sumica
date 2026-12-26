@@ -15,6 +15,7 @@ enum Tuning {
         case .desk: 1.5 * 86_400
         case .floor: 3.5 * 86_400
         case .bed: 6.0 * 86_400
+        case .kitchen: 2.0 * 86_400
         case .bath: 3.5 * 86_400
         case .toilet: 3.5 * 86_400
         }

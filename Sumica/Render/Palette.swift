@@ -86,6 +86,7 @@ enum Palette {
         case .desk: tomato
         case .floor: teal
         case .bed: denim
+        case .kitchen: blush
         case .bath: RGB(0x7CC4C4)
         case .toilet: marigold
         }

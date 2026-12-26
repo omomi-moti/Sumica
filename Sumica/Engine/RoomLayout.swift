@@ -91,9 +91,9 @@ struct RoomLayout: Codable, Equatable {
         guard !kind.isFlat else { return fallback }
         let half = fallback.halfExtents
         let others = items.filter { !$0.kind.isFlat }
-        // 水回りの物は水回りへ、それ以外は居室へ。間仕切りをまたがせない
+        // 置き場の決まっている物はその区画へ、それ以外は居室へ。間仕切りをまたがせない
         let wet = zones.filter(\.kind.isWet)
-        let home = kind.wetZone.flatMap(zone)
+        let home = kind.homeZone.flatMap(zone)
         var best: (item: Item, distance: Float)?
         for z in stride(from: half.y, through: max(half.y, depth - half.y), by: 0.15) {
             for x in stride(from: half.x, through: max(half.x, width - half.x), by: 0.15) {
@@ -121,6 +121,7 @@ struct RoomLayout: Codable, Equatable {
         case .desk: .desk
         case .floor: nil
         case .bed: .bed
+        case .kitchen: .kitchen
         case .bath: .tub
         case .toilet: .toilet
         }
@@ -172,6 +173,8 @@ extension RoomLayout {
             Zone(kind: .desk, x: 0, z: 0, width: 3.426, depth: 0.774),
             Zone(kind: .floor, x: 0, z: 0.774, width: 3.426, depth: 1.026),
             Zone(kind: .bed, x: 0, z: 1.8, width: 3.426, depth: 0.774),
+            // 廊下に面したキッチン。前に立つ床も一緒に掃除するので、流し台より広く取る
+            Zone(kind: .kitchen, x: 2.026, z: 2.574, width: 1.4, depth: 2.2),
             Zone(kind: .bath, x: 0, z: 2.574, width: 1.716, depth: 1.71),
             Zone(kind: .toilet, x: 0, z: 4.284, width: 1.716, depth: 1.716),
         ], items: [])
@@ -183,12 +186,13 @@ extension RoomLayout {
             Item(.rug, at(.floor, 0.5, 0.56)), Item(.lowTable, at(.floor, 0.55, 0.56)),
             Item(.beanbag, at(.floor, 0.87, 0.44)), Item(.plant, at(.floor, 0.055, 0.30)),
             Item(.bed, at(.bed, 0.31, 0.5)), Item(.sideTable, at(.bed, 0.72, 0.36)), Item(.basket, at(.bed, 0.91, 0.46)),
+            Item(.kitchen, [layout.width - 0.30, hallZ + 1.36], turn: -quarter), Item(.fridge, [layout.width - 0.31, hallZ + 0.30], turn: -quarter),
             Item(.tub, at(.bath, 0.26, 0.5)), Item(.bathStool, at(.bath, 0.74, 0.50)), Item(.bucket, at(.bath, 0.80, 0.29)),
             Item(.bathRack, at(.bath, 0.72, 0.09)), Item(.mat, at(.bath, 0.77, 0.80), swatch: 4),
             Item(.mat, at(.toilet, 0.46, 0.56), swatch: 1), Item(.toilet, at(.toilet, 0.23, 0.56)),
             Item(.basin, at(.toilet, 0.66, 0.16)), Item(.rolls, at(.toilet, 0.14, 0.90)), Item(.trashBin, at(.toilet, 0.40, 0.92)),
             Item(.entrance, [hallX, layout.depth - 0.58]),
-            Item(.runner, [hallX + 0.05, hallZ + 1.15]),
+            Item(.runner, [hallX - 0.32, hallZ + 1.25]),
             Item(.shoeCabinet, [layout.width - 0.18, layout.depth - 0.62], turn: -quarter),
             Item(.mat, [hallX - 0.12, layout.depth - 0.34], swatch: 5),
             Item(.shoes, [hallX - 0.16, layout.depth - 0.80]),
@@ -200,7 +204,8 @@ extension RoomLayout {
         var layout = RoomLayout(width: 5.6, depth: 3.9, zones: [
             Zone(kind: .desk, x: 1.7, z: 0, width: 2.5, depth: 0.9),
             Zone(kind: .floor, x: 1.7, z: 0.9, width: 2.5, depth: 3.0),
-            Zone(kind: .bed, x: 4.2, z: 0, width: 1.4, depth: 3.9),
+            Zone(kind: .bed, x: 4.2, z: 0, width: 1.4, depth: 2.3),
+            Zone(kind: .kitchen, x: 4.2, z: 2.3, width: 1.4, depth: 1.6),
             Zone(kind: .bath, x: 0, z: 0, width: 1.7, depth: 1.6),
             Zone(kind: .toilet, x: 0, z: 1.6, width: 1.7, depth: 1.2),
         ], items: [])
@@ -209,7 +214,7 @@ extension RoomLayout {
             Item(.rug, [2.95, 2.25]), Item(.lowTable, [2.95, 2.25]), Item(.sofa, [2.95, 3.45], turn: .pi, swatch: 5),
             Item(.bookshelf, [1.90, 1.75], turn: quarter), Item(.floorLamp, [1.98, 3.55]),
             Item(.bed, [5.15, 1.08], turn: -quarter, swatch: 4), Item(.sideTable, [4.50, 0.28]),
-            Item(.clothesRack, [5.25, 3.0], turn: -quarter), Item(.plant, [4.55, 3.55]),
+            Item(.kitchen, [5.30, 3.12], turn: -quarter), Item(.fridge, [4.58, 3.59], turn: .pi), Item(.plant, [3.95, 1.15]),
             Item(.tub, [0.46, 0.80]), Item(.bathStool, [1.22, 0.62]), Item(.bucket, [1.38, 0.30]),
             Item(.toilet, [0.41, 2.2]), Item(.basin, [1.15, 1.84]), Item(.mat, [0.95, 2.35], swatch: 2),
             Item(.entrance, [0.85, 3.34]), Item(.shoes, [0.75, 3.15]), Item(.mat, [0.8, 3.62], swatch: 5),
@@ -222,6 +227,7 @@ extension RoomLayout {
             Zone(kind: .desk, x: 0, z: 0, width: 2.6, depth: 1.0),
             Zone(kind: .floor, x: 0, z: 1.0, width: 3.0, depth: 2.6),
             Zone(kind: .bed, x: 2.6, z: 0, width: 2.4, depth: 1.0),
+            Zone(kind: .kitchen, x: 0, z: 3.6, width: 1.6, depth: 1.6),
             Zone(kind: .bath, x: 3.3, z: 1.7, width: 1.7, depth: 1.8),
             Zone(kind: .toilet, x: 3.3, z: 3.5, width: 1.7, depth: 1.7),
         ], items: [])
