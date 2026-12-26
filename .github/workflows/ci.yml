@@ -17,6 +17,16 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # 起動した直後のマシンでは、シミュレータの一覧がまだ空のことがある。
+      # 空のまま始めると、xcodebuild は1分ほどで諦めて失敗する
+      - name: Wait for simulator
+        timeout-minutes: 10
+        run: |
+          until xcrun simctl list devices available | grep -F 'iPhone 17 ('; do
+            echo "${SECONDS}秒: まだ見つからない"
+            sleep 5
+          done
+
       - name: Test
         run: >
           xcodebuild test
