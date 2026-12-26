@@ -13,17 +13,6 @@ extension RoomStage {
         return p
     }
 
-    func setUpMop() {
-        let size = MopPath.head
-        kit.box([size.x, 0.035, size.y], Palette.white, at: [0, 0.018, 0], r: 0.016, rough: 1, in: mopHead)
-        kit.box([size.x - 0.04, 0.03, size.y - 0.06], Palette.tomato, at: [0, 0.045, 0], r: 0.014, rough: 0.4, in: mopHead)
-        mop.addChild(mopHead)
-        let tilt = simd_quatf(angle: 0.55, axis: [1, 0, 0])
-        kit.cylinder(0.016, 1.05, Palette.oak, at: tilt.act([0, 0.56, 0]) + [0, 0.05, 0], rough: 0.5, turn: tilt, in: mop)
-        kit.ball([0.05, 0.05, 0.05], Palette.tomato, at: tilt.act([0, 1.09, 0]) + [0, 0.05, 0], rough: 0.4, in: mop)
-        mop.isEnabled = false
-    }
-
     var isBusy: Bool {
         if garage.isCollecting { return true }
         if case .route = stroke, sessionKind == nil { return true }
@@ -34,10 +23,10 @@ extension RoomStage {
     func beginWipe(_ kind: AreaKind, at point: CGPoint) -> Bool {
         guard mode == .live, !isBusy, let area = model.zones[kind], let start = hit(point, in: area) else { return false }
         stroke = .finger(kind, last: nil)
-        prepareBall(for: kind)
-        mop.position = start
-        mopTarget = start
-        mopOffset = .zero
+        prepare(for: kind)
+        toolBody.position = start
+        toolTarget = start
+        toolOffset = .zero
         idleTime = 0
         onEvent(.begin)
         continueWipe(at: point)
@@ -49,7 +38,7 @@ extension RoomStage {
         let from = last ?? p
         let steps = max(1, Int(simd_distance(from, p) / 0.06))
         for i in 1...steps { wipe(kind, at: simd_mix(from, p, SIMD3(repeating: Float(i) / Float(steps)))) }
-        mopTarget = [p.x, model.clearance(p.x, p.z), p.z]
+        toolTarget = [p.x, model.clearance(p.x, p.z), p.z]
         if simd_distance(from, p) > 0.01 { onEvent(.wipe) }
         stroke = .finger(kind, last: p)
         guard let state = states[kind] else { return }
@@ -65,7 +54,7 @@ extension RoomStage {
     /// 経路に沿って自動で拭く
     func sweep(_ kind: AreaKind, duration: Float) {
         guard mode == .live, !isBusy, let area = model.zones[kind] else { return }
-        prepareBall(for: kind)
+        prepare(for: kind)
         startRoute(kind, route(in: area), duration, finishes: true, in: area)
         onEvent(.begin)
     }
@@ -75,16 +64,17 @@ extension RoomStage {
     private func startRoute(_ kind: AreaKind, _ points: [MopStep], _ duration: Float, finishes: Bool, in area: ZoneModel) {
         guard let first = points.first else { return }
         stroke = .route(kind, points: points, elapsed: 0, duration: duration, index: 0, finishes: finishes)
-        if mopScale < 0.1 {
-            mop.position = first.position
-            mopHeading = first.heading
+        if toolScale < 0.1 {
+            toolBody.position = first.position
+            toolHeading = first.heading
         }
-        mopOffset = mop.position - first.position
-        mopTarget = first.position
+        toolOffset = toolBody.position - first.position
+        toolTarget = first.position
     }
 
-    /// 埃の玉は、家具に隠れないよう区画の真上に浮かべる
-    private func prepareBall(for kind: AreaKind) {
+    /// 場所に合う道具に持ち替える。埃の玉は、家具に隠れないよう区画の真上に浮かべる
+    private func prepare(for kind: AreaKind) {
+        hold(kind.tool)
         guard let area = model.zones[kind] else { return }
         popCount = 0
         ball.center = area.rect.center + [0, max(area.kind.height, 0.5) + 0.75, 0]
@@ -94,10 +84,10 @@ extension RoomStage {
         sessionKind = kind
         sessionPath = model.zones[kind].map(route) ?? []
         grooveTarget = 0.3
-        prepareBall(for: kind)
+        prepare(for: kind)
     }
 
-    /// 時間が進んだ分だけ、モップがひとりでに一筆ぶん動く。`limit` までしか綺麗にしない
+    /// 時間が進んだ分だけ、道具がひとりでに一筆ぶん動く。`limit` までしか綺麗にしない
     func advanceSession(stroke step: Int, of total: Int, limit: Float) {
         guard let kind = sessionKind, let area = model.zones[kind], states[kind]?.finish == nil else { return }
         completeRoute(kind, in: area)
@@ -160,7 +150,7 @@ extension RoomStage {
             let turn = state.grains[i].grain.turn
             flakes.append(Flake(
                 entity: entity, kind: kind, from: entity.position,
-                swing: SIMD3(outward.x * 0.55, 0.35 + 0.35 * abs(sin(turn)), outward.y * 0.55) + mopVelocity * 0.10,
+                swing: SIMD3(outward.x * 0.55, 0.35 + 0.35 * abs(sin(turn)), outward.y * 0.55) + toolVelocity * 0.10,
                 duration: spread > 0 ? 0.42 + 0.14 * abs(cos(turn)) : 0.75 + 0.4 * abs(cos(turn)),
                 size: state.grains[i].scale, share: share, delay: spread * abs(sin(turn * 3))
             ))
@@ -208,8 +198,8 @@ extension RoomStage {
             index += 1
         }
         let next = points[min(end + 1, points.count - 1)]
-        mopTarget = simd_mix(points[end].position, next.position, SIMD3(repeating: along - Float(end)))
-        turnMop(toward: points[end].heading, 1)
+        toolTarget = simd_mix(points[end].position, next.position, SIMD3(repeating: along - Float(end)))
+        turnTool(toward: points[end].heading, 1)
         hud.wipeProgress = progress
         stroke = .route(kind, points: points, elapsed: elapsed, duration: duration, index: index, finishes: finishes)
         guard elapsed >= duration else { return }
@@ -335,38 +325,50 @@ extension RoomStage {
         clutter.entity.isEnabled = false
     }
 
-    func tickMop(_ dt: Float) {
+    func tickTool(_ dt: Float) {
         // 掃除中は一筆ごとに引っ込めず、その場で拍に乗って待つ
-        let isWaiting = stroke == nil && sessionKind.map { states[$0]?.finish == nil && grooveTarget > 0 } == true && mopScale > 0.3
+        let isWaiting = stroke == nil && sessionKind.map { states[$0]?.finish == nil && grooveTarget > 0 } == true && toolScale > 0.3
         let isActive = stroke != nil || isWaiting
-        mopScale += ((isActive ? 1 : 0) - mopScale) * (1 - exp(-dt * (isActive ? 16 : 9)))
-        mop.isEnabled = mopScale > 0.02
-        guard mop.isEnabled else { return }
-        let previous = mop.position
-        var goal = mopTarget
+        toolScale += ((isActive ? 1 : 0) - toolScale) * (1 - exp(-dt * (isActive ? 16 : 9)))
+        toolBody.isEnabled = toolScale > 0.02
+        guard toolBody.isEnabled else { return }
+        let previous = toolBody.position
+        var goal = toolTarget
         if isWaiting, !reduceMotion, let beat = beat() { goal.y += 0.07 * abs(sin(.pi * beat)) }
         if case .route = stroke {
             // 経路は家具をよけてあるので、遅れて角を切らないよう、ぴったりなぞる
-            mopOffset *= exp(-dt * 12)
-            mop.position = goal + mopOffset
+            toolOffset *= exp(-dt * 12)
+            toolBody.position = goal + toolOffset
         } else {
-            mop.position = simd_mix(previous, goal, SIMD3(repeating: 1 - exp(-dt * 26)))
+            toolBody.position = simd_mix(previous, goal, SIMD3(repeating: 1 - exp(-dt * 26)))
         }
-        let velocity = (mop.position - previous) / max(dt, 0.001)
-        mopVelocity = simd_mix(mopVelocity, velocity, SIMD3(repeating: 0.25))
-        mop.scale = SIMD3(repeating: max(mopScale, 0.01))
+        let velocity = (toolBody.position - previous) / max(dt, 0.001)
+        toolVelocity = simd_mix(toolVelocity, velocity, SIMD3(repeating: 0.25))
+        toolBody.scale = SIMD3(repeating: max(toolScale, 0.01))
         // 柄は手前へ倒し、動く向きへ少し傾ける
         let right = rig.pose.orientation.act([1, 0, 0])
-        let lean = max(-0.35, min(0.35, simd_dot(mopVelocity, right) * 0.10))
-        mop.orientation = simd_quatf(angle: rig.pose.yaw, axis: [0, 1, 0]) * simd_quatf(angle: -lean, axis: [0, 0, 1])
-        if case .finger = stroke, simd_length(SIMD2(mopVelocity.x, mopVelocity.z)) > 0.2 {
-            turnMop(toward: atan2(mopVelocity.x, mopVelocity.z), 1 - exp(-dt * 14))
+        let lean = max(-0.35, min(0.35, simd_dot(toolVelocity, right) * 0.10))
+        toolBody.orientation = simd_quatf(angle: rig.pose.yaw, axis: [0, 1, 0]) * simd_quatf(angle: -lean, axis: [0, 0, 1])
+        if case .finger = stroke, simd_length(SIMD2(toolVelocity.x, toolVelocity.z)) > 0.2 {
+            turnTool(toward: atan2(toolVelocity.x, toolVelocity.z), 1 - exp(-dt * 14))
         }
-        mopHead.orientation = mop.orientation.inverse * simd_quatf(angle: mopHeading, axis: [0, 1, 0])
+        leanVacuum()
+        let upright = toolBody.orientation.inverse
+        toolHead.orientation = upright * simd_quatf(angle: toolHeading, axis: [0, 1, 0])
+        toolHead.position = upright.act(scrub(dt))
+    }
+
+    /// スポンジが小さく輪を描く分のずれ。輪が区画からはみ出す所では、縁に沿わせる
+    private func scrub(_ dt: Float) -> SIMD3<Float> {
+        guard tool == .sponge, !reduceMotion, case .route(let kind, _, _, _, _, _) = stroke, let rect = model.zones[kind]?.rect else { return .zero }
+        scrubTurn = (scrubTurn + dt * 15).truncatingRemainder(dividingBy: 2 * .pi)
+        let p = toolBody.position, margin: Float = 0.1
+        let x = p.x + cos(scrubTurn) * Self.scrubRadius, z = p.z + sin(scrubTurn) * Self.scrubRadius
+        return [min(max(x, rect.minX + margin), rect.maxX - margin) - p.x, 0, min(max(z, rect.minZ + margin), rect.maxZ - margin) - p.z]
     }
 
     /// 頭を進む向きと直角に構える。前後の形が同じなので、近いほうへ回す
-    private func turnMop(toward heading: Float, _ amount: Float) {
-        mopHeading += (heading - mopHeading).remainder(dividingBy: .pi) * amount
+    private func turnTool(toward heading: Float, _ amount: Float) {
+        toolHeading += (heading - toolHeading).remainder(dividingBy: .pi) * amount
     }
 }

@@ -23,7 +23,7 @@ struct MusicTests {
     }
 
     @Test(arguments: MusicMood.allCases)
-    func モップも楽器も小節の頭で動く(mood: MusicMood) {
+    func 道具も楽器も小節の頭で動く(mood: MusicMood) {
         let bar = mood.secondsPerBar
         // 小節の途中では何も変わらない
         for index in 0..<120 {
