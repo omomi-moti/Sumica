@@ -65,9 +65,13 @@ final class Backdrop {
     private static func starField(aspect: Float) -> MeshResource? {
         var random = SeededRandom("stars"), positions: [SIMD3<Float>] = [], triangles: [UInt32] = []
         for _ in 0..<70 {
-            let center = SIMD3((random.unit() - 0.5) * aspect, 0.5 - pow(random.unit(), 1.6) * 0.8, 0), radius = random.range(0.0004...0.0014)
+            let x: Float = (random.unit() - 0.5) * aspect, y: Float = 0.5 - pow(random.unit(), 1.6) * 0.8
+            let center = SIMD3<Float>(x, y, 0), radius = random.range(0.0004...0.0014)
             let first = UInt32(positions.count)
-            positions += (0..<8).map { center + radius * SIMD3(cos(Float($0) * .pi / 4), sin(Float($0) * .pi / 4), 0) }
+            for corner in 0..<8 {
+                let angle = Float(corner) * .pi / 4
+                positions.append(center + radius * SIMD3<Float>(cos(angle), sin(angle), 0))
+            }
             triangles += (1..<7).flatMap { [first, first + $0, first + $0 + 1] }
         }
         var descriptor = MeshDescriptor()
