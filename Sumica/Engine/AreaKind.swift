@@ -1,6 +1,6 @@
 import Foundation
 //区画の種類
-enum AreaKind: String, CaseIterable {
+enum AreaKind: String, CaseIterable, Codable {
     case desk
     case floor
     case bed
@@ -16,4 +16,7 @@ enum AreaKind: String, CaseIterable {
         case .toilet: "トイレ"
         }
     }
+
+    /// 水回り。間仕切りで囲む
+    var isWet: Bool { self == .bath || self == .toilet }
 }
