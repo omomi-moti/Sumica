@@ -318,6 +318,7 @@ UseCase/Interactor 層（中身が転送だけになる）、Coordinator/Router�
 **CI で確認済みの事実:**
 
 - シミュレータ名は Xcode 更新で消える。`iPhone 16` は Xcode 26.1 の既定セットに実体が無く、`iPhone 17` を使っている
+- 起動した直後のマシンでは、シミュレータの一覧が空のことがある。`iPhone 17` が一覧に出るまで待ってから、テストを始める
 - `CODE_SIGNING_ALLOWED=NO` は**不要**。シミュレータ向けビルドは "Sign to Run Locally" で通る
 - `xcodebuild test` はビルドも行うため、独立した build ステップは不要
 
