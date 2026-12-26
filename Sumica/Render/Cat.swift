@@ -90,7 +90,7 @@ final class Cat {
         squashVelocity = -3.4
     }
 
-    /// `watching` は目で追うもの。掃除中はモップを見る
+    /// `watching` は目で追うもの。掃除中は道具を見る
     func tick(_ dt: Float, isPresent: Bool, camera: SIMD3<Float>, watching: SIMD3<Float>?, isCalm: Bool) {
         presence += ((isPresent && spot != nil ? 1 : 0) - presence) * (1 - exp(-dt * 7))
         entity.isEnabled = presence > 0.03
