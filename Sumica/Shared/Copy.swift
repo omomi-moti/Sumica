@@ -192,6 +192,25 @@ enum Copy {
     static let paceTitle = "汚れる早さ"
     static let paces: [(label: String, value: Double)] = [("早め", 0.7), ("ふつう", 1.0), ("ゆっくり", 1.5)]
     static func paceNote(days: String) -> String { "机まわりは約\(days)日で汚れが目立ちます" }
+    static let musicTitle = "掃除中の曲"
+    static let musicByTime = "時間に合わせる"
+    static func mood(_ mood: MusicMood) -> String {
+        switch mood {
+        case .morning: "朝"
+        case .day: "昼"
+        case .evening: "夕方"
+        case .night: "夜"
+        }
+    }
+    static func musicNote(_ mood: MusicMood, isAutomatic: Bool) -> String {
+        let song = switch mood {
+        case .morning: "ギターと鉄琴の、軽やかな曲"
+        case .day: "ピアノとマリンバの、はずむ曲"
+        case .evening: "ギターとピアノのボサノバ"
+        case .night: "ビブラフォンとブラシの、静かなジャズ"
+        }
+        return isAutomatic ? "いまは\(Copy.mood(mood))。\(song)" : song
+    }
     static let cleaningDaysRow = "掃除の曜日と通知"
     static let pickupDaysRow = "ごみの日と通知"
     static let away = "しばらく休む"
