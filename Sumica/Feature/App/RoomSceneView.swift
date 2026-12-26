@@ -9,6 +9,8 @@ struct RoomSceneView: View {
 
     private enum DragMode { case wipe, orbit, furniture }
     @State private var dragMode: DragMode?
+    /// 指が触れている間だけ true。操作が打ち切られると、`onEnded` を待たずに false に戻る
+    @GestureState private var isDragging = false
     @State private var lastTranslation: CGSize = .zero
     @State private var zoomStart: Float?
     @State private var isTurning = false
@@ -38,6 +40,7 @@ struct RoomSceneView: View {
             .gesture(drag)
             .simultaneousGesture(magnify)
             .simultaneousGesture(turn)
+            .onChange(of: isDragging) { if !isDragging { endDrag(velocity: .zero) } }
             .accessibilityHidden(true)
     }
 
@@ -99,6 +102,7 @@ struct RoomSceneView: View {
 
     private var drag: some Gesture {
         DragGesture(minimumDistance: 4)
+            .updating($isDragging) { _, state, _ in state = true }
             .onChanged { value in
                 if dragMode == nil {
                     lastTranslation = .zero
@@ -126,15 +130,17 @@ struct RoomSceneView: View {
                 case nil: break
                 }
             }
-            .onEnded { value in
-                switch dragMode {
-                case .furniture: app.remodel.endDrag()
-                case .wipe: stage.endWipe()
-                case .orbit: stage.endOrbit(velocity: value.velocity)
-                case nil: break
-                }
-                dragMode = nil
-            }
+            .onEnded { endDrag(velocity: $0.velocity) }
+    }
+
+    private func endDrag(velocity: CGSize) {
+        switch dragMode {
+        case .furniture: app.remodel.endDrag()
+        case .wipe: stage.endWipe()
+        case .orbit: stage.endOrbit(velocity: velocity)
+        case nil: break
+        }
+        dragMode = nil
     }
 
     /// 選んだ家具を二本指でひねる
