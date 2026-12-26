@@ -20,7 +20,7 @@ enum ClutterKind {
     case mug, paper, pen, cable, books
     case shirt, bag, sock
     case pillow, magazine, pajamas
-    case bottle, towel
+    case dishes, bottle, towel
     case roll
 }
 
@@ -511,6 +511,14 @@ final class RoomModel {
                 kit.form(FurnitureBuilder.pillow([0.38, 0.17, 0.30]), Palette.marigold, at: [0, 0.075, 0], .fabric, turn: simd_quatf(angle: 0.12, axis: [0, 0, 1]), in: $0)
             }
             place(.sock, floor: [0.82, 0.86], over: 0.62, turn: 0.4) { sock(in: $0) }
+        case .kitchen:
+            place(.dishes, floor: [0.24, 0.30], on: .kitchen, [-0.02, 0.05], over: 0.30, turn: 0.4) { dishes(in: $0) }
+            place(.mug, floor: [0.30, 0.72], on: .kitchen, [-0.02, -0.15], over: 0.42, turn: 1.9) { mug(in: $0, Palette.marigold) }
+            place(.bottle, floor: [0.22, 0.52], over: 0.52, turn: 0.7) { lyingBottle(in: $0, Palette.moss) }
+            place(.towel, floor: [0.30, 0.84], over: 0.62, turn: 1.1) {
+                kit.form(FurnitureBuilder.heap([0.32, 0.08, 0.24], seed: 2.6), Palette.tomato.mixed(Palette.white, 0.35), at: [0, 0.035, 0], .fabric, in: $0)
+            }
+            place(.paper, floor: [0.34, 0.16], over: 0.72) { paperBall(in: $0) }
         case .bath:
             place(.bottle, floor: [0.62, 0.36], over: 0.30, turn: 0.8) {
                 lyingBottle(in: $0, Palette.teal)
@@ -534,6 +542,16 @@ final class RoomModel {
         kit.form(.lathe([[0, 0], [0.036, 0], [0.046, 0.020], [0.046, 0.095], [0.040, 0.095], [0.039, 0.020], [0, 0.016]], round: 0.006, around: 32), color, .ceramic, in: parent)
         kit.cylinder(0.0395, 0.004, RGB(0x5A3A26), at: [0, 0.080, 0], rough: 0.2, in: parent)
         kit.form(.tube([[0.043, 0.076, 0], [0.072, 0.078, 0], [0.080, 0.050, 0], [0.066, 0.026, 0], [0.043, 0.026, 0]], 0.0065), color, .ceramic, in: parent)
+    }
+
+    /// 重ねたままの皿と、その上の茶わん
+    private func dishes(in parent: Entity) {
+        for (i, color) in [Palette.white, RGB(0x9FD0D2), Palette.white].enumerated() {
+            kit.form(.lathe([[0, 0], [0.050, 0], [0.092, 0.016], [0.088, 0.020], [0.048, 0.006], [0, 0.006]], round: 0.003, around: 40), color,
+                     at: [Float(i % 2) * 0.008, Float(i) * 0.012, 0], .ceramic, in: parent)
+        }
+        kit.form(.lathe([[0, 0], [0.022, 0], [0.030, 0.012], [0.056, 0.050], [0.051, 0.050], [0.026, 0.014], [0, 0.012]], round: 0.004, around: 36), Palette.denim,
+                 at: [0.012, 0.032, 0.006], .ceramic, turn: simd_quatf(angle: 0.12, axis: [0, 0, 1]), in: parent)
     }
 
     /// くしゃくしゃに丸めた紙。面をわざと角ばらせる
