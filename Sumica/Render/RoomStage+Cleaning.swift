@@ -83,25 +83,59 @@ extension RoomStage {
     func beginSession(_ kind: AreaKind) {
         sessionKind = kind
         sessionPath = model.zones[kind].map(route) ?? []
+        sessionClean = nil
+        isLastStroke = false
         grooveTarget = 0.3
         prepare(for: kind)
     }
 
-    /// 時間が進んだ分だけ、道具がひとりでに一筆ぶん動く。`limit` までしか綺麗にしない
-    func advanceSession(stroke step: Int, of total: Int, limit: Float) {
-        guard let kind = sessionKind, let area = model.zones[kind], states[kind]?.finish == nil else { return }
+    /// 時間が進んだ分だけ、道具がひとりでに一筆ぶん動く。`total` 回ですっかり綺麗になり、そのあとは磨き続ける
+    func advanceSession(stroke step: Int, of total: Int) {
+        guard let kind = sessionKind, let area = model.zones[kind], states[kind]?.finish == nil, !sessionPath.isEmpty else { return }
         completeRoute(kind, in: area)
-        let points = sessionPath
-        let reach = Float(points.count) * limit / Float(total)
-        let from = Int(reach * Float(step - 1)), to = max(from + 1, Int(reach * Float(step)))
-        startRoute(kind, Array(points[from..<min(to, points.count)]), 2.2, finishes: false, in: area)
-        // 散らかった物も順に片付く。最後の1つは仕上げのために残す
-        let most = Float(max(0, area.clutter.count - 1)), wanted = Int(most * Float(step) / Float(total))
-        for clutter in area.clutter.prefix(wanted) where !clutter.isTidied {
+        isLastStroke = step == total
+        guard step <= total else {
+            clearLeftovers(kind, in: area)
+            return shine(step - total - 1, of: total, kind, in: area)
+        }
+        startRoute(kind, part(step - 1, of: total, in: sessionPath), Self.strokeSeconds, finishes: false, in: area)
+        // 散らかった物も順に片付く
+        for clutter in area.clutter.prefix(area.clutter.count * step / total) where !clutter.isTidied {
             clutter.isTidied = true
             if clutter.isShown { sparkle(at: clutter.home + [0, 0.15, 0], count: 5, spread: 0.22) }
         }
         grooveTarget = 0.3 + 0.7 * Float(step) / Float(total)
+    }
+
+    private func part(_ index: Int, of count: Int, in path: [MopStep]) -> [MopStep] {
+        let from = path.count * index / count
+        return Array(path[from..<max(from + 1, path.count * (index + 1) / count)])
+    }
+
+    /// 道具の届かない隅まで取りきる。埃の膜は `tickArea` で中央から晴れていく
+    private func clearLeftovers(_ kind: AreaKind, in area: ZoneModel) {
+        guard sessionClean == nil, let state = states[kind] else { return }
+        sessionClean = 0
+        release(kind, in: state, near: area.rect.center, radius: 100, spread: 0.4)
+        // 玉へ飛ばすには小さすぎる粒も残さない
+        for i in state.grains.indices where !state.grains[i].isReleased {
+            state.grains[i].isReleased = true
+            state.grains[i].entity.isEnabled = false
+        }
+        sparkle(at: area.rect.center + [0, 0.5, 0], count: 8, spread: min(area.rect.width, area.rect.depth) * 0.4)
+    }
+
+    /// 綺麗になったあとの一筆。来た道を行き来して、次の一筆まで休まず磨く。家具も1つずつ光って跳ねる
+    private func shine(_ step: Int, of total: Int, _ kind: AreaKind, in area: ZoneModel) {
+        let parts = max(1, total * 2 / 5)
+        let path = (step / parts).isMultiple(of: 2) ? sessionPath.reversed() : sessionPath
+        startRoute(kind, part(step % parts, of: parts, in: path), Self.shineSeconds, finishes: false, in: area)
+        let pieces = model.furniture.filter { $0.zone == kind && !$0.kind.isFlat }
+        guard !pieces.isEmpty else { return }
+        let piece = pieces[step % pieces.count]
+        popCount = step % 4
+        pop(piece)
+        sparkle(at: piece.home + [0, 0.45, 0], count: 5, spread: 0.28)
     }
 
     /// 前の一筆がまだ途中なら、残りを先に済ませる
@@ -115,10 +149,14 @@ extension RoomStage {
     func finishSession() {
         guard let kind = sessionKind, let area = model.zones[kind] else { return }
         completeRoute(kind, in: area)
+        sessionClean = nil
         finish(kind, gather: reduceMotion ? 0.15 : Float(Self.gatherSeconds))
     }
 
     func endSession() {
+        // 綺麗なまま終えたら、膜を戻す間に汚れがちらつかないよう、見た目をいまの記録に合わせる
+        if let sessionKind, sessionClean != nil { states[sessionKind]?.shown = Float(dirtiness(sessionKind)) }
+        sessionClean = nil
         sessionKind = nil
         stroke = nil
         grooveTarget = 0
@@ -132,8 +170,10 @@ extension RoomStage {
 
     private func wipe(_ kind: AreaKind, at p: SIMD3<Float>) {
         guard let area = model.zones[kind], let state = states[kind] else { return }
-        state.layer?.wipe(at: area.rect.uv(of: p), radius: brushRadius)
-        if release(kind, in: state, near: p, radius: brushRadius) { onEvent(.tick) }
+        // 掃除中は、道具の通った脇に筋が残らないよう広めに取る
+        let radius = sessionKind == nil ? brushRadius : brushRadius * 1.25
+        state.layer?.wipe(at: area.rect.uv(of: p), radius: radius)
+        if release(kind, in: state, near: p, radius: radius) { onEvent(.tick) }
     }
 
     /// 範囲の粒を舞い上がらせ、埃の玉へ送る
@@ -201,9 +241,13 @@ extension RoomStage {
         toolTarget = simd_mix(points[end].position, next.position, SIMD3(repeating: along - Float(end)))
         turnTool(toward: points[end].heading, 1)
         hud.wipeProgress = progress
+        // 綺麗になったあとは、道具の通った所がきらきら光る
+        if sessionClean != nil, Int(elapsed / 0.5) != Int((elapsed - dt) / 0.5) { sparkle(at: toolTarget + [0, 0.12, 0], count: 3, spread: 0.2) }
         stroke = .route(kind, points: points, elapsed: elapsed, duration: duration, index: index, finishes: finishes)
         guard elapsed >= duration else { return }
-        if finishes { finish(kind, gather: 0.5) } else { stroke = nil }
+        if finishes { return finish(kind, gather: 0.5) }
+        stroke = nil
+        if isLastStroke, let area = model.zones[kind] { clearLeftovers(kind, in: area) }
     }
 
     func capped(_ raw: Float) -> Float { min(raw, Float(Tuning.dirtinessDisplayCap)) }
@@ -245,6 +289,11 @@ extension RoomStage {
                 pace = 12
             } else if sessionKind == kind { pace = 9 }
             // 起動画面に隠れている間に、いまの汚れに合わせておく
+            if sessionKind == kind, let elapsed = sessionClean, elapsed < 1 {
+                let reach = simd_length(SIMD2(area.rect.width, area.rect.depth)) / 2 + 0.4
+                sessionClean = elapsed + dt
+                state.layer?.clear(from: [0.5, 0.5], radius: reach * min(1, elapsed + dt))
+            }
             state.shown += (target - state.shown) * (isReady ? 1 - exp(-dt * pace) : 1)
             if case .finger(kind, _) = stroke {} else if case .route(kind, _, _, _, _, _) = stroke {} else if sessionKind != kind {
                 // 途中で手を離したら、埃は静かに戻る

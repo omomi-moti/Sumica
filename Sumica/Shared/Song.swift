@@ -6,6 +6,7 @@ import Foundation
 nonisolated struct Song: Sendable {
     static let rate = 44_100.0
     static let secondsPerBeat = 60.0 / 96.0
+    static let secondsPerBar = secondsPerBeat * 4
     /// 前半と後半で進行と旋律を変え、40秒で1周する
     static let beats = 64
 

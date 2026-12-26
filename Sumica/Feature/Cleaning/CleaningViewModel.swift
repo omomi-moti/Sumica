@@ -17,6 +17,8 @@ final class CleaningViewModel {
     /// 鳴っている楽器の数
     private(set) var instruments = 0
     private(set) var isComparing = false
+    /// 画面の部屋がすっかり綺麗になった。本当の掃除は続いているかもしれないので、終わりは決めない
+    var isRoomClean: Bool { strokes >= total }
 
     /// 途中でやめたときだけ、伝える言葉を渡す
     @ObservationIgnored var onClose: (String?) -> Void = { _ in }
@@ -26,7 +28,8 @@ final class CleaningViewModel {
     @ObservationIgnored private let clock: AppClock
     @ObservationIgnored private let stage: RoomStage
     @ObservationIgnored private let sound: SoundPlayer
-    @ObservationIgnored private var strokes = 0
+    private var strokes = 0
+    private var total = 1
     @ObservationIgnored private var dirtinessBefore: Float = 0
     /// 取り消せるよう、掃除を始める前の記録を持っておく
     @ObservationIgnored private var before: RoomRecord?
@@ -55,6 +58,7 @@ final class CleaningViewModel {
         startedAt = session.startedAt
         before = room.record
         strokes = 0
+        total = CleaningPace.strokesToClean(kind, bar: Song.secondsPerBar)
         instruments = 0
         isComparing = false
         dirtinessBefore = Float(room.dirtiness(of: kind))
@@ -81,11 +85,11 @@ final class CleaningViewModel {
         sound.setGains(gains)
         let count = gains.count { $0 > 0 }
         if count != instruments { withAnimation(.spring(duration: 0.4, bounce: 0.4)) { instruments = count } }
-        guard CleaningPace.strokeCount(at: elapsed) > strokes else { return }
-        strokes += 1
-        stage.advanceSession(
-            stroke: strokes, of: CleaningPace.strokes.count, limit: Float(CleaningPace.limit)
-        )
+        let reached = CleaningPace.strokeCount(at: elapsed, bar: Song.secondsPerBar)
+        guard reached > strokes else { return }
+        // 綺麗になるまでは1筆ずつ追いつく。そのあとの分は、まとめて飛ばしてよい
+        withAnimation(.easeInOut(duration: 0.4)) { strokes = strokes < total ? strokes + 1 : reached }
+        stage.advanceSession(stroke: strokes, of: total)
     }
 
     /// 「終わった」。残りをまとめて片付ける
@@ -104,7 +108,7 @@ final class CleaningViewModel {
 
     func quit() {
         guard phase == .cleaning else { return }
-        room.markPartlyClean(kind, ratio: CleaningPace.kept(afterStrokes: strokes))
+        room.markPartlyClean(kind, ratio: CleaningPace.kept(afterStrokes: strokes, of: total))
         sound.stopSong()
         rest()
         stage.endSession()

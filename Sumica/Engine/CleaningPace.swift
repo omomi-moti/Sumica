@@ -3,20 +3,25 @@ import Foundation
 /// 掃除を始めてからの時間で、画面の部屋をどこまで綺麗にするかを決める。
 /// 手がふさがっている間は何も押さなくてよいよう、進み具合は時間だけから決まる
 enum CleaningPace {
-    /// 道具が動く時刻（秒）。はじめは早く、だんだんゆっくり。
-    /// 曲の区切りで動くよう、4拍＝2.5秒の倍数にそろえる
-    static let strokes: [TimeInterval] = [2.5, 7.5, 15, 25, 40, 55, 75, 95, 125, 155, 195, 240]
+    /// 道具が動く間隔の目安（秒）。長く空けると、見ている人には止まって見える
+    private static let interval: TimeInterval = 10
 
-    /// 時間だけで綺麗になる上限。残りは「終わった」を押す瞬間のために取っておく
-    static let limit = 0.7
-
-    static func strokeCount(at elapsed: TimeInterval) -> Int {
-        strokes.count { $0 <= elapsed }
+    /// すっかり綺麗になるまでに、道具が動く回数。`bar` は曲の1小節の秒数
+    static func strokesToClean(_ kind: AreaKind, bar: TimeInterval) -> Int {
+        1 + Int((Tuning.cleaningDuration(for: kind) / gap(bar)).rounded())
     }
 
+    /// ここまでに道具が動いた回数。はじめの1回だけ早く、あとは同じ間隔で、綺麗になったあとも続く
+    static func strokeCount(at elapsed: TimeInterval, bar: TimeInterval) -> Int {
+        elapsed < bar ? 0 : 1 + Int(elapsed / gap(bar))
+    }
+
+    /// 曲の小節の頭で動くよう、間隔を小節の倍数にそろえる
+    private static func gap(_ bar: TimeInterval) -> TimeInterval { max(2, (interval / bar).rounded()) * bar }
+
     /// 途中でやめたときに残す割合。短い掃除ほど多めに認め、少しでもやった日が無駄に見えないようにする
-    static func kept(afterStrokes count: Int) -> Double {
-        limit * sqrt(Double(min(max(count, 0), strokes.count)) / Double(strokes.count))
+    static func kept(afterStrokes count: Int, of total: Int) -> Double {
+        sqrt(Double(min(max(count, 0), total)) / Double(total))
     }
 
     /// 曲の5つの重なり（和音・リズム・低音・伴奏・旋律）の大きさ。
