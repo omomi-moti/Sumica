@@ -23,6 +23,14 @@ final class InMemoryRoomRepository: RoomRepository {
     }
 }
 
+final class InMemoryGarageRepository: GarageRepository {
+    var saved: GarageRecord?
+    init(_ saved: GarageRecord? = nil) { self.saved = saved }
+
+    func load() throws -> GarageRecord? { saved }
+    func save(_ garage: GarageRecord) throws { saved = garage }
+}
+
 /// ほかのテストや本物の設定と混ざらない、空の `UserDefaults`
 func emptyDefaults() -> UserDefaults {
     let name = "test-" + UUID().uuidString, defaults = UserDefaults(suiteName: name)!
