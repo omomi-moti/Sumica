@@ -1,13 +1,11 @@
 import Foundation
 //運用しながら調整する値
 enum Tuning {
-    //タスク完了時に戻る割合
-    static let microTaskRatio = 0.4
-    //表示上のクランプ。描画層でのみ適用する
+    //表示上のクランプ。見た目に使う側でのみ適用する
     static let dirtinessDisplayCap = 0.6
     //通知が飛ぶ汚れ度
     static let notificationThreshold = 0.5
-    //何日分の通知を予約するか
+    //掃除の日を決めていない場所を聞く通知を、何通まで予約するか
     static let notificationDays = 3
     //ペースの既定値。設定の3択は 0.7 / 1.0 / 1.5
     static let defaultPaceMultiplier = 1.0
