@@ -10,7 +10,7 @@
 
 ### 汚れ度は永続化しない
 
-`Area.lastVerifiedCleanAt` からの純粋関数で毎回算出する。
+`lastVerifiedCleanAt` からの純粋関数で毎回算出する。ごみの溜まり具合も同じ。
 
 タイマーで汚れ値を加算する実装にすると、アプリ非起動中の経過補完・バックグラウンド復帰・端末時刻の変更・保存タイミングを全部自前で抱えることになる。
 
@@ -20,17 +20,19 @@
 
 ### 現在時刻は引数で受け取る
 
-`Domain/` 内の関数は `Date()` を呼ばない。
+`Engine/` 内の関数は `Date()` を呼ばない。記録を持つ Store は、時刻をすべて `AppClock` から受け取る。
 
 上記の「逆算」も、テストも、時刻を注入できることが前提になっている。`Date()` を内部で呼ぶと、任意の経過時間に対する検証ができなくなる。テストでも `Date()` ではなく固定日時を使う。
 
+設定の「時間を進める」も、`AppClock` が先の時刻を返すだけで成り立っている。
+
 ### 計算は描画層に置かない
 
-汚れの計算・粒子の配置・モップの経路はすべて `Domain/` に置く。
+汚れ・通知・ごみの日の計算は `Engine/` に置く。`Render/` は「時刻を渡すと汚れ度を返す関数」を受け取って描くだけにする。
 
-Phase 2 で描画を 2D から 3D に差し替えたときに、計算部分を書き直さないため。`Canvas` の中で乱数を呼ぶと、その時点で作り直しが確定する。
+描画の都合で計算が変わると、画面と通知で聞く場所が食い違う。
 
-ただし **`RoomRenderer` protocol は Phase 1 では作らない**。§4 を参照。
+埃の配置（`DustScatter`）とモップの往復の道筋（`MopRoute`）も `Engine/` にある。乱数のシードは区画ごとに固定し、描き直すたびに粒が踊らないようにする。家具をよける計算（`Render/MopPath.swift`）だけは、家具の実際の形が要るので描画層に置く。
 
 ### 区画は長方形のみ
 
@@ -45,12 +47,11 @@ Phase 2 で描画を 2D から 3D に差し替えたときに、計算部分を�
 | 言語 | **Swift 6**（言語モード 6） | データ競合をコンパイル時に検出する。SwiftData の `ModelContext` は `Sendable` でないため、どこが `@MainActor` に閉じているべきかが明示される |
 | デプロイメントターゲット | **iOS 26.1** | §2.1 |
 | Xcode | **26.1.1** | |
-| UI | SwiftUI | 使う描画 API（`Canvas` / `TimelineView` / `RealityView` / `matchedGeometryEffect`）がいずれも SwiftUI 側にある。UIKit から使うにはラップが要る |
+| UI | SwiftUI | `RealityView` が SwiftUI 側にある。UIKit から使うにはラップが要る |
 | 状態管理 | `@Observable`（Observation） | §2.2 |
 | 永続化（部屋の状態） | SwiftData | §2.3 |
-| 永続化（設定値） | `UserDefaults` | 通知のオン/オフ・時刻・ペースの3つ。関連も検索も要らない単一の値で、View から `@AppStorage` で直接読める。SwiftData に入れると `ModelContext` 経由になり、得るものが無い |
-| 2D描画 | `Canvas` + `TimelineView` | §2.4 |
-| 3D描画 | RealityKit（`RealityView`） | §3 |
+| 永続化（設定値・ガレージ） | `UserDefaults` | §2.3 |
+| 描画 | RealityKit（`RealityView`） | §3 |
 | 通知 | `UserNotifications`（ローカル） | 閾値到達時刻を逆算できるため、配信判断をサーバに置く必要がない（§1） |
 | テスト | Swift Testing | 対象が純粋関数なので `@Test(arguments:)` で境界値を表として渡せる。XCTest だと同じことをループで書くことになる |
 | **アプリに入る依存** | **ゼロ** | 描画・永続化・通知・テストがすべて標準フレームワークで揃っており、入れる候補が存在しない |
@@ -63,16 +64,14 @@ Phase 2 で描画を 2D から 3D に差し替えたときに、計算部分を�
 
 | API | 必要バージョン |
 |---|---|
-| `RealityView` / `.realityViewCameraControls(.orbit)` | **iOS 18** |
+| `RealityView` | **iOS 18** |
 | SwiftData / Observation | iOS 17 |
-| `Canvas` / `TimelineView` | iOS 15 |
-| `matchedGeometryEffect` | iOS 14 |
 
-Phase 2 の RealityKit が最も高い下限を要求する。ここが実質的な足切りライン。
+RealityKit が最も高い下限を要求する。ここが実質的な足切りライン。
 
 **では 18 に置かず 26.1 にする理由。** 下げても得るものが無い。対応端末が増えても利用者は増えず、代わりに `#available` の分岐と旧 OS での確認という作業だけが残る。
 
-積極的な理由もある。Phase 2 の主戦場である RealityKit は毎年 API が増える領域で、低く張ると実装中に「使いたい API が下限を超えている」が発生し、結局その時点で上げることになる。最初から最新に置けばこの判断自体が発生しない。
+積極的な理由もある。描画の中心である RealityKit は毎年 API が増える領域で、低く張ると実装中に「使いたい API が下限を超えている」が発生し、結局その時点で上げることになる。最初から最新に置けばこの判断自体が発生しない。
 
 ### 2.2 状態管理
 
@@ -83,12 +82,7 @@ Phase 2 の RealityKit が最も高い下限を要求する。ここが実質的
 | `ObservableObject` | オブジェクト全体。`objectWillChange` が1つしかないため、どのプロパティが変わっても、そのオブジェクトを見ている View がすべて再評価される |
 | `@Observable` | プロパティ単位。View の `body` が実際に読んだプロパティを実行時に記録し、**それが変わった View だけ**を再評価する |
 
-**このアプリでは差が具体的に出る。** メイン画面には性質の違う2つが同居している。
-
-- 部屋の `Canvas` — `TimelineView` で高頻度に再描画される
-- 下段の問いとタスク — 1日1回しか変わらない
-
-`ObservableObject` だと、どちらか一方が変わっただけで両方が再評価される。`Canvas` の描画は粒子を数百個扱うため、ここを不要に巻き込むのは避けたい。`@Observable` なら、下段のテキストだけを更新して `Canvas` に触らない、という分離が**宣言を増やさずに成立する**。
+**このアプリでは差が具体的に出る。** メイン画面には、毎フレーム動く 3D の部屋と、1日に数回しか変わらない下段のカードが同居している。`ObservableObject` だと、どちらか一方が変わっただけで両方が再評価される。
 
 副次的に `@Published` の付け忘れが構造的に起きなくなる（プロパティが素の `var` のままでよい）が、これは理由の主ではない。
 
@@ -98,58 +92,28 @@ Phase 2 の RealityKit が最も高い下限を要求する。ここが実質的
 
 | 対象 | 保存先 | 理由 |
 |---|---|---|
-| 部屋の状態（`Room` / `Area`） | SwiftData | 関連を持つ木構造。将来 確認履歴が増える余地がある |
-| 設定値（通知オン/オフ・時刻・ペース） | `UserDefaults` | 独立したスカラが3つ。関連も検索も要らない |
+| 部屋の状態（`RoomRecord`） | SwiftData | 将来、確認履歴が増える余地がある |
+| ガレージ（`GarageRecord`） | `UserDefaults` | 種類は5つまでで増えない。まとめて書けば足りる |
+| 設定値 | `UserDefaults` | 1つずつ独立した値。関連も検索も要らない |
 
-分ける理由は、性質が違うものを同じ仕組みに載せると、片方に合わせた作りがもう片方の邪魔をするため。設定値を SwiftData に入れると、値を1つ読むために `ModelContext` が要る。逆に部屋の状態を `UserDefaults` に入れると、木構造を毎回まるごとエンコードすることになる。
+`SettingsStore` は独立した値しか持たないので、Repository を挟まない。
 
 以下は SwiftData 側の話。
 
-保存するのは `Room` 1件と、それにぶら下がる `Area` 5件。木構造が1つあるだけで、実質 `Date` と `Int` が数個。
+保存するのは `Room` 1件と、それにぶら下がる `Area` が最大5件。検索も並べ替えもしないものは JSON にして、間取りで1つ、曜日・約束・途中の掃除・日ごとの返事で1つの値で持つ。
 
 比較対象は2つ。
 
 | 候補 | 判断 |
 |---|---|
-| **Core Data** | SwiftData と同じ永続化スタック（SwiftData は Core Data の上に構築されている）。できることはほぼ同じで、選ぶとすれば段階的なスキーマ移行を細かく制御したい場合。今回はスキーマが小さく、そこまでの制御を必要としない。`@Model` と `@Query` で SwiftUI と直結する分、SwiftData の方が記述が素直 |
+| **Core Data** | SwiftData と同じ永続化スタック（SwiftData は Core Data の上に構築されている）。できることはほぼ同じで、選ぶとすれば段階的なスキーマ移行を細かく制御したい場合。今回はスキーマが小さく、そこまでの制御を必要としない。`@Model` の分、SwiftData の方が記述が素直 |
 | **`Codable` + ファイル** | 全体が木構造1つなので、まるごと JSON に書けば足りる。フレームワークも `@Model` も要らない最小構成。**現時点の要求だけを見ればこれで十分** |
 
-その上で SwiftData を選ぶ理由は2つ。
+その上で SwiftData を選ぶ理由は、**件数が伸びるデータが入る余地があること。** halfLife の自動調整（[spec.md](spec.md) §2.3）を入れる場合、確認履歴という時系列データが増え続ける。まるごとの読み書きだと、件数に比例して毎回の読み書きが重くなる。
 
-- **変更を View に伝える経路を自前で持たなくて済む。** `Codable` + ファイルの場合、保存と読み込みに加えて「変わったことを View に知らせる」仕組みを自分で用意することになる。`@Query` がそこを担う
-- **件数が伸びるデータが入る余地があること。** halfLife の自動調整（[spec.md](spec.md) §2.3-C）を入れる場合、確認履歴という時系列データが増え続ける。木構造まるごとの読み書きだと、件数に比例して毎回の読み書きが重くなる
+**`@Query` は使わない。** View が保存の仕組みを直接知ると、Repository で隠した意味がなくなる。変わったことは、Store の `@Observable` で View に伝わる。
 
-**決め手は強くない。** この規模ならどちらでも成立するし、SwiftData 側にも `ModelContainer` の初期化と Swift 6 の並行性という持ち出しがある（§8）。**現時点の要求に対してはオーバースペック**であることは認識した上で選んでいる。
-
-### 2.4 2D描画
-
-**`Canvas` を選ぶ理由は、粒子に identity が要らないから。**
-
-SwiftUI の View は1つ1つが identity を持ち、状態・アニメーション・ヒットテスト・アクセシビリティの単位になる。汚れの粒子はそのどれも必要としない。個別にタップされず、個別に状態を持たず、まとめて消える。**View にする理由が無いものを View にしない**、というのが選定理由。
-
-`Canvas` は `GraphicsContext` に描画命令を出すだけで View を作らないため、この用途に合う。
-
-なお「View を数百個並べると遅い」という性能面の主張は**計測していない**。SwiftUI がどこまで捌けるかは実測しないと分からないので、選定の根拠には置かない。
-
-**代わりに失うもの。** `Canvas` の中身は View 階層の外にあるため:
-
-- 描いた要素ごとのヒットテストが無い。区画のタップ判定は座標から自前で計算する（長方形なので範囲比較2回）
-- VoiceOver に乗らない。`accessibilityChildren(children:)` で別途宣言が要る（Phase 1 では入れない）
-
-どちらも今回は許容できる。タップ対象は5区画だけで、判定は Domain 側に置ける。
-
-**`TimelineView` は再描画の駆動に使う。** schedule を渡すと、その時刻を含む `Context` で中身を再評価する。タイマーと `@State` を自前で持つ必要がない。
-
-汚れ度を時刻から算出する設計（§1）と噛み合う点が大きい。`Domain/` の関数は現在時刻を引数で受け取る規約なので、**`TimelineView` が渡してくる `context.date` をそのまま流し込める**。View 側が `Date()` を呼ぶ必要がない。
-
-schedule は用途で使い分ける。
-
-| 対象 | 駆動 |
-|---|---|
-| 汚れの進行 | `TimelineView` の分単位 schedule。数十秒で目に見える変化は起きないため、フレーム単位で回す必要がない |
-| モップのアニメーション | ユーザー操作が起点なので `TimelineView` ではなく、進行度を持つ通常のアニメーション |
-
-`TimelineView` は View が画面に出ていない間は更新を止めるため、バックグラウンドで無駄に回らない。
+**決め手は強くない。** この規模ならどちらでも成立する。**現時点の要求に対してはオーバースペック**であることは認識した上で選んでいる。
 
 ---
 
@@ -159,77 +123,183 @@ WWDC25 の「Bring your SceneKit project to RealityKit」セッションで、Sc
 
 当初 SceneKit を候補にしていた根拠は「非ARの単純表示ではカメラ制御が自前になる」だったが、これも誤り。`.realityViewCameraControls(.orbit) / .dolly / .pan` が用意されており、SwiftUI のモディファイアとして軌道カメラが使える。
 
-**既知の注意点:** orbit 操作中に `cameraTarget` を変更するとカメラの注視点が不正になる不具合が報告されている。掃除した区画にカメラを寄せる演出に影響するため、Phase 2 の素振り時に検証する。
+**カメラは自前で動かす。** 掃除する区画へ寄る・平面図に切り替える・どの向きでも部屋を画面の中央に置く、の3つが要るため、`.realityViewCameraControls` は使わず `Render/CameraRig.swift` で位置を決める。標準のカメラには、orbit 操作中に `cameraTarget` を変更するとカメラの注視点が不正になる不具合が報告されている。
 
-**学習コスト:** ECS（Entity Component System）は SceneKit のシーングラフとは考え方が異なり、学習コストは高い。[roadmap.md](roadmap.md) で素振り期間を確保する。
+### 重くしないための決まり
 
----
+- 埃の粒のように数が多くて小さい物は、影を落とさない（`DynamicLightShadowComponent(castsShadow: false)`）。汚れた部屋でいちばん重かったのは、この影だった
+- 毎フレーム変わる絵は `PixelTexture` で書き換える。材質の書き換えは重いので、値が変わったときだけにする
 
-## 4. 描画層の抽象化は Phase 2 まで作らない
+### 家具の見た目を揃える決まり
 
-当初は `RoomRenderer` protocol を切る予定だったが、**Phase 1 では作らない**。
+- 色だけでなく素材も指定する（`.wood`・`.fabric`・`.ceramic`・`.metal`）。つやと模様は素材で決まるので、家具ごとに `rough:` を変えない
+- 縁は必ず丸める。`kit.box` は `r:`、`Sculpt` は `edge:` や `round:`
+- ひと続きの物は1つの `Sculpt` にする（浴槽・便器・一本脚の机など）。重ねた箱や球でごまかさない
+- 置く広さと、物が乗る高さは `FurnitureKind.footprint` と `surface(...)` に合わせる。ずれると、埃や猫が浮く（`SculptTests` で確かめている）
 
-理由は2つ。
+### 起動画面の決まり
 
-**実装が1つしかない。** 抽象化は2つ目が現れてから、実際の差分を見て切る方が正しい形になる。1つしかない段階で切った protocol は、2つ目が来たときに大抵合わない。
-
-**`View` を継承した protocol は扱いにくい。** `associatedtype Body` を持つため、`RoomRenderer` 型の値として保持できない。実行時に 2D/3D を切り替えるには結局 `if` で分岐するか `AnyView` で包むことになり、protocol の利点がほとんど出ない。
-
-守るべきなのは protocol ではなく「**描画層に計算を書かない**」という規律で、それは Domain に関数を置けば達成される。
-
-### 再描画の駆動は描画層の責務
-
-2D版は `TimelineView` で包んで毎分呼ぶ。3D版は RealityKit のレンダリングループから呼ぶ。ViewModel 側で `TimelineView` を持つと 3D 版で邪魔になるため、ViewModel が渡すのは「**時刻を与えると汚れ度の辞書を返す関数**」に留める。
-
-Phase 2 で protocol を切るとしても、この形は変わらない。
+- `LaunchLogo` は、`LaunchHouse`・`LaunchBroom`・`LaunchSparkle` を重ねた絵と同じにする。ずれると、起動の途中で絵が動いて見える
+- 絵や色を変えても前の絵が出るときは、iOS が覚えている。アプリを消す → シミュレータを再起動 → 入れ直す、の順で直る（記録も消える）
 
 ---
 
-## 5. 層構成
+## 4. 層構成
 
-**MVVM + Repository + Domain（純粋関数）。DIコンテナは入れない。**
+**MVVM + Repository。DIコンテナは入れない。** 画面をまたいで共有する状態は Store に置く。
 
-DIコンテナは小規模アプリに対して過剰で、配線に半日使うことになるため外す。Repository は protocol を切り、`init` 注入のみ。
+矢印は「左が右を使う」の向き。右から左を呼ぶことはなく、変わったことは `@Observable` かクロージャで伝わる。
 
-Domain を独立させるのは「層を切ること」自体が目的ではなく、§1 の設計判断から必然的に出てきたもの。SwiftUI にも SwiftData にも依存せず、副作用がなく（`Date()` すら呼ばない）、だからテストでき CI で高速に回る。
+```mermaid
+flowchart TD
+    App["SumicaApp<br/>保存先を選んで渡す"]
+    Feature["Feature/<br/>View と ViewModel"]
+    Shared["Shared/<br/>通知・音・振動・文言"]
+    Data["Data/<br/>Store と Repository"]
+    Render["Render/<br/>3D の部屋とガレージ"]
+    Engine["Engine/<br/>計算と値型"]
 
-```
-Domain/                          // SwiftUI / SwiftData 非依存。唯一の硬いルール
-├─ Dirtiness.swift               // 汚れ度の計算と逆算
-├─ AreaSnapshot.swift            // Domain が扱う区画の値型
-├─ AreaKind.swift
-├─ DustDistribution.swift        // 粒子の配置
-├─ MopPath.swift                 // 蛇行パスの生成
-├─ DailyQuestion.swift           // その日の問いを決める
-├─ NotificationPlanner.swift     // 区画 + 時刻 → 予約すべき通知の配列
-└─ Constants/                    // 定数と座標データのみ。計算ロジックは置かない
-   ├─ LayoutCatalog.swift
-   └─ Tuning.swift
-
-Data/
-├─ Models/
-│  ├─ Room.swift                 // @Model
-│  └─ Area.swift                 // @Model。AreaSnapshot を返すプロパティを持つ
-├─ RoomRepository.swift          // protocol
-├─ SwiftDataRoomRepository.swift
-├─ InMemoryRoomRepository.swift
-└─ SettingsStore.swift           // UserDefaults。通知の設定とペース
-
-Feature/
-├─ Room/                         // メイン + ViewModel
-├─ Onboarding/
-└─ Settings/
-
-Render/
-└─ Canvas2DRoomRenderer.swift    // Phase 2 で RealityKit 版が並ぶ
-
-Shared/
-└─ NotificationScheduler.swift   // 副作用側。UNUserNotificationCenter を叩く
+    App --> Feature
+    App --> Data
+    Feature --> Shared
+    Feature --> Data
+    Feature --> Render
+    Feature --> Engine
+    Shared --> Data
+    Shared --> Render
+    Shared --> Engine
+    Data --> Engine
+    Render --> Engine
 ```
 
-**ViewModel を薄く保つ。** 肥大化の対策は層を足すことではなく、押し出し先を決めておくこと。計算は Domain、通知の組み立ては `NotificationPlanner`、永続化は Repository。ViewModel に残るのは配線だけ。
+- 輪になる依存はない。`Data/` と `Render/` は互いを知らず、`AppViewModel` がクロージャでつなぐ
+- `Shared/` が `Render/` を使うのは、3D の出来事（`StageEvent`）に合わせて音と振動を鳴らすため
 
-**足さないもの:** UseCase/Interactor 層（ユースケースが3つで中身が転送だけになる）、Coordinator/Router（画面3つで遷移が一直線）、Mapper/DTO（サーバがない）、アーキテクチャライブラリ（依存ゼロ方針と衝突）。
+| 呼び名 | 役割 | 例 |
+|---|---|---|
+| View | 表示だけ。押されたら ViewModel を呼ぶ。持つのは、ドラッグの始点のような指の動きの途中だけ | `RoomView`、`GarageView` |
+| ViewModel | 画面1つ分の状態と操作。ほかの画面は知らない。終わったことは `onFinish` / `onClose` で伝える | `RoomViewModel`、`CleaningViewModel` |
+| Store | 画面をまたいで共有する状態。変更もここを通す | `RoomStore`・`GarageStore`・`SettingsStore` |
+| Repository | 記録の読み書き。どこにどう保存するかを隠す | `RoomRepository`・`GarageRepository` |
+| Engine | 画面と保存を知らない計算と値型 | `Upkeep`・`NoticePlan`・`RoomLayout` |
+
+`AppViewModel` は、これらを組み立てて、画面・タブ・シートを切り替えるだけ。
+
+`RoomStage` は長いので、模様替え・掃除・演出・猫・ガレージをファイルに分けてある。`private` でない変数が多いのは、分けたファイルから使うため。画面の側からは触らない。
+
+### Store と Repository
+
+```mermaid
+flowchart LR
+    VM["各 ViewModel"]
+    NS["NotificationService"]
+
+    subgraph Stores["Store（画面をまたぐ状態）"]
+        RS["RoomStore"]
+        GS["GarageStore"]
+        SS["SettingsStore"]
+        CK["AppClock<br/>アプリの今"]
+    end
+
+    subgraph Repositories["Repository（保存の出入口）"]
+        RR(["RoomRepository<br/>protocol"])
+        GR(["GarageRepository<br/>protocol"])
+        SR["SwiftDataRoomRepository"]
+        UR["UserDefaultsGarageRepository"]
+    end
+
+    SD[("SwiftData")]
+    UD[("UserDefaults")]
+
+    VM --> Stores
+    VM --> NS
+    NS --> Stores
+    RS --> SS
+    RS --> CK
+    GS --> SS
+    GS --> CK
+    RS --> RR
+    GS --> GR
+    SR -. 準拠 .-> RR
+    UR -. 準拠 .-> GR
+    SR --> SD
+    UR --> UD
+    SS --> UD
+```
+
+- Store が知っているのは protocol だけ。テストでは、メモリの上だけの Repository と止めた時計に差し替える
+- `SettingsStore` は1つずつ独立した値しか持たないので、Repository を挟まない
+- 組み立てるのは `AppViewModel` の `init`。保存先だけは `SumicaApp` が選んで渡す。DI コンテナは使わない
+
+### どの ViewModel が何を使うか
+
+| ViewModel | RoomStore | GarageStore | SettingsStore | AppClock | NotificationService | RoomStage（3D） |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|
+| Room | ○ | ○ | ○ | ○ | ○ | ○ |
+| Garage | | ○ | ○ | ○ | ○ | ○ |
+| Cleaning | ○ | | ○ | ○ | | ○ |
+| Remodel | ○ | | | | | ○ |
+| Onboarding | ○ | | ○ | | ○ | ○ |
+| TimeTravel | | | | ○ | | |
+| CleaningDays | ○ | | ○ | | ○ | |
+| PickupDays | | ○ | | | ○ | |
+| Settings | | | ○ | ○ | | |
+| Away | | | ○ | ○ | | |
+
+`AppViewModel` はすべてを組み立てて、画面・タブ・シートを切り替える。`CleaningViewModel` は、曲を鳴らすために `SoundPlayer` も使う。
+
+### 何を変えるとき、どこを触るか
+
+| 変えたいもの | ファイル |
+|---|---|
+| 画面や通知の言葉 | `Shared/Copy.swift`（家具の名前だけ `Engine/FurnitureKind.swift`） |
+| 小さな案（「コップを1つ片付ける」など） | `Shared/Copy.swift` の `microTasks` |
+| 掃除中に綺麗になる速さ・上限 | `Engine/CleaningPace.swift` |
+| 「終わった」の演出 | `Render/RoomStage+Effects.swift`、溜める長さは `RoomStage.gatherSeconds` |
+| 家具が光って跳ねる「ポン」 | `Render/RoomStage+Cleaning.swift` |
+| 猫の見た目・動き／居場所 | `Render/Cat.swift`／`Render/RoomStage+Cat.swift` |
+| 曲・効果音 | `Shared/Song.swift`（作る）、`Shared/SoundPlayer.swift`（鳴らす） |
+| 色・文字の大きさ | `Render/Palette.swift` |
+| 家具の種類・大きさ／形 | `Engine/FurnitureKind.swift`／`Render/Furniture.swift` |
+| ふくらみ・くぼみ・布など、箱や球で出せない形の作り方 | `Render/Sculpt.swift` |
+| 素材（木・布・陶器・金属）の手触りと模様 | `Render/Kit.swift` の `Stuff` と `Textures` |
+| 家具や壁の足元の暗がり | `Render/ContactShadow.swift` |
+| 時刻ごとの空の色・光の強さ | `Render/Sky.swift` |
+| 空の塗り方・星 | `Render/Backdrop.swift` |
+| 部屋を画面のどこに、どの大きさで置くか | `Render/RoomStage.swift` の `pose(for:)`、中央への寄せ方は `Render/CameraRig.swift` |
+| 間取りの見本 | `Engine/RoomLayout.swift` |
+| 区画の動かし方・入れ替え | `Engine/RoomLayout+Zones.swift` |
+| 汚れ方の計算／運用しながら変える値 | `Engine/Upkeep.swift`／`Engine/Tuning.swift` |
+| モップの通り道 | 往復の道筋は `Engine/MopRoute.swift`、家具のよけ方は `Render/MopPath.swift`、家具の実際の形は `Render/Solid.swift` |
+| 掃除の曜日の決まり | `Engine/CleaningSchedule.swift` |
+| ごみの日・溜まり具合の計算 | `Engine/PickupCalendar.swift` |
+| ごみの種類・いっぱいになる日数 | `Engine/TrashBin.swift` |
+| 家を空ける期間・収集がない期間の数え方 | `Engine/OffPeriod.swift` |
+| 掃除の途中から再開できる時間 | `Engine/CleaningSession.swift` |
+| どの通知をいつ送るか | `Engine/NoticePlan.swift`、許可と予約の組み直しは `Shared/NotificationService.swift` |
+| 保存する項目 | `Data/RoomRepository.swift`・`Data/GarageRepository.swift`（足し方の決まりは §5） |
+| ごみの見た目／ガレージと収集車 | `Render/TrashProps.swift`／`Render/GarageModel.swift` |
+| タブバー | `Feature/App/TabBar.swift` |
+| アプリのアイコン | `AppIcon.icon`（Xcode から Icon Composer で開く。中身は家とほうきの SVG と背景の色） |
+| 起動画面の絵と色 | `Assets.xcassets` の `LaunchLogo`（止まっている絵）と `LaunchHouse`・`LaunchBroom`・`LaunchSparkle`（動かすための部品）、`LaunchBackground` |
+| 起動してから部屋に入るまでの動き | `Feature/Launch/LaunchView.swift` |
+
+### 足さないもの
+
+UseCase/Interactor 層（中身が転送だけになる）、Coordinator/Router（`AppViewModel` で足りる）、Mapper/DTO（サーバがない）、アーキテクチャライブラリ（依存ゼロ方針と衝突）。
+
+---
+
+## 5. 記録の決まり
+
+- **項目を足すとき**は、`init(from:)` に `?? 既定値` で足す（`GarageRecord`・`TrashBin`・`RoomLayout.Item`）。Swift が自動で作る読み込みは既定値を使わないので、足さないと以前の記録を読めなくなる
+- **部屋の記録に足すとき**は、Optional で足す（`SwiftDataRoomRepository` の `Plan`、`RoomRecord.Day`、`@Model` の `Area`・`Room`）。こちらには `init(from:)` がない
+- **読めない記録**を、空とみなさない。Repository は投げ、アプリは「記録を開けませんでした」で止まる。空から始めると、次の保存で元の記録を消してしまう
+- **保存に失敗**したら、`onSaveFailed` で画面に伝える。Store は毎回全体を書くので、もう一度保存すれば取りこぼさない
+- **汚れを数え始める時刻と、掃除した時刻は別**。`lastVerifiedCleanAt` は「片付いている」や「もう汚れている」でも動く。画面の「最後の掃除」には `cleanedAt` を出す
+- **返事には、何への返事かを残す**。ごみは収集日（`answeredFor`・`baggedFor`）、掃除は場所を記録する。押した時刻から推測すると、押し忘れや2日続く収集日でずれる
+- **休んだ期間は、記録の時刻を書き換えずに計算で除く**（`OffPeriod`）。早めに終えても、期間の終わりを直すだけで済む
+- **区画と間取り**は `RoomRecord` という1つの値で、一度に保存する
 
 ---
 
@@ -239,7 +309,7 @@ Shared/
 |---|---|
 | CI | GitHub Actions（`macos-latest`）。build + test |
 | Lint | **未導入。** コード量が増えてから判断する |
-| リポジトリ | **private**。ただし macOS ランナーは無料枠の消費が10倍換算になるため、public への切り替えを検討中 |
+| リポジトリ | **public**。macOS ランナーの無料枠を気にせず CI を回せる |
 | ブランチ | **ブランチを切って PR。** `main` 直コミットはしない |
 | コミット規約 | Conventional Commits |
 
@@ -255,26 +325,16 @@ Shared/
 
 ## 7. テスト方針
 
-**カバレッジは追わない。純粋関数と時刻計算のみ。** 目安10〜15ケース。
+**カバレッジは追わない。計算と記録を中心に、壊れると気づきにくい所を確かめる。**
 
-- `dirtiness()` の単調増加性、境界値、表示クランプ
-- `dateWhenReaching()` と `dirtiness()` の往復整合
-- `partiallyCleaned()` の ratio 境界（0.0 / 1.0）
-- `dailyQuestion()` が同じ日付で同じ結果を返すこと
-- `DustDistribution` が同じシードで同じ配置を返すこと
-- `NotificationPlanner` が指定日数分を返すこと、1日あたり1件を超えないこと
-- 初回7日間の切り替わり
+- 通知: どの通知をいつ送るか。でたらめな記録でも、過ぎた時刻や1日3通以上は予約しないこと
+- 記録: 以前の版の記録の引き継ぎ、読めない記録や保存の失敗の扱い、時間を進めて戻ったときの記録
+- ごみの日: 第何週の数え方、押し忘れたときの返事の付け先
+- 描画: 家具の形が置く広さと乗る高さに合っているか、どの向きから見ても部屋が画面の中央に来るか、文字と背景の色の差
+- 画面: カードの出し分け
 
-**時刻は必ず引数で注入する。** `Date()` をロジック内で直接呼ばない。
+保存先はメモリか一時ファイルなので、シミュレータの記録には触らない。テストの間は `SumicaApp` が画面を出さず、3D も本物の記録も動かさない。
 
-UIテストは入れない。シミュレータ起動が遅く不安定で、今回の規模に対して割に合わない。CI は「Domain が壊れてないこと」だけを保証する装置として置く。
+**時刻は必ず引数で注入する。** 「今」は `Support.swift` の `noon` から数える。端末のタイムゾーンで作っているのは、手元が JST、CI が UTC で走るため。
 
----
-
-## 8. 着手時に判断が要る箇所
-
-**アプリ起動時の初回処理をどこに置くか。** オンボーディング済みかの判定と通知の再スケジュール。`@main` の直下か、ルート View の `.task` か。SwiftData のコンテナ初期化と絡むため、着手時に少し考える必要がある。
-
-**通知タップからの遷移。** アプリ未起動の状態から通知タップで確認まで運ぶには、`UNUserNotificationCenterDelegate` で受けて状態を持ち回る必要がある。SwiftUI だと `@Observable` なクラスを1つ挟むのが素直。詰まりやすいポイントなので時間を多めに見る。
-
-**SwiftData と Swift 6 の並行性。** `ModelContext` は `Sendable` ではないため、`@MainActor` を跨ぐ箇所で警告が出る。コードが増えてから顕在化する。
+UIテストは入れない。シミュレータ起動が遅く不安定で、今回の規模に対して割に合わない。`SumicaUITests` は Xcode が作ったひな形のまま残してあり、CI でも走らせない。
