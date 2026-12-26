@@ -1,6 +1,6 @@
 import Foundation
 //区画の種類
-enum AreaKind: String, CaseIterable, Codable {
+enum AreaKind: String, CaseIterable, Codable, CodingKeyRepresentable {
     case desk
     case floor
     case bed
