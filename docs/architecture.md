@@ -258,7 +258,11 @@ flowchart LR
 | 「終わった」の演出 | `Render/RoomStage+Effects.swift`、溜める長さは `RoomStage.gatherSeconds` |
 | 家具が光って跳ねる「ポン」 | `Render/RoomStage+Cleaning.swift` |
 | 猫の見た目・動き／居場所 | `Render/Cat.swift`／`Render/RoomStage+Cat.swift` |
-| 曲・効果音 | `Shared/Song.swift`（作る）、`Shared/SoundPlayer.swift`（鳴らす） |
+| 曲の時間帯とテンポ | `Engine/MusicMood.swift` |
+| 曲の弾き方／和音と旋律 | `Shared/Music/Song.swift`／`Shared/Music/Harmony.swift` |
+| 効果音 | `Shared/Music/CleaningSounds.swift` |
+| 曲と効果音の鳴らし方（音量・左右・残響） | `Shared/Music/SoundPlayer.swift` |
+| 楽器の録音 | `Shared/Music/Samples/`、読む側は `Shared/Music/Band.swift`。出どころは [music.md](music.md) |
 | 色・文字の大きさ | `Render/Palette.swift` |
 | 家具の種類・大きさ／形 | `Engine/FurnitureKind.swift`／`Render/Furniture.swift` |
 | ふくらみ・くぼみ・布など、箱や球で出せない形の作り方 | `Render/Sculpt.swift` |
