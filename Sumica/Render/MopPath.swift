@@ -1,7 +1,7 @@
 import Foundation
 import simd
 
-/// モップが進む1歩
+/// 掃除道具が進む1歩
 struct MopStep {
     var position: SIMD3<Float>
     /// 進む向き。頭はこれと直角に構える
@@ -13,7 +13,7 @@ struct MopStep {
 /// `MopRoute` の往復に、部屋の家具を合わせる。
 /// 低い家具は手前から持ち上げて越え、高い家具は床をまわり込む。床が残っていなければ、いちばん低い所を越える
 struct MopPath {
-    /// 頭の幅と奥行き。拭いた跡の幅と同じにそろえる
+    /// 頭の幅と奥行き。拭いた跡の幅と同じにそろえる。どの道具も、動きを含めてこの大きさに収める
     static let head = SIMD2<Float>(0.46, 0.19)
     /// これより高い所へは登らない
     private static let climbLimit: Float = 0.9

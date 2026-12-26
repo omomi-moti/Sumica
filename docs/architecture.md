@@ -32,7 +32,7 @@
 
 描画の都合で計算が変わると、画面と通知で聞く場所が食い違う。
 
-埃の配置（`DustScatter`）とモップの往復の道筋（`MopRoute`）も `Engine/` にある。乱数のシードは区画ごとに固定し、描き直すたびに粒が踊らないようにする。家具をよける計算（`Render/MopPath.swift`）だけは、家具の実際の形が要るので描画層に置く。
+埃の配置（`DustScatter`）と掃除道具の往復の道筋（`MopRoute`）も `Engine/` にある。乱数のシードは区画ごとに固定し、描き直すたびに粒が踊らないようにする。家具をよける計算（`Render/MopPath.swift`）だけは、家具の実際の形が要るので描画層に置く。
 
 ### 区画は長方形のみ
 
@@ -270,7 +270,8 @@ flowchart LR
 | 間取りの見本 | `Engine/RoomLayout.swift` |
 | 区画の動かし方・入れ替え | `Engine/RoomLayout+Zones.swift` |
 | 汚れ方の計算／運用しながら変える値 | `Engine/Upkeep.swift`／`Engine/Tuning.swift` |
-| モップの通り道 | 往復の道筋は `Engine/MopRoute.swift`、家具のよけ方は `Render/MopPath.swift`、家具の実際の形は `Render/Solid.swift` |
+| どの場所にどの道具を使うか／道具の形 | `Engine/CleaningTool.swift`／`Render/RoomStage+Tools.swift` |
+| 掃除道具の通り道 | 往復の道筋は `Engine/MopRoute.swift`、家具のよけ方は `Render/MopPath.swift`、家具の実際の形は `Render/Solid.swift` |
 | 掃除の曜日の決まり | `Engine/CleaningSchedule.swift` |
 | ごみの日・溜まり具合の計算 | `Engine/PickupCalendar.swift` |
 | ごみの種類・いっぱいになる日数 | `Engine/TrashBin.swift` |
