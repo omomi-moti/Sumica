@@ -147,7 +147,7 @@ static func dirtiness(lastVerifiedCleanAt: Date, now: Date, halfLife: TimeInterv
 広さ・区画・家具を1つの値で持つ。値型なので、元に戻す・保存・見本の差し替えが、すべて代入だけで済む。
 
 - **座標はメートル。** 部屋の左奥の角を原点にし、`x` が右、`z` が手前
-- 最初の間取りは `LayoutCatalog` の正規化座標（0〜1）を、1.0 = 6m として実寸に直したもの。メインルームが約6畳になる
+- 見本は3つ。最初の間取りは `RoomLayout.initial` で、メインルームが約6畳になる
 - 広さは幅 2.6〜6.0m、奥行き 2.8〜6.6m
 
 ### 区画は長方形のみ
