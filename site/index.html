@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Sumica｜掃除が続かない人の、掃除アプリ</title>
-<meta name="description" content="掃除が続かない人のための掃除アプリです。画面の中の自分の部屋が、時間とともに汚れて、掃除するときれいになります。1日に1か所だけ「片付いていますか？」と聞きます。">
+<title>Sumica｜掃除は、1日1か所でいい。</title>
+<meta name="description" content="Sumica は、掃除が続かない人のための掃除アプリです。スマホの中のあなたの部屋が、放っておくと汚れて、掃除するときれいになります。聞かれるのは1日に1か所だけ。iPhone・iPad、無料。">
 <meta name="theme-color" content="#93CBEA">
 <link rel="canonical" href="https://omomi-moti.github.io/Sumica/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Sumica｜掃除が続かない人の、掃除アプリ">
-<meta property="og:description" content="自分の部屋が、時間とともに汚れて、掃除するときれいになるアプリ">
+<meta property="og:title" content="Sumica｜掃除は、1日1か所でいい。">
+<meta property="og:description" content="掃除が続かない人のための掃除アプリ。スマホの中の部屋が、放っておくと汚れて、掃除するときれいになります。">
 <meta property="og:url" content="https://omomi-moti.github.io/Sumica/">
 <meta property="og:image" content="https://omomi-moti.github.io/Sumica/img/og.jpg">
 <meta property="og:locale" content="ja_JP">
@@ -46,7 +46,7 @@
     <span>Sumica</span>
   </a>
   <nav aria-label="ページ内">
-    <a href="#how">使いかた</a><a href="#clean">掃除</a><a href="#music">曲</a><a href="#garage">ごみの日</a><a href="#spin">部屋づくり</a>
+    <a href="#how">使いかた</a><a href="#days">汚れかた</a><a href="#clean">掃除</a><a href="#music">曲</a><a href="#garage">ごみの日</a><a href="#spin">部屋づくり</a>
   </nav>
 </header>
 
@@ -54,10 +54,10 @@
 
 <section class="hero" id="top" data-sky="now">
   <div class="hero-text">
-    <h1>掃除が続かない人の、<br>掃除アプリ。</h1>
-    <p class="lead">Sumica を開くと、自分の部屋があります。時間がたつと汚れて、掃除するときれいになります。</p>
+    <h1>掃除は、<br>1日1か所でいい。</h1>
+    <p class="lead">Sumica は、掃除が続かない人のための掃除アプリです。スマホの中のあなたの部屋が、放っておくと汚れて、掃除するときれいになります。</p>
     <p class="facts">iPhone・iPad　無料<br>App Store での公開を準備しています</p>
-    <a class="btn" href="#how">使いかたを見る</a>
+    <a class="btn" href="#why">どんなアプリか見る</a>
   </div>
   <div class="hero-play">
     <div class="hero-room" id="room">
@@ -68,7 +68,7 @@
       <svg class="broom-cursor" aria-hidden="true"><use href="#broom"/></svg>
     </div>
     <div class="hero-act">
-      <p class="status" role="status">部屋をこすると、掃除できます</p>
+      <p class="status" role="status">この部屋、こすってみてください</p>
       <button class="btn2" id="sweep">ほうきに任せる</button>
       <fieldset class="times"><legend class="vh">部屋の時刻</legend>
         <label><input type="radio" name="time" value="morning"><span>朝</span></label>
@@ -80,15 +80,24 @@
   </div>
 </section>
 
+<section class="why" id="why" data-sky="9" aria-label="こんなこと、ありませんか">
+  <div class="why-view" aria-hidden="true"><img class="on" src="img/area-floor-dirty.avif" alt="" loading="lazy"><img src="img/area-bath-dirty.avif" alt="" loading="lazy"><img src="img/area-desk-dirty.avif" alt="" loading="lazy"></div>
+  <div class="why-lines">
+    <p>「週末にまとめてやろう」<br>と思って、もう3週間。</p>
+    <p>どこから始めるか<br>考えているうちに、<br>日が暮れた。</p>
+    <p>やることリストは、<br>開いて、そっと閉じた。</p>
+  </div>
+</section>
+
 <section class="how" id="how" data-sky="9">
-  <h2>開いて、答えて、<br class="sp">掃除する。</h2>
+  <h2>だから、<br class="sp">聞くのは1か所だけ。</h2>
   <ol>
     <li><div class="phone"><img src="img/app-dirty.jpg" width="640" height="1391" alt="汚れた部屋の下に「キッチンは片付いていますか？」と出ている画面"></div>
-      <div><h3>開くと、1か所だけ聞かれます</h3><p>片付いていれば「片付いている」を押して、その日は終わりです。</p></div></li>
+      <div><h3>1つだけ、聞かれる</h3><p>「キッチンは片付いていますか？」片付いていれば、今日はもうおしまいです。</p></div></li>
     <li><div class="phone"><img src="img/app-cleaning.jpg" width="640" height="1391" alt="掃除機が床を掃除していて、「終わった」のボタンがある画面"></div>
-      <div><h3>散らかっていたら、掃除します</h3><p>掃除している間、画面の部屋も片付いていきます。</p></div></li>
+      <div><h3>まだなら、少しだけ掃除する</h3><p>あなたが手を動かしている間に、画面の部屋も片付いていきます。</p></div></li>
     <li><div class="phone"><img src="img/app-clean.jpg" width="640" height="1391" alt="すっかりきれいになり、猫がいる部屋の画面"></div>
-      <div><h3>部屋がきれいになります</h3><p>時間がたつと、また少しずつ汚れます。きれいに戻すのは、いつでも1か所から。</p></div></li>
+      <div><h3>ふたつの部屋が、きれいになる</h3><p>本物の部屋と、画面の部屋。また汚れてきたら、また1か所だけ聞きます。</p></div></li>
   </ol>
 </section>
 
@@ -98,8 +107,8 @@
     <p class="days-num" aria-hidden="true"><span>0</span>日目</p>
     <canvas class="days-room" width="1600" height="1566" role="img" aria-label="掃除した日から7日目まで、少しずつ汚れていく部屋"></canvas>
     <div class="days-text">
-      <h2>何もしなくても、<br>1日ずつ汚れます。</h2>
-      <p class="days-cap" aria-live="polite">掃除した日。ここから時間が動きます。</p>
+      <h2>放っておくと、<br>ちゃんと汚れます。</h2>
+      <p class="days-cap" aria-live="polite">掃除したての部屋です。</p>
     </div>
     <label class="ruler"><span class="vh">掃除してからの日数</span>
       <input type="range" min="0" max="7" step="0.01" value="0">
@@ -109,10 +118,10 @@
 </section>
 
 <section class="ask-sec" id="ask" data-sky="8.5">
-  <div class="view" id="view"><img class="a" src="img/area-desk-clean.avif" alt="" loading="lazy"><img class="b" src="img/area-desk-dirty.avif" alt="汚れた机まわり" loading="lazy"></div>
+  <div class="view" id="view"><img class="a" src="img/area-kitchen-clean.avif" alt="" loading="lazy"><img class="b" src="img/area-kitchen-dirty.avif" alt="汚れたキッチン" loading="lazy"></div>
   <div class="ask-side">
-    <h2>聞くのは、<br>1日に1か所だけ。</h2>
-    <p>片付いていれば、答えて終わりです。散らかっていたら、小さな作業を1つだけ出します。</p>
+    <h2>「まだ」と答えても、<br>怒られません。</h2>
+    <p>かわりに、「コップを1つ洗う」くらいの小さな作業を1つだけ出します。あとでやっても、今日はやらなくてもかまいません。</p>
     <div class="card" id="card" aria-live="polite"></div>
     <div class="areas" role="group" aria-label="聞く場所を選ぶ"></div>
   </div>
@@ -120,8 +129,8 @@
 
 <section class="clean-sec" id="clean" data-sky="12">
   <div class="clean-text">
-    <h2>スマホは、<br>置いたままで。</h2>
-    <p>体を動かしている間に、画面の部屋も片付いていきます。道具は場所に合わせて変わり、時間がくれば拭き残しなくきれいになります。</p>
+    <h2>スマホを置いたら、<br>掃除のはじまり。</h2>
+    <p>「掃除を始める」を押したら、画面はもう見なくて大丈夫。あなたが掃除をしている間、部屋の中ではモップや掃除機が働いています。</p>
     <dl class="tools">
       <div><dt>机まわり</dt><dd>モップ</dd><dd>2分</dd></div>
       <div><dt>ベッドまわり</dt><dd>掃除機</dd><dd>2分</dd></div>
@@ -130,7 +139,7 @@
       <div><dt>キッチン</dt><dd>スポンジ</dd><dd>3分</dd></div>
       <div><dt>風呂</dt><dd>スポンジ</dd><dd>4分</dd></div>
     </dl>
-    <p class="note">早く終わったら「終わった」を押すと、その場で仕上がります。</p>
+    <p class="note">画面の部屋がすっかりきれいになるまでの時間です。先に終わったら、「終わった」を押した瞬間に仕上がります。</p>
   </div>
   <div class="phone"><video id="film" src="video/clean.mp4" poster="img/clean-poster.jpg" muted loop playsinline preload="none" aria-label="掃除中の画面。道具が動いて部屋がきれいになっていく"></video>
     <button class="film-btn" aria-label="動画を止める"></button></div>
@@ -139,36 +148,39 @@
 <section class="music" id="music" data-sky="music">
   <div class="music-room"><img src="img/hero-evening-clean.avif" loading="lazy" width="1600" height="1566" alt=""><canvas class="wave" aria-hidden="true"></canvas></div>
   <div class="music-side">
-    <h2>掃除の曲は、<br>時刻で変わります。</h2>
+    <h2>朝はギター、<br>夜はジャズ。</h2>
+    <p class="song-lead">掃除中の曲は、時刻に合わせて変わります。続けるうちに楽器が増えて、耳だけで進み具合がわかります。</p>
     <ul class="songs">
       <li><button data-mood="morning"><b>朝</b><span>ギターと鉄琴の、軽やかな曲</span><i></i></button></li>
       <li><button data-mood="day"><b>昼</b><span>ピアノとマリンバの、はずむ曲</span><i></i></button></li>
       <li><button data-mood="evening"><b>夕方</b><span>ギターとピアノのボサノバ</span><i></i></button></li>
       <li><button data-mood="night"><b>夜</b><span>ビブラフォンとブラシの、静かなジャズ</span><i></i></button></li>
     </ul>
-    <p class="note">押すと音が出ます。アプリでは、いつも同じ曲に決めておくこともできます。</p>
+    <p class="note">押すと音が出ます。お気に入りの1曲に決めておくこともできます。</p>
   </div>
 </section>
 
 <section class="garage" id="garage" data-sky="6.9">
   <div class="garage-text">
-    <h2>ごみの日は、<br>前の夜から。</h2>
+    <h2>思い出すのは、いつも<br>収集車が行ったあと。</h2>
+    <p class="g-lead">それも、今日で終わりにしましょう。部屋のとなりのガレージが、ごみの日を覚えておきます。</p>
     <ol class="steps">
-      <li><button data-step="0"><b>溜まる</b><span>5種類のごみが、日ごとに増えていきます。</span></button></li>
-      <li><button data-step="1"><b>前の夜にまとめる</b><span>夜 8:00 に知らせます。まとめたら、袋が道ぎわに並びます。</span></button></li>
-      <li><button data-step="2"><b>朝に出す</b><span>朝 7:00 にもう一度。出したら、ガレージは空です。</span></button></li>
+      <li><button data-step="0"><b>溜まる</b><span>燃えるごみからびん・缶まで、種類ごとに増えていきます。</span></button></li>
+      <li><button data-step="1"><b>前の夜にまとめる</b><span>夜8時にお知らせします。まとめた袋は、道ぎわに並べておきます。</span></button></li>
+      <li><button data-step="2"><b>朝に出す</b><span>7時にもう一度お知らせします。出してしまえば、ガレージは空っぽ。</span></button></li>
     </ol>
+    <p class="note">収集日は、お住まいの地域に合わせて自分で決めます。</p>
   </div>
   <canvas class="garage-room" width="1200" height="1188" role="img" aria-label="ごみの箱が並ぶガレージの模型"></canvas>
 </section>
 
 <section class="spin" id="spin" data-sky="15">
-  <h2>回して、<br class="sp">裏からも見られます。</h2>
+  <h2>家具を並べるほど、<br class="sp">うちに似てくる。</h2>
   <div class="turn" tabindex="0" role="slider" aria-label="部屋の向き" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0">
-    <canvas width="900" height="818"></canvas><span class="hint" aria-hidden="true">横になぞって回す</span>
+    <canvas width="900" height="818"></canvas><span class="hint" aria-hidden="true">なぞると、裏側まで見られます</span>
   </div>
   <div class="plans">
-    <p>間取りの見本は3つ。家具も広さも、あとから変えられます。</p>
+    <p>まずは3つの見本から。間取りも広さも、家具の色も変えられます。</p>
     <figure><img src="img/plan-tall.avif" loading="lazy" width="1200" height="1120" alt="縦長のワンルーム"><figcaption>縦長の部屋</figcaption></figure>
     <figure><img src="img/plan-wide.avif" loading="lazy" width="1200" height="1120" alt="ソファのある横長のワンルーム"><figcaption>横長の部屋</figcaption></figure>
     <figure><img src="img/plan-square.avif" loading="lazy" width="1200" height="1120" alt="赤い丸いラグのある、広いワンルーム"><figcaption>広い部屋</figcaption></figure>
@@ -177,19 +189,19 @@
 
 <section class="nots" data-sky="paper">
   <div class="nots-pin">
-    <h2>Sumica に、ないもの。</h2>
+    <h2>続けるために、なくしたもの。</h2>
     <ul>
       <li>連続記録</li><li>さぼった日数</li><li>やることの一覧</li><li>広告</li><li>アカウント登録</li><li>データの送信</li><li>課金</li>
     </ul>
-    <p class="nots-end"><span>あるのは、<br class="sp">あなたの部屋だけです。</span><img src="img/hero-day-clean.avif" loading="lazy" width="1600" height="1566" alt=""></p>
+    <p class="nots-end"><span>残ったのは、<br class="sp">あなたの部屋。</span><img src="img/hero-day-clean.avif" loading="lazy" width="1600" height="1566" alt=""></p>
     <svg class="big-broom" aria-hidden="true"><use href="#broom"/></svg>
   </div>
 </section>
 
 <section class="end" data-sky="warm">
   <button class="logo" aria-label="ほうきで掃く"><svg class="house"><use href="#house"/></svg><svg class="broom"><use href="#broom"/></svg><svg class="s1"><use href="#star"/></svg><svg class="s2"><use href="#star"/></svg></button>
-  <p class="wordmark">Sumica</p>
-  <p class="soon">App Store での公開を準備しています</p>
+  <p class="wordmark">今日は、<br class="sp">どこにしますか。</p>
+  <p class="soon">掃除アプリ Sumica は、App Store での公開を準備しています</p>
   <p class="spec">無料　iPhone と iPad　iOS 26.1 以上</p>
   <footer><a href="support.html">サポート</a><a href="privacy.html">プライバシーポリシー</a><a href="https://github.com/omomi-moti/Sumica">GitHub</a></footer>
 </section>
