@@ -8,7 +8,7 @@ img,canvas,video{display:block;max-width:100%}
 img{height:auto}
 h1,h2,.nots li,.nots-end{font-feature-settings:"palt"}
 h1,h2{font-weight:400;line-height:1.32;letter-spacing:.01em;text-wrap-style:balance}
-h1{font-size:clamp(2.5rem,4.9vw,5.2rem);line-height:1.24}
+h1{font-size:clamp(2rem,4.6vw,5rem);line-height:1.24}
 h2{font-size:clamp(1.9rem,4vw,3.7rem)}
 p,li,span{text-wrap-style:pretty;word-break:auto-phrase}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
@@ -184,6 +184,7 @@ section{position:relative}
   body{font-size:16px}.sp{display:inline}
   .bar nav{display:none}
   .hero{display:block;padding-top:88px;padding-bottom:28px;min-height:auto}
+  .hero h1{font-size:min(10.2vw,3.4rem)}
   .lead{margin-top:.8em;font-size:1rem}.facts{margin:.7em 0 0;font-size:.88rem;opacity:.85}.hero-text .btn{display:none}
   .hero-play{width:min(108vw,58svh);margin:2px auto 0;position:relative;left:50%;translate:-50%}
   .hero-act{width:calc(100vw - 2*var(--pad));position:relative;left:50%;translate:-50%;gap:12px 18px;margin-top:4px}.status{text-align:center;min-width:100%}
