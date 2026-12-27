@@ -229,6 +229,8 @@ enum Copy {
     static let resetNote = "記録と間取りが消えます。元には戻せません。"
     static let resetConfirm = "消してやり直す"
     static let cancel = "キャンセル"
+    static let privacyPolicy = "プライバシーポリシー"
+    static let support = "サポート"
 
     // MARK: - 模様替え
 
