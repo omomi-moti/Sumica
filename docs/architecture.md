@@ -271,6 +271,7 @@ flowchart LR
 | 時刻ごとの空の色・光の強さ | `Render/Sky.swift` |
 | 空の塗り方・星 | `Render/Backdrop.swift` |
 | 部屋を画面のどこに、どの大きさで置くか | `Render/RoomStage.swift` の `pose(for:)`、中央への寄せ方は `Render/CameraRig.swift` |
+| iPad を横にしたときのカードの幅と、切り替わる大きさ | `Feature/Components.swift` の `SidePanel` |
 | 間取りの見本 | `Engine/RoomLayout.swift` |
 | 区画の動かし方・入れ替え | `Engine/RoomLayout+Zones.swift` |
 | 汚れ方の計算／運用しながら変える値 | `Engine/Upkeep.swift`／`Engine/Tuning.swift` |
@@ -305,6 +306,10 @@ UseCase/Interactor 層（中身が転送だけになる）、Coordinator/Router�
 - **返事には、何への返事かを残す**。ごみは収集日（`answeredFor`・`baggedFor`）、掃除は場所を記録する。押した時刻から推測すると、押し忘れや2日続く収集日でずれる
 - **休んだ期間は、記録の時刻を書き換えずに計算で除く**（`OffPeriod`）。早めに終えても、期間の終わりを直すだけで済む
 - **区画と間取り**は `RoomRecord` という1つの値で、一度に保存する
+
+---
+
+**ウインドウは1つだけ。** 記録は開いたときに読み込み、変わるたびに全体を書き直す。iPad で2つ開くと、あとから書いたほうが相手の記録を消してしまうので、`Info.plist` で1つに限る。
 
 ---
 
