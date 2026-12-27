@@ -69,7 +69,6 @@
 - ロック画面での掃除の経過時間
 - App Intents / Siri ショートカット
 - RoomPlan API による間取りスキャン
-- App Store リリース（名前の再検討が要る。[spec.md](spec.md) §1.4）
 
 ---
 
@@ -94,6 +93,7 @@
 | 13 | 間取り | 模様替えで自由に変えられる。最初の間取りはメインルームを横帯に3分割し、廊下にキッチンを置いたもの |
 | 14 | 2D 版 | 作らない |
 | 15 | Bundle ID | `io.omomi-moti.sumica`。App Store Connect に一度上げると変えられない |
+| 16 | 公開 | App Store で、日本だけに無料で出す。名前は「Sumica」のまま（[spec.md](spec.md) §1.4、§1.6） |
 
 ---
 
