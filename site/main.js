@@ -87,11 +87,11 @@ const status = $('.status'), sweepBtn = $('#sweep')
 async function finish() {
   done = true; if (!calm) for (let i = 0; i < 26; i++) twinkle(.08 + Math.random() * .84, .06 + Math.random() * .8, 10 + Math.random() * 20)
   dirt.style.transition = 'opacity .7s'; dirt.style.opacity = 0
-  status.textContent = 'ぴかぴかです。ねこも来ましたよ'; sweepBtn.textContent = 'もう一度散らかす'; sweepBtn.disabled = false
+  status.textContent = 'ぴかぴかです。猫も来ましたよ'; sweepBtn.textContent = 'もう一度散らかす'; sweepBtn.disabled = false
 }
 function mess() {
   done = false; auto = false; last = null; mctx.clearRect(0, 0, N, H); resetCells(); compose(); dirt.style.transition = 'opacity 1.2s'; dirt.style.opacity = 1
-  status.textContent = 'また散らかってきました'; sweepBtn.textContent = 'ほうきにおまかせ'; sweepBtn.disabled = false
+  status.textContent = 'また散らかってきました'; sweepBtn.textContent = 'ほうきにお任せ'; sweepBtn.disabled = false
 }
 const place = (x, y, vx) => { tilt = mix(tilt, clamp(vx * 900, -34, 34), .22); const w = room.clientWidth, h = room.clientHeight, bw = cursor.clientWidth, bh = cursor.clientHeight
   cursor.style.transform = `translate(${x * w - bw / 2}px,${y * h - bh * .86}px) rotate(${tilt}deg)` }
@@ -122,7 +122,7 @@ setTime(time, true).then(async () => { if (calm || scrollY > 200) return; await 
 
 // ───────── 日ごとに汚れる
 const days = $('#days'), dcan = $('.days-room'), dc = dcan.getContext('2d'), num = $('.days-num span'), cap = $('.days-cap'), range = $('.ruler input'), sun = $('.sun')
-const stops = [0, 1, 2, 3, 4, 5, 7], caps = ['おそうじしたばかりの、おへやです。', '1日目は、まだまだきれいです。', '机に、カップと本が出てきました。', 'ベッドの足もとに、シャツが1枚。', 'あれ、服がもう1枚増えています。', '読みかけの本も、出しっぱなしです。', '床のほこりも、気になってきました。', '散らかるのは、このくらいまでです。しばらくぶりに開いても、ごみ屋敷にはなっていませんよ。']
+const stops = [0, 1, 2, 3, 4, 5, 7], caps = ['お掃除したばかりの、おへやです。', '1日目は、まだまだきれいです。', '机に、カップと本が出てきました。', 'ベッドの足元に、シャツが1枚。', 'あれ、服がもう1枚増えています。', '読みかけの本も、出しっぱなしです。', '床のほこりも、気になってきました。', '散らかるのは、このくらいまでです。しばらくぶりに開いても、ごみ屋敷にはなっていませんよ。']
 let dayImgs = null, dayDrawn = -1, dayLabel = 0, dragging = false
 if (innerWidth < 821) { dcan.width = 1000; dcan.height = 979 }
 onSeen(days, '100% 0px', async s => { if (s && !dayImgs) { dayImgs = []; dayImgs = await Promise.all(stops.map(d => load(`img/days-${d}.avif`))); dayDrawn = -1 } })
