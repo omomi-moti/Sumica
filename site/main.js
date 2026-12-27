@@ -87,11 +87,11 @@ const status = $('.status'), sweepBtn = $('#sweep')
 async function finish() {
   done = true; if (!calm) for (let i = 0; i < 26; i++) twinkle(.08 + Math.random() * .84, .06 + Math.random() * .8, 10 + Math.random() * 20)
   dirt.style.transition = 'opacity .7s'; dirt.style.opacity = 0
-  status.textContent = 'きれいになりました。猫も満足そうです'; sweepBtn.textContent = 'もう一度散らかす'; sweepBtn.disabled = false
+  status.textContent = 'きれいになりました。猫も来ました'; sweepBtn.textContent = 'もう一度散らかす'; sweepBtn.disabled = false
 }
 function mess() {
   done = false; auto = false; last = null; mctx.clearRect(0, 0, N, H); resetCells(); compose(); dirt.style.transition = 'opacity 1.2s'; dirt.style.opacity = 1
-  status.textContent = '1週間たちました。またどうぞ'; sweepBtn.textContent = 'ほうきに任せる'; sweepBtn.disabled = false
+  status.textContent = '1週間たちました'; sweepBtn.textContent = 'ほうきに任せる'; sweepBtn.disabled = false
 }
 const place = (x, y, vx) => { tilt = mix(tilt, clamp(vx * 900, -34, 34), .22); const w = room.clientWidth, h = room.clientHeight, bw = cursor.clientWidth, bh = cursor.clientHeight
   cursor.style.transform = `translate(${x * w - bw / 2}px,${y * h - bh * .86}px) rotate(${tilt}deg)` }
@@ -120,14 +120,9 @@ setTime(time, true).then(async () => { if (calm || scrollY > 200) return; await 
   // こすれることが伝わるように、最初にひと掃きだけ見せる
   drive(1500, t => [mix(.3, .72, t), .5 + Math.sin(t * Math.PI * 3) * .07]) })
 
-// ───────── 心当たり。読んでいる行に合わせて、部屋の写真を替える
-const lines = $$('.why-lines p'), scenes = $$('.why-view img')
-const lineWatch = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; const i = lines.indexOf(e.target); lines.forEach((l, k) => l.classList.toggle('lit', k === i)); scenes.forEach((m, k) => m.classList.toggle('on', k === i)) }), { rootMargin: '-46% 0px -46% 0px' })
-lines.forEach(l => lineWatch.observe(l))
-
 // ───────── 日ごとに汚れる
 const days = $('#days'), dcan = $('.days-room'), dc = dcan.getContext('2d'), num = $('.days-num span'), cap = $('.days-cap'), range = $('.ruler input'), sun = $('.sun')
-const stops = [0, 1, 2, 3, 4, 5, 7], caps = ['掃除したての部屋です。', 'まだ平気。机が少しくすんだくらいです。', '机に、カップと本が居座りはじめました。', 'ベッドの足もとに、シャツが1枚。', '服が、もう1枚。', '読みかけの本まで増えました。', 'だんだん、見覚えのある景色になってきました。', '汚れの見た目は、このあたりで止まります。責めたいわけではないので。']
+const stops = [0, 1, 2, 3, 4, 5, 7], caps = ['掃除した日の部屋です。', '1日目は、ほとんど変わりません。', '机に、カップと本が出てきました。', 'ベッドの足もとに、シャツが1枚。', '服がもう1枚増えました。', '読みかけの本も出しっぱなしです。', '床のほこりも目立ってきました。', '汚れるのは、このくらいまでです。1か月開かなくても、ごみ屋敷にはなりません。']
 let dayImgs = null, dayDrawn = -1, dayLabel = 0, dragging = false
 if (innerWidth < 821) { dcan.width = 1000; dcan.height = 979 }
 onSeen(days, '100% 0px', async s => { if (s && !dayImgs) { dayImgs = []; dayImgs = await Promise.all(stops.map(d => load(`img/days-${d}.avif`))); dayDrawn = -1 } })
