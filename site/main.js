@@ -122,7 +122,7 @@ setTime(time, true).then(async () => { if (calm || scrollY > 200) return; await 
 
 // ───────── 日ごとに汚れる
 const days = $('#days'), dcan = $('.days-room'), dc = dcan.getContext('2d'), num = $('.days-num span'), cap = $('.days-cap'), range = $('.ruler input'), sun = $('.sun')
-const stops = [0, 1, 2, 3, 4, 5, 7], caps = ['お掃除したばかりの、おへやです。', '1日目は、まだまだきれいです。', '机に、カップと本が出てきました。', 'ベッドの足元に、シャツが1枚。', 'あれ、服がもう1枚増えています。', '読みかけの本も、出しっぱなしです。', '床のほこりも、気になってきました。', '散らかるのは、このくらいまでです。しばらくぶりに開いても、ごみ屋敷にはなっていませんよ。']
+const stops = [0, 1, 2, 3, 4, 5, 7], caps = ['お掃除したばかり。ぴかぴかです。', 'まだまだ、きれいです。', 'おや、机にカップと本が。', 'ベッドの足元に、シャツが1枚。', 'あれ、服がもう1枚。', '読みかけの本も、そのままです。', '床のほこりも、気になってきました。', 'そろそろ、お掃除しませんか？\n散らかるのは、ここまでです。']
 let dayImgs = null, dayDrawn = -1, dayLabel = 0, dragging = false
 if (innerWidth < 821) { dcan.width = 1000; dcan.height = 979 }
 onSeen(days, '100% 0px', async s => { if (s && !dayImgs) { dayImgs = []; dayImgs = await Promise.all(stops.map(d => load(`img/days-${d}.avif`))); dayDrawn = -1 } })
