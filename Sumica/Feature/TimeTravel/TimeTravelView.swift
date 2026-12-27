@@ -18,7 +18,7 @@ struct TimeTravelView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             Spacer()
-            card.layoutPriority(1)
+            card.besideRoom().layoutPriority(1)
         }
         .padding(.horizontal, 14)
         .padding(.bottom, 8)

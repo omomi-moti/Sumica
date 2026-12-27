@@ -16,6 +16,7 @@ struct CleaningView: View {
                 }
             }
             .transition(.blurReplace.combined(with: .move(edge: .bottom)))
+            .besideRoom()
             .layoutPriority(1)
         }
         .padding(.horizontal, 14)

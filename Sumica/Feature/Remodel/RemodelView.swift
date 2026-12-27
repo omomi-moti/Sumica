@@ -16,7 +16,7 @@ struct RemodelView: View {
             VStack(spacing: 12) {
                 header
                 Spacer()
-                RemodelCard(remodel: model).layoutPriority(1)
+                RemodelCard(remodel: model).besideRoom().layoutPriority(1)
             }
             .padding(.horizontal, 14)
             .padding(.bottom, 8)
