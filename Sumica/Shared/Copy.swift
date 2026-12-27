@@ -291,6 +291,30 @@ enum Copy {
     /// 月曜から並べる
     static let weekOrder = [2, 3, 4, 5, 6, 7, 1]
 
+    // MARK: - ウィジェット
+
+    static let pickupWidget = "ごみの日"
+    static let pickupWidgetNote = "次に出すごみと、あと何日かが分かります"
+    static let roomWidget = "部屋"
+    static let roomWidgetNote = "今の部屋の様子が分かります"
+    static let widgetEmpty = "アプリを開くと、ここに部屋が出ます"
+
+    static func daysLeft(_ days: Int) -> String {
+        switch days {
+        case ...0: "今日"
+        case 1: "明日"
+        default: "あと\(days)日"
+        }
+    }
+
+    /// いちばん汚れている場所だけを言う。`worst` は通知で聞くほど汚れているときに渡す。
+    /// 幅が狭く、1文だと言葉の途中で折れるので、場所と様子を2段に分ける
+    static func roomGlance(worst: AreaKind?, average: Double, isAway: Bool) -> (place: String, state: String) {
+        if isAway { return ("部屋", "そのままにしてあります") }
+        if let worst { return (worst.displayName, "汚れてきました") }
+        return ("部屋", average < 0.12 ? "きれいです" : "だいたいきれいです")
+    }
+
     // MARK: - ガレージ
 
     static let roomTab = "部屋"

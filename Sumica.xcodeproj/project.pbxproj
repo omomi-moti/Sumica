@@ -6,6 +6,10 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		BEEC87083028AB5A00727A9A /* SumicaWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = BEEC87023028AB5A00727A9A /* SumicaWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		BEEC86423028AB5A00727A9A /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -21,12 +25,34 @@
 			remoteGlobalIDString = BEEC86333028AB5900727A9A;
 			remoteInfo = Sumica;
 		};
+		BEEC870A3028AB5A00727A9A /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = BEEC862C3028AB5900727A9A /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = BEEC87013028AB5A00727A9A;
+			remoteInfo = SumicaWidget;
+		};
 /* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		BEEC87073028AB5A00727A9A /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				BEEC87083028AB5A00727A9A /* SumicaWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		BEEC86343028AB5900727A9A /* Sumica.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Sumica.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		BEEC86413028AB5A00727A9A /* SumicaTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SumicaTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		BEEC864B3028AB5A00727A9A /* SumicaUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SumicaUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		BEEC87023028AB5A00727A9A /* SumicaWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = SumicaWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -37,6 +63,48 @@
 			);
 			target = BEEC86333028AB5900727A9A /* Sumica */;
 		};
+		BEEC870E3028AB5A00727A9A /* Exceptions for "Sumica" folder in "SumicaWidget" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Data/WidgetSnapshot.swift,
+				Engine/AreaKind.swift,
+				Engine/AreaSnapshot.swift,
+				Engine/CleaningPace.swift,
+				Engine/CleaningPromise.swift,
+				Engine/CleaningSchedule.swift,
+				Engine/CleaningSession.swift,
+				Engine/CleaningTool.swift,
+				Engine/ClockTime.swift,
+				Engine/DustScatter.swift,
+				Engine/FurnitureKind.swift,
+				Engine/LastCleaned.swift,
+				Engine/MopRoute.swift,
+				Engine/MusicMood.swift,
+				Engine/NoticePlan.swift,
+				Engine/OffPeriod.swift,
+				"Engine/PickupCalendar+Coming.swift",
+				Engine/PickupCalendar.swift,
+				"Engine/RoomLayout+Zones.swift",
+				Engine/RoomLayout.swift,
+				Engine/SeededRandom.swift,
+				Engine/TrashBin.swift,
+				Engine/Tuning.swift,
+				Engine/Upkeep.swift,
+				Render/Palette.swift,
+				Render/Sky.swift,
+				Render/TrashLook.swift,
+				Shared/Copy.swift,
+				Shared/WidgetKind.swift,
+			);
+			target = BEEC87013028AB5A00727A9A /* SumicaWidget */;
+		};
+		BEEC870F3028AB5A00727A9A /* Exceptions for "SumicaWidget" folder in "SumicaWidget" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = BEEC87013028AB5A00727A9A /* SumicaWidget */;
+		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -44,6 +112,7 @@
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 				BEEC86A03028AB5A00727A9A /* Exceptions for "Sumica" folder in "Sumica" target */,
+				BEEC870E3028AB5A00727A9A /* Exceptions for "Sumica" folder in "SumicaWidget" target */,
 			);
 			path = Sumica;
 			sourceTree = "<group>";
@@ -56,6 +125,14 @@
 		BEEC864E3028AB5A00727A9A /* SumicaUITests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = SumicaUITests;
+			sourceTree = "<group>";
+		};
+		BEEC87033028AB5A00727A9A /* SumicaWidget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				BEEC870F3028AB5A00727A9A /* Exceptions for "SumicaWidget" folder in "SumicaWidget" target */,
+			);
+			path = SumicaWidget;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -82,6 +159,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		BEEC87053028AB5A00727A9A /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -89,6 +173,7 @@
 			isa = PBXGroup;
 			children = (
 				BEEC86363028AB5900727A9A /* Sumica */,
+				BEEC87033028AB5A00727A9A /* SumicaWidget */,
 				BEEC86443028AB5A00727A9A /* SumicaTests */,
 				BEEC864E3028AB5A00727A9A /* SumicaUITests */,
 				BEEC86353028AB5900727A9A /* Products */,
@@ -101,6 +186,7 @@
 				BEEC86343028AB5900727A9A /* Sumica.app */,
 				BEEC86413028AB5A00727A9A /* SumicaTests.xctest */,
 				BEEC864B3028AB5A00727A9A /* SumicaUITests.xctest */,
+				BEEC87023028AB5A00727A9A /* SumicaWidget.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -115,10 +201,12 @@
 				BEEC86303028AB5900727A9A /* Sources */,
 				BEEC86313028AB5900727A9A /* Frameworks */,
 				BEEC86323028AB5900727A9A /* Resources */,
+				BEEC87073028AB5A00727A9A /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				BEEC87093028AB5A00727A9A /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				BEEC86363028AB5900727A9A /* Sumica */,
@@ -176,6 +264,28 @@
 			productReference = BEEC864B3028AB5A00727A9A /* SumicaUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
+		BEEC87013028AB5A00727A9A /* SumicaWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BEEC870B3028AB5A00727A9A /* Build configuration list for PBXNativeTarget "SumicaWidget" */;
+			buildPhases = (
+				BEEC87043028AB5A00727A9A /* Sources */,
+				BEEC87053028AB5A00727A9A /* Frameworks */,
+				BEEC87063028AB5A00727A9A /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				BEEC87033028AB5A00727A9A /* SumicaWidget */,
+			);
+			name = SumicaWidget;
+			packageProductDependencies = (
+			);
+			productName = SumicaWidget;
+			productReference = BEEC87023028AB5A00727A9A /* SumicaWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -187,6 +297,9 @@
 				LastUpgradeCheck = 2610;
 				TargetAttributes = {
 					BEEC86333028AB5900727A9A = {
+						CreatedOnToolsVersion = 26.1.1;
+					};
+					BEEC87013028AB5A00727A9A = {
 						CreatedOnToolsVersion = 26.1.1;
 					};
 					BEEC86403028AB5A00727A9A = {
@@ -216,6 +329,7 @@
 				BEEC86333028AB5900727A9A /* Sumica */,
 				BEEC86403028AB5A00727A9A /* SumicaTests */,
 				BEEC864A3028AB5A00727A9A /* SumicaUITests */,
+				BEEC87013028AB5A00727A9A /* SumicaWidget */,
 			);
 		};
 /* End PBXProject section */
@@ -236,6 +350,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		BEEC86493028AB5A00727A9A /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BEEC87063028AB5A00727A9A /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -266,6 +387,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		BEEC87043028AB5A00727A9A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -278,6 +406,11 @@
 			isa = PBXTargetDependency;
 			target = BEEC86333028AB5900727A9A /* Sumica */;
 			targetProxy = BEEC864C3028AB5A00727A9A /* PBXContainerItemProxy */;
+		};
+		BEEC87093028AB5A00727A9A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = BEEC87013028AB5A00727A9A /* SumicaWidget */;
+			targetProxy = BEEC870A3028AB5A00727A9A /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -401,6 +534,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Sumica/Sumica.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 4;
 				ENABLE_APP_SANDBOX = YES;
@@ -438,6 +572,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Sumica/Sumica.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 4;
 				ENABLE_APP_SANDBOX = YES;
@@ -570,6 +705,70 @@
 			};
 			name = Release;
 		};
+		BEEC870C3028AB5A00727A9A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = SumicaWidget/SumicaWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 4;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = SumicaWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Sumica;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.1;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "io.omomi-moti.sumica.widget";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				SDKROOT = auto;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		BEEC870D3028AB5A00727A9A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = SumicaWidget/SumicaWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 4;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = SumicaWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Sumica;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.1;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "io.omomi-moti.sumica.widget";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				SDKROOT = auto;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -605,6 +804,15 @@
 			buildConfigurations = (
 				BEEC865C3028AB5A00727A9A /* Debug */,
 				BEEC865D3028AB5A00727A9A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		BEEC870B3028AB5A00727A9A /* Build configuration list for PBXNativeTarget "SumicaWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BEEC870C3028AB5A00727A9A /* Debug */,
+				BEEC870D3028AB5A00727A9A /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

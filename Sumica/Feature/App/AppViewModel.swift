@@ -27,6 +27,7 @@ final class AppViewModel {
     @ObservationIgnored private let garageStore: GarageStore
     @ObservationIgnored private let settings: SettingsStore
     @ObservationIgnored private let notifications: NotificationService
+    @ObservationIgnored private let widgets: WidgetUpdater
     @ObservationIgnored private let clock: AppClock
 
     private(set) var screen: Screen
@@ -41,6 +42,7 @@ final class AppViewModel {
     /// 記録を保存できなかった。画面に出ている内容は、まだ端末に残っていない
     var isSaveFailed = false
 
+    @ObservationIgnored private var isActive = true
     @ObservationIgnored private let sound = SoundPlayer()
     @ObservationIgnored private let haptics = Haptics()
     @ObservationIgnored private var router: NotificationRouter?
@@ -57,6 +59,7 @@ final class AppViewModel {
         self.roomStore = roomStore
         self.garageStore = garageStore
         self.notifications = notifications
+        widgets = WidgetUpdater(room: roomStore, garage: garageStore, settings: settings, clock: clock, kit: stage.kit)
         self.stage = stage
         onboarding = OnboardingViewModel(room: roomStore, settings: settings, notifications: notifications, stage: stage)
         room = RoomViewModel(room: roomStore, garage: garageStore, settings: settings, notifications: notifications, clock: clock, stage: stage)
@@ -92,7 +95,8 @@ final class AppViewModel {
         cleaning.onClose = { [weak self] in self?.endCleaning(message: $0) }
         timeTravel.onClose = { [weak self] in self?.showTab() }
         garage.onEditPickupDays = { [weak self] in self?.sheet = .pickupDays }
-        router = NotificationRouter { [weak self] in self?.openFromNotification($0) }
+        router = NotificationRouter { [weak self] in self?.open($0) }
+        keepWidgetsCurrent()
 
         stage.tracked = Set(roomStore.hasRoom ? roomStore.areas.map(\.kind) : AreaKind.allCases)
         if roomStore.hasRoom { stage.showLive() } else { stage.showBlueprint() }
@@ -214,6 +218,26 @@ final class AppViewModel {
         show(.timeTravel)
     }
 
+    // MARK: - ウィジェット
+
+    /// 通知の組み直しに続けて、ウィジェットに渡す写しも作り直す
+    private func keepWidgetsCurrent() {
+        widgets.isCalm = { [weak self] in
+            guard let self else { return false }
+            return isActive && isLaunchOver && showsTabs && sheet == nil && !stage.isBusy
+        }
+        func followed(_ notify: @escaping () -> Void) -> () -> Void {
+            { [widgets] in
+                notify()
+                widgets.update()
+            }
+        }
+        roomStore.onChange = followed(roomStore.onChange)
+        garageStore.onChange = followed(garageStore.onChange)
+        settings.onChange = followed(settings.onChange)
+        widgets.update()
+    }
+
     // MARK: - アプリの出入り
 
     /// 開いたまま日付や締め切りをまたいでも、カードを今に合わせる
@@ -230,9 +254,11 @@ final class AppViewModel {
     }
 
     func scenePhaseChanged(_ phase: ScenePhase) {
+        isActive = phase == .active
         switch phase {
         case .active:
             refreshCard()
+            widgets.update()
             if screen == .cleaning { cleaning.resumeSound() }
             Task { await notifications.refresh() }
         case .background:
@@ -242,7 +268,16 @@ final class AppViewModel {
         }
     }
 
-    private func openFromNotification(_ destination: NotificationRouter.Destination) {
+    /// ウィジェットから開いた
+    func open(_ url: URL) {
+        switch WidgetKind(url: url) {
+        case .pickup: open(.garage(nil, nil))
+        case .room: open(.room)
+        case nil: break
+        }
+    }
+
+    private func open(_ destination: NotificationRouter.Destination) {
         guard screen != .onboarding else { return }
         // 掃除のさなかに通知を開いても、掃除を止めない。押したボタンの記録だけは付ける
         if screen == .cleaning || roomStore.record?.session != nil || stage.garage.isCollecting {

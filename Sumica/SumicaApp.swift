@@ -17,7 +17,10 @@ private struct LaunchedApp: View {
 
     var body: some View {
         switch app {
-        case .success(let app): RootView(app: app).onChange(of: scenePhase) { _, phase in app.scenePhaseChanged(phase) }
+        case .success(let app):
+            RootView(app: app)
+                .onChange(of: scenePhase) { _, phase in app.scenePhaseChanged(phase) }
+                .onOpenURL { app.open($0) }
         case .failure: OpenFailedView { app = Self.open() }
         }
     }
