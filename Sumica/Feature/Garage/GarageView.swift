@@ -16,7 +16,7 @@ struct GarageView: View {
                     if !model.isFocused { menu.transition(.opacity) }
                 }
                 Spacer()
-                GarageCard(model: model).layoutPriority(1)
+                GarageCard(model: model).besideRoom().layoutPriority(1)
             }
             .padding(.horizontal, 14)
             .padding(.bottom, 8)

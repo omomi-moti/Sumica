@@ -37,7 +37,7 @@ struct RoomView: View {
                     ) { model.togglePlan() }
                     .frame(maxWidth: .infinity, alignment: .trailing)
                 }
-                RoomCard(model: model).layoutPriority(1)
+                RoomCard(model: model).besideRoom().layoutPriority(1)
             }
             .padding(.horizontal, 14)
             .padding(.bottom, 8)

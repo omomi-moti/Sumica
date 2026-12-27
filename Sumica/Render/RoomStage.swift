@@ -446,9 +446,10 @@ final class RoomStage {
 
     // MARK: - カメラ
 
-    func setViewSize(_ size: CGSize) {
-        guard size.width > 0, size.height > 0, size != rig.viewSize else { return }
+    func setViewSize(_ size: CGSize, sidePanel: CGFloat) {
+        guard size.width > 0, size.height > 0, size != rig.viewSize || sidePanel != rig.sidePanel else { return }
         rig.viewSize = size
+        rig.sidePanel = sidePanel
         rig.goal = pose(for: shot)
         rig.snap()
     }
@@ -463,7 +464,10 @@ final class RoomStage {
         if !animated || reduceMotion { rig.snap() }
     }
 
-    func pose(for shot: Shot) -> CameraPose {
+    /// 横に広い画面の平面図は、左上の見出しと重ならないよう下げる
+    func pose(for shot: Shot) -> CameraPose { rig.besidePanel(framing(shot), lift: shot == .plan ? -0.12 : 0) }
+
+    private func framing(_ shot: Shot) -> CameraPose {
         let b = model.bounds, span = hypot(b.width, b.depth)
         // 斜めから見たときの横幅。台座のふちも含める
         let breadth = (b.width + 0.4) * cos(0.62) + (b.depth + 0.4) * sin(0.62) + 0.25
@@ -479,14 +483,17 @@ final class RoomStage {
             let yaw = rig.goal.pitch > 1.4 ? nearest(0.62) : rig.goal.yaw
             let fov: Float = 26
             return CameraPose(
-                yaw: yaw, pitch: 0.92, distance: rig.distance(toFitWidth: breadth, height: (span + 0.6) / 0.72, fov: fov) * zoom,
+                yaw: yaw, pitch: 0.92, distance: rig.distance(toFitWidth: breadth, height: span + 0.6, free: 0.72, fov: fov) * zoom,
                 fov: fov, target: [0, 0.2, 0], lift: 0.12
             ).centered(on: outline(from: yaw))
         case .plan, .blueprint:
             let fov: Float = 9
             return CameraPose(
                 yaw: nearest(0), pitch: .pi / 2,
-                distance: rig.distance(toFitWidth: b.width + 1.0, height: (b.depth + 0.4) / (shot == .plan ? (isRemodeling ? 0.46 : 0.60) : 0.54), fov: fov),
+                distance: rig.distance(
+                    toFitWidth: b.width + 1.0, height: b.depth + 0.4, free: shot == .plan ? (isRemodeling ? 0.46 : 0.60) : 0.54,
+                    wideFree: shot == .plan ? 0.76 : 0.86, fov: fov
+                ),
                 fov: fov, target: .zero, lift: shot == .plan ? (isRemodeling ? 0.14 : 0.12) : 0.05
             )
         case .focus(let kind):
@@ -497,7 +504,7 @@ final class RoomStage {
             let depth = rect.width * abs(sin(yaw)) + rect.depth * abs(cos(yaw))
             return CameraPose(
                 yaw: yaw, pitch: pitch,
-                distance: rig.distance(toFitWidth: width + 0.5, height: (depth * sin(pitch) + 1.4) / 0.55, fov: fov) * zoom,
+                distance: rig.distance(toFitWidth: width + 0.5, height: depth * sin(pitch) + 1.4, free: 0.55, fov: fov) * zoom,
                 fov: fov, target: rect.center + [0, 0.3, 0], lift: 0.14
             )
         case .garage, .bin:

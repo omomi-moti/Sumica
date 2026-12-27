@@ -4,6 +4,7 @@ import SwiftUI
 /// 3D の部屋と、そこへの指の操作。どの操作をどの画面へ渡すかだけを決める
 struct RoomSceneView: View {
     let app: AppViewModel
+    @Binding var sidePanel: CGFloat
     private var stage: RoomStage { app.stage }
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -28,7 +29,10 @@ struct RoomSceneView: View {
             .background { RenderSurfaceFitter(size: proxy.size) }
             .overlay { touchLayer }
             .overlay { accessibilityLayer }
-            .onChange(of: proxy.size, initial: true) { _, size in stage.setViewSize(size) }
+            .onChange(of: proxy.size, initial: true) { _, size in
+                sidePanel = SidePanel.width(in: size)
+                stage.setViewSize(size, sidePanel: sidePanel)
+            }
         }
         .ignoresSafeArea()
     }

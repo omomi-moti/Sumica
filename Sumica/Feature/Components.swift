@@ -116,6 +116,24 @@ struct ReturnToNowButton: View {
 extension EnvironmentValues {
     /// 空の明るさに合わせた文字色
     @Entry var ink: Color = Palette.ink.color
+    /// 横に広い画面で、カードを置く右側の幅。0 なら下に置く
+    @Entry var sidePanel: CGFloat = 0
+}
+
+/// iPad を横にしたときは、部屋を隠さないようカードを右側に置く
+enum SidePanel {
+    static func width(in size: CGSize) -> CGFloat { size.width > size.height && size.width >= 900 ? 408 : 0 }
+}
+
+private struct BesideRoom: ViewModifier {
+    @Environment(\.sidePanel) private var width
+
+    func body(content: Content) -> some View {
+        // 左右の余白（14pt ずつ）は、置く側で付ける
+        content
+            .frame(maxWidth: width > 0 ? width - 28 : nil)
+            .frame(maxWidth: .infinity, alignment: width > 0 ? .trailing : .center)
+    }
 }
 
 extension Color {
@@ -142,6 +160,9 @@ extension View {
         .clipShape(.rect(cornerRadius: 34))
         .glassEffect(.regular, in: .rect(cornerRadius: 34))
     }
+
+    /// 下段のカードなどを、横に広い画面では部屋の右側に置く
+    func besideRoom() -> some View { modifier(BesideRoom()) }
 
     /// 3D の部屋に重ねる文字。大きい文字では部屋にかぶるので、ガラスを敷いて読めるようにする
     func sceneCaption() -> some View { modifier(SceneCaption()) }

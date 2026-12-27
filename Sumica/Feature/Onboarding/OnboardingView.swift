@@ -74,6 +74,7 @@ struct OnboardingView: View {
                 .frame(maxWidth: 480)
                 .transition(.move(edge: .bottom).combined(with: .opacity))
             }
+            .besideRoom()
             .padding(.horizontal, 22)
             .padding(.bottom, 20)
         }
@@ -115,6 +116,7 @@ struct OnboardingView: View {
                 }
             }
             .cardSurface()
+            .besideRoom()
             .layoutPriority(1)
         }
         .padding(.horizontal, 14)

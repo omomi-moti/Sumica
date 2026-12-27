@@ -3,6 +3,7 @@ import SwiftUI
 struct RootView: View {
     @Bindable var app: AppViewModel
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var sidePanel: CGFloat = 0
 
     var body: some View {
         // 見出しが載るあたりの空の色から、読める文字色を選ぶ
@@ -10,7 +11,7 @@ struct RootView: View {
         ZStack {
             // 空は 3D の中に描く（`Backdrop`）。ここは、画面を回す間に端がのぞいたときの地の色
             sky.top.mixed(sky.bottom, 0.5).color.ignoresSafeArea()
-            RoomSceneView(app: app)
+            RoomSceneView(app: app, sidePanel: $sidePanel)
             // タブバーは画面と一緒に作り直さない。切り替えのたびに点滅してしまう
             ZStack {
                 switch app.screen {
@@ -23,7 +24,7 @@ struct RootView: View {
                 }
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                if app.showsTabs { TabBar(app: app).padding(.bottom, 2).transition(.move(edge: .bottom).combined(with: .opacity)) }
+                if app.showsTabs { TabBar(app: app).besideRoom().padding(.horizontal, 14).padding(.bottom, 2).transition(.move(edge: .bottom).combined(with: .opacity)) }
             }
             .opacity(app.hasEntered ? 1 : 0)
             .allowsHitTesting(app.hasEntered)
@@ -35,6 +36,7 @@ struct RootView: View {
             }
         }
         .environment(\.ink, label.color)
+        .environment(\.sidePanel, sidePanel)
         // 部屋の上のガラスとステータスバーは、空の明るさに合わせる。
         // 起動画面は黄色なので、入りきるまでは明るい側にする（始まりの1枚は Info.plist の UIStatusBarStyle で決まる）
         .preferredColorScheme(app.hasEntered && isDark ? .dark : .light)
