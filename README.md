@@ -101,6 +101,7 @@ PR を出すと、同じ単体テストが GitHub Actions で走ります。
 | `Sumica/Feature/` | 画面 |
 | `Sumica/Shared/` | 通知・音・振動・文言 |
 | `SumicaTests/` | 単体テスト |
+| `site/` | ホームページ。`main` に入ると GitHub Pages に公開される |
 
 形は MVVM + Repository です。依存関係の図は [docs/architecture.md](docs/architecture.md) にあります。
 
