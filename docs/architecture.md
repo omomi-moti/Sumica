@@ -254,7 +254,7 @@ flowchart LR
 |---|---|
 | 画面や通知の言葉 | `Shared/Copy.swift`（家具の名前だけ `Engine/FurnitureKind.swift`） |
 | 小さな案（「コップを1つ片付ける」など） | `Shared/Copy.swift` の `microTasks` |
-| 掃除中に綺麗になる速さ・上限 | `Engine/CleaningPace.swift` |
+| 掃除中に綺麗になるまでの時間／道具が動く間隔 | `Engine/Tuning.swift` の `cleaningDuration`／`Engine/CleaningPace.swift` |
 | 「終わった」の演出 | `Render/RoomStage+Effects.swift`、溜める長さは `RoomStage.gatherSeconds` |
 | 家具が光って跳ねる「ポン」 | `Render/RoomStage+Cleaning.swift` |
 | 猫の見た目・動き／居場所 | `Render/Cat.swift`／`Render/RoomStage+Cat.swift` |

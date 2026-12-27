@@ -111,6 +111,7 @@ enum Copy {
 
     static func cleaning(_ kind: AreaKind) -> String { "\(kind.displayName)を掃除中" }
     static let cleaningNote = "スマホは置いたままで大丈夫です"
+    static let roomIsClean = "画面の部屋はきれいになりました"
     static let finish = "終わった"
     static let quit = "途中でやめる"
     static let kept = "ここまでの分を記録しました"
