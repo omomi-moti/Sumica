@@ -4,6 +4,7 @@ struct SettingsView: View {
     @State var model: SettingsViewModel
     let open: (AppViewModel.Sheet) -> Void
     @State private var isConfirmingReset = false
+    private static let website = URL(string: "https://omomi-moti.github.io/Sumica/")!
     @ScaledMetric(relativeTo: .body) private var iconWidth: CGFloat = 26
 
     var body: some View {
@@ -18,6 +19,7 @@ struct SettingsView: View {
                     Divider()
                     reset
                 }
+                links
             }
             .padding(24)
             .padding(.top, 10)
@@ -44,21 +46,37 @@ struct SettingsView: View {
     }
 
     private func row(_ title: String, symbol: String, note: String? = nil, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: 12) {
-                Image(systemName: symbol).frame(minWidth: iconWidth)
-                EdgeRow {
-                    Text(title).font(.ui(18)).multilineTextAlignment(.leading)
-                } trailing: {
-                    if let note { Text(note).font(.ui(14)).foregroundStyle(Color.note) }
-                }
-                Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Color.note)
+        Button(action: action) { rowLabel(title, symbol: symbol, note: note, mark: "chevron.right") }
+            .buttonStyle(.plain)
+    }
+
+    private func rowLabel(_ title: String, symbol: String, note: String? = nil, mark: String) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: symbol).frame(minWidth: iconWidth)
+            EdgeRow {
+                Text(title).font(.ui(18)).multilineTextAlignment(.leading)
+            } trailing: {
+                if let note { Text(note).font(.ui(14)).foregroundStyle(Color.note) }
             }
-            .padding(.vertical, 6)
-            .frame(minHeight: 54)
-            .contentShape(Rectangle())
+            Image(systemName: mark).font(.system(size: 13, weight: .semibold)).foregroundStyle(Color.note)
         }
-        .buttonStyle(.plain)
+        .padding(.vertical, 6)
+        .frame(minHeight: 54)
+        .contentShape(Rectangle())
+    }
+
+    /// ホームページのページを Safari で開く。アプリの中では読み込まない
+    private var links: some View {
+        VStack(spacing: 0) {
+            link(Copy.privacyPolicy, symbol: "hand.raised", page: "privacy.html")
+            Divider()
+            link(Copy.support, symbol: "questionmark.circle", page: "support.html")
+        }
+    }
+
+    private func link(_ title: String, symbol: String, page: String) -> some View {
+        Link(destination: Self.website.appending(path: page)) { rowLabel(title, symbol: symbol, mark: "arrow.up.right") }
+            .buttonStyle(.plain)
     }
 
     private var pace: some View {
