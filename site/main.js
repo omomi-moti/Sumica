@@ -87,12 +87,11 @@ const status = $('.status'), sweepBtn = $('#sweep')
 async function finish() {
   done = true; if (!calm) for (let i = 0; i < 26; i++) twinkle(.08 + Math.random() * .84, .06 + Math.random() * .8, 10 + Math.random() * 20)
   dirt.style.transition = 'opacity .7s'; dirt.style.opacity = 0
-  $('h1 .ask').hidden = true; $('h1 .done').hidden = false
-  status.textContent = '猫が来ました。いちばんきれいな場所にいます。'; sweepBtn.textContent = 'もう一度散らかす'; sweepBtn.disabled = false
+  status.textContent = 'きれいになりました。猫も来ました'; sweepBtn.textContent = 'もう一度散らかす'; sweepBtn.disabled = false
 }
 function mess() {
   done = false; auto = false; last = null; mctx.clearRect(0, 0, N, H); resetCells(); compose(); dirt.style.transition = 'opacity 1.2s'; dirt.style.opacity = 1
-  $('h1 .ask').hidden = false; $('h1 .done').hidden = true; status.textContent = '7日たちました。'; sweepBtn.textContent = 'ほうきに任せる'; sweepBtn.disabled = false
+  status.textContent = '7日たちました。こすると掃除できます'; sweepBtn.textContent = 'ほうきに任せる'; sweepBtn.disabled = false
 }
 const place = (x, y, vx) => { tilt = mix(tilt, clamp(vx * 900, -34, 34), .22); const w = room.clientWidth, h = room.clientHeight, bw = cursor.clientWidth, bh = cursor.clientHeight
   cursor.style.transform = `translate(${x * w - bw / 2}px,${y * h - bh * .86}px) rotate(${tilt}deg)` }

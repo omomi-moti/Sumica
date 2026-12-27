@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Sumica｜掃除するときれいになる、自分の部屋</title>
-<meta name="description" content="Sumica は、自分の部屋が時間とともに汚れて、掃除するときれいになる iPhone・iPad アプリです。1日に1か所だけ「片付いていますか？」と聞きます。">
+<title>Sumica｜掃除が続かない人の、掃除アプリ</title>
+<meta name="description" content="掃除が続かない人のための掃除アプリです。画面の中の自分の部屋が、時間とともに汚れて、掃除するときれいになります。1日に1か所だけ「片付いていますか？」と聞きます。">
 <meta name="theme-color" content="#93CBEA">
 <link rel="canonical" href="https://omomi-moti.github.io/Sumica/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Sumica">
+<meta property="og:title" content="Sumica｜掃除が続かない人の、掃除アプリ">
 <meta property="og:description" content="自分の部屋が、時間とともに汚れて、掃除するときれいになるアプリ">
 <meta property="og:url" content="https://omomi-moti.github.io/Sumica/">
 <meta property="og:image" content="https://omomi-moti.github.io/Sumica/img/og.jpg">
@@ -46,7 +46,7 @@
     <span>Sumica</span>
   </a>
   <nav aria-label="ページ内">
-    <a href="#days">汚れかた</a><a href="#clean">掃除</a><a href="#music">曲</a><a href="#garage">ごみの日</a>
+    <a href="#how">使いかた</a><a href="#clean">掃除</a><a href="#music">曲</a><a href="#garage">ごみの日</a><a href="#spin">部屋づくり</a>
   </nav>
 </header>
 
@@ -54,26 +54,42 @@
 
 <section class="hero" id="top" data-sky="now">
   <div class="hero-text">
-    <h1><span class="ask">散らかった部屋を、<br>こすってみてください。</span><span class="done" hidden>きれいに<br>なりました。</span></h1>
-    <p class="lead">Sumica は、自分の部屋が時間とともに汚れて、掃除するときれいになるアプリです。</p>
+    <h1>掃除が続かない人の、<br>掃除アプリ。</h1>
+    <p class="lead">Sumica を開くと、自分の部屋があります。時間がたつと汚れて、掃除するときれいになります。</p>
+    <p class="facts">iPhone・iPad　無料<br>App Store での公開を準備しています</p>
+    <a class="btn" href="#how">使いかたを見る</a>
+  </div>
+  <div class="hero-play">
+    <div class="hero-room" id="room">
+      <img class="clean" src="img/hero-day-clean.avif" width="1600" height="1566" alt="机、ベッド、キッチン、風呂、トイレのあるワンルームを、斜め上から見た立体の模型">
+      <canvas class="dirt" aria-hidden="true"></canvas>
+      <canvas class="swap" aria-hidden="true"></canvas>
+      <canvas class="dust" aria-hidden="true"></canvas>
+      <svg class="broom-cursor" aria-hidden="true"><use href="#broom"/></svg>
+    </div>
     <div class="hero-act">
-      <button class="btn" id="sweep">ほうきに任せる</button>
-      <fieldset class="times"><legend>部屋の時刻</legend>
+      <p class="status" role="status">部屋をこすると、掃除できます</p>
+      <button class="btn2" id="sweep">ほうきに任せる</button>
+      <fieldset class="times"><legend class="vh">部屋の時刻</legend>
         <label><input type="radio" name="time" value="morning"><span>朝</span></label>
         <label><input type="radio" name="time" value="day"><span>昼</span></label>
         <label><input type="radio" name="time" value="evening"><span>夕方</span></label>
         <label><input type="radio" name="time" value="night"><span>夜</span></label>
       </fieldset>
     </div>
-    <p class="status" role="status"></p>
   </div>
-  <div class="hero-room" id="room">
-    <img class="clean" src="img/hero-day-clean.avif" width="1600" height="1566" alt="机、ベッド、キッチン、風呂、トイレのあるワンルームを、斜め上から見た立体の模型">
-    <canvas class="dirt" aria-hidden="true"></canvas>
-    <canvas class="swap" aria-hidden="true"></canvas>
-    <canvas class="dust" aria-hidden="true"></canvas>
-    <svg class="broom-cursor" aria-hidden="true"><use href="#broom"/></svg>
-  </div>
+</section>
+
+<section class="how" id="how" data-sky="9">
+  <h2>開いて、答えて、<br class="sp">掃除する。</h2>
+  <ol>
+    <li><div class="phone"><img src="img/app-dirty.jpg" width="640" height="1391" alt="汚れた部屋の下に「キッチンは片付いていますか？」と出ている画面"></div>
+      <div><h3>開くと、1か所だけ聞かれます</h3><p>片付いていれば「片付いている」を押して、その日は終わりです。</p></div></li>
+    <li><div class="phone"><img src="img/app-cleaning.jpg" width="640" height="1391" alt="掃除機が床を掃除していて、「終わった」のボタンがある画面"></div>
+      <div><h3>散らかっていたら、掃除します</h3><p>掃除している間、画面の部屋も片付いていきます。</p></div></li>
+    <li><div class="phone"><img src="img/app-clean.jpg" width="640" height="1391" alt="すっかりきれいになり、猫がいる部屋の画面"></div>
+      <div><h3>部屋がきれいになります</h3><p>時間がたつと、また少しずつ汚れます。きれいに戻すのは、いつでも1か所から。</p></div></li>
+  </ol>
 </section>
 
 <section class="days" id="days" data-sky="days">
@@ -120,19 +136,6 @@
     <button class="film-btn" aria-label="動画を止める"></button></div>
 </section>
 
-<section class="spin" id="spin" data-sky="15">
-  <h2>回して、<br class="sp">裏からも見られます。</h2>
-  <div class="turn" tabindex="0" role="slider" aria-label="部屋の向き" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0">
-    <canvas width="900" height="818"></canvas><span class="hint" aria-hidden="true">横になぞって回す</span>
-  </div>
-  <div class="plans">
-    <p>間取りの見本は3つ。家具も広さも、あとから変えられます。</p>
-    <figure><img src="img/plan-tall.avif" loading="lazy" width="1200" height="1120" alt="縦長のワンルーム"><figcaption>縦長の部屋</figcaption></figure>
-    <figure><img src="img/plan-wide.avif" loading="lazy" width="1200" height="1120" alt="ソファのある横長のワンルーム"><figcaption>横長の部屋</figcaption></figure>
-    <figure><img src="img/plan-square.avif" loading="lazy" width="1200" height="1120" alt="赤い丸いラグのある、広いワンルーム"><figcaption>広い部屋</figcaption></figure>
-  </div>
-</section>
-
 <section class="music" id="music" data-sky="music">
   <div class="music-room"><img src="img/hero-evening-clean.avif" loading="lazy" width="1600" height="1566" alt=""><canvas class="wave" aria-hidden="true"></canvas></div>
   <div class="music-side">
@@ -157,6 +160,19 @@
     </ol>
   </div>
   <canvas class="garage-room" width="1200" height="1188" role="img" aria-label="ごみの箱が並ぶガレージの模型"></canvas>
+</section>
+
+<section class="spin" id="spin" data-sky="15">
+  <h2>回して、<br class="sp">裏からも見られます。</h2>
+  <div class="turn" tabindex="0" role="slider" aria-label="部屋の向き" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0">
+    <canvas width="900" height="818"></canvas><span class="hint" aria-hidden="true">横になぞって回す</span>
+  </div>
+  <div class="plans">
+    <p>間取りの見本は3つ。家具も広さも、あとから変えられます。</p>
+    <figure><img src="img/plan-tall.avif" loading="lazy" width="1200" height="1120" alt="縦長のワンルーム"><figcaption>縦長の部屋</figcaption></figure>
+    <figure><img src="img/plan-wide.avif" loading="lazy" width="1200" height="1120" alt="ソファのある横長のワンルーム"><figcaption>横長の部屋</figcaption></figure>
+    <figure><img src="img/plan-square.avif" loading="lazy" width="1200" height="1120" alt="赤い丸いラグのある、広いワンルーム"><figcaption>広い部屋</figcaption></figure>
+  </div>
 </section>
 
 <section class="nots" data-sky="paper">
