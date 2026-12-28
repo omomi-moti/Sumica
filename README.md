@@ -100,6 +100,7 @@ PR を出すと、同じ単体テストが GitHub Actions で走ります。
 | `Sumica/Render/` | 3D の部屋とガレージ |
 | `Sumica/Feature/` | 画面 |
 | `Sumica/Shared/` | 通知・音・振動・文言 |
+| `SumicaWidget/` | ホーム画面のウィジェット（おへや・ごみの日） |
 | `SumicaTests/` | 単体テスト |
 | `site/` | ホームページ。`main` に入ると GitHub Pages に公開される |
 

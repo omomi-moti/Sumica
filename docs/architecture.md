@@ -98,6 +98,11 @@ RealityKit が最も高い下限を要求する。ここが実質的な足切り
 
 `SettingsStore` は独立した値しか持たないので、Repository を挟まない。
 
+**ウィジェットには写しを渡す。** 別のプログラムなので、アプリの保存先は読めない。記録が変わるたびに、要る分だけを JSON にして App Group の場所へ書く（`WidgetSnapshot`）。ウィジェットは読むだけで、書き戻さない。
+
+- ウィジェットでは 3D を描けない（[使える部品](https://developer.apple.com/documentation/widgetkit/swiftui-views)に RealityView がない）。アプリが、先の日の分まで部屋の写真を撮っておく（`RoomStudio`）。撮る間は画面が一瞬止まるので、動きのない場面を待つ
+- App Group を足すと、SwiftData は何も言わなくても保存先をそちらへ移し、前の版の部屋を見失う。`groupContainer: .none` で、アプリ専用の場所に固定する
+
 以下は SwiftData 側の話。
 
 保存するのは `Room` 1件と、それにぶら下がる `Area` が最大5件。検索も並べ替えもしないものは JSON にして、間取りで1つ、曜日・約束・途中の掃除・日ごとの返事で1つの値で持つ。
@@ -173,7 +178,8 @@ flowchart TD
 ```
 
 - 輪になる依存はない。`Data/` と `Render/` は互いを知らず、`AppViewModel` がクロージャでつなぐ
-- `Shared/` が `Render/` を使うのは、3D の出来事（`StageEvent`）に合わせて音と振動を鳴らすため
+- `Shared/` が `Render/` を使うのは、3D の出来事（`StageEvent`）に合わせて音と振動を鳴らすためと、ウィジェットに渡す部屋の写真を撮るため
+- `SumicaWidget/` は別のターゲット。`Engine/` と、写し・文言・色などの要るファイルだけを一緒に組み込む
 
 | 呼び名 | 役割 | 例 |
 |---|---|---|

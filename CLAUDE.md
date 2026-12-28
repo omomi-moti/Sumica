@@ -35,6 +35,7 @@ push 前にテストが通ること。GitHub Actions で同じテストが走る
 - `Render/` 3D の部屋とガレージ（RealityKit）
 - `Feature/` 画面ごとに View と ViewModel を1組ずつ（`Room/` など）
 - `Shared/` 通知・音・振動・文言
+- `SumicaWidget/` ホーム画面のウィジェット（別のターゲット。アプリが書いた写しを読むだけ）
 
 依存は `Feature` → `Shared` → `Data` / `Render` → `Engine` の一方向。間の層を飛ばして使うのはよいが、逆向きには使わない。`Data/` と `Render/` は互いを知らない。
 `Data/` は永続化とその入出力、`Shared/` はそれ以外の副作用。迷ったら聞く。

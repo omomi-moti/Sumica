@@ -74,7 +74,7 @@
 | 5 | 最初の設定が重いと使われない | 採用 | 曜日もごみの日も、決めなくても使える。ごみは「燃えるごみ」だけから始まる | Sweepy は[設定が重い](https://www.commonsensemedia.org/app-reviews/sweepy-home-cleaning-schedule)という評がある |
 | 6 | 通知は、数より「今の自分に関係あるか」で切られる | 採用 | 朝に1通、夜に1通まで。同じ朝の掃除とごみは1通にまとめる | 業者の調査が中心で弱い（[Braze](https://www.braze.com/resources/articles/opt-out-of-push-notifications-why-users-do-it)） |
 | 7 | 「寂しがっています」のような通知で戻ってくる | 見送り | 猫を理由に呼び戻さない | Finch を、[鳥が会いたがっているという通知](https://slate.com/technology/2026/09/finch-app-self-care-wellness-review.html)をきっかけにやめた人がいる |
-| 8 | ホーム画面のウィジェットがあれば、開かなくても分かる | 次の候補 | 作っていない | [Tody への要望](https://grand-screen.com/apps/tody-smarter-cleaning/reviews/)にある。別のターゲットが要る |
+| 8 | ホーム画面のウィジェットがあれば、開かなくても分かる | 採用 | おへやとごみの日の2種類を置ける（[spec.md](spec.md) §4.7） | [Tody への要望](https://grand-screen.com/apps/tody-smarter-cleaning/reviews/)にある |
 | 9 | 掃除前後の写真を並べれば、やる気が出る | 見送り | 作っていない | [記事の助言](https://www.homesandgardens.com/solved/tap-to-clear-method)だけで、確かめた研究は見つからなかった |
 
 ## 5. どうすればごみを捨てに行けるか（10仮説）
@@ -131,7 +131,7 @@
 
 | 場面 | いまあるもの | 足りないもの |
 |---|---|---|
-| 気づく | 朝の通知、部屋の汚れ | ホーム画面のウィジェット |
+| 気づく | 朝の通知、部屋の汚れ、ホーム画面のウィジェット | なし |
 | 始める | 小さな案、あとでやる、掃除の曜日 | なし |
 | 記録を直す | 元に戻す、「もう汚れている」 | 昨日の分をあとから付ける（見送り） |
 | 家を空ける | しばらく休む（汚れ・ごみ・通知を止める） | なし |
