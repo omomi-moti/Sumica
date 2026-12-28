@@ -296,7 +296,7 @@ enum Copy {
     static let pickupWidget = "ごみの日"
     static let pickupWidgetNote = "次に出すごみと、あと何日かが分かります"
     static let roomWidget = "おへや"
-    static let roomWidgetNote = "今のおへやの様子が分かります"
+    static let roomWidgetNote = "おへやの今の汚れ具合を、ホーム画面でのぞけます"
     static let widgetEmpty = "アプリを開くと、ここにおへやが出ます"
 
     static func daysLeft(_ days: Int) -> String {
@@ -312,7 +312,7 @@ enum Copy {
     static func roomGlance(worst: AreaKind?, average: Double, isAway: Bool) -> (place: String, state: String) {
         if isAway { return ("おへや", "待っていますよ") }
         if let worst { return (worst.displayName, "少し気になります") }
-        return ("おへや", average < 0.12 ? "ぴかぴかです" : "だいたいきれいです")
+        return ("おへや", average < 0.12 ? "ぴかぴかです" : "居心地よさそうです")
     }
 
     // MARK: - ガレージ
