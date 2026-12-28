@@ -100,7 +100,7 @@ R11 の反証は、そのまま安心材料にはならない。活動量計の�
 | 掃除の問いは3通で止まる。曜日もごみの日も決めていない人には、そのあと何も届かない。止まることを伝えるのは、曜日で続く通知があるときだけ | `NoticePlan.make`、`Tuning.notificationDays` |
 | 毎日1問に答え続けても、60日のうち57日は「◯◯が汚れてきました」、3日は「1か所だけ掃除しませんか」と出る（5区画・ふつう。答える前の見出し）。綺麗になるのは聞かれた1か所だけだから。3区画の人には「だいたいきれい」が出る | `Copy.headline`、`RoomStore.averageDirtiness`・`markClean` |
 | ほかの場所を直すには、1か所ずつタップしてこする。まとめて直す方法はない | `RoomViewModel.sweepFocused`・`didClean`、`RoomStore.markClean` |
-| 何度答えても、汚れる速さは変わらない。設定の3段階を手で選ぶだけ。ごみは「もういっぱい」を1回押せば、溜まる速さが直る | `RoomStore.snapshot`、`GarageStore.correct` |
+| 何度答えても、汚れる早さは変わらない。設定の3段階を手で選ぶだけ。ごみは「もういっぱい」を1回押せば、溜まる早さが直る | `RoomStore.snapshot`、`GarageStore.correct` |
 | 通知を断ると、外から届くものは0。ウィジェットもバッジもない。設定や曜日の画面を自分で開けば、あとから入れられる | `NotificationService.setCleaning`、`CleaningDaysView` |
 | 「あとでやる」で初めて許可しても、朝の通知は切れたまま | `NotificationService.allowPromise` |
 | 朝の通知を入れていれば、曜日を決めた場所の通知は、3通を超えて28日先まで届く。曜日を決める入口は、部屋の画面のカレンダーの印と設定の中だけで、最初の案内には出てこない | `NoticePlan.make`、`RoomView`、`SettingsView.schedules`、`OnboardingViewModel.Step` |
