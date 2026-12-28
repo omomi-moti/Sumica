@@ -113,6 +113,8 @@ final class RoomStage {
     /// 何フレーム目か。重い書き換えを数フレームに分けるのに使う
     private(set) var frame = 0
     var idleTime: Float = 0
+    /// 首を振る強さ。0〜1
+    private var sway: Float = 0
     private var isOrbiting = false
     private var lastCamera: SIMD3<Float> = .zero
     private var wasMoving = false
@@ -458,8 +460,8 @@ final class RoomStage {
         self.shot = shot
         zoom = 1
         idleTime = 0
-        rig.smoothTime = seconds
         rig.goal = pose(for: shot)
+        if hasEnteredGarage == isInGarage { rig.smoothTime = seconds } else { rig.travel(over: seconds) }
         hasEnteredGarage = isInGarage
         if !animated || reduceMotion { rig.snap() }
     }
@@ -473,7 +475,8 @@ final class RoomStage {
         let breadth = (b.width + 0.4) * cos(0.62) + (b.depth + 0.4) * sin(0.62) + 0.25
         switch shot {
         case .overview:
-            let yaw = rig.goal.pitch > 1.4 ? nearest(0.62) : rig.goal.yaw
+            // ガレージで回した向きは持ち帰らない。どちらへ移っても、同じ向きに着く
+            let yaw = rig.goal.pitch > 1.4 || hasEnteredGarage ? nearest(0.62) : rig.goal.yaw
             let fov: Float = 26
             return CameraPose(
                 yaw: yaw, pitch: 0.70, distance: rig.distance(toFitWidth: breadth, height: span + 0.5, fov: fov) * zoom,
@@ -636,9 +639,10 @@ final class RoomStage {
         rig.step(dt)
         var pose = rig.pose
         // 触っていない間はゆっくり首を振り、奥行きを感じさせる
-        if mode == .live, shot == .overview || shot == .garage, !reduceMotion {
-            pose.yaw += sin(time * 0.32) * 0.045 * Ease.smooth(2, 6, idleTime)
-        }
+        let isResting = mode == .live && (shot == .overview || shot == .garage) && !reduceMotion
+        // 触った瞬間に 0 へ戻すと、部屋がカクッと動く
+        sway += ((isResting ? Ease.smooth(2, 6, idleTime) : 0) - sway) * (1 - exp(-dt * 8))
+        pose.yaw += sin(time * 0.32) * 0.045 * sway
         // 埃が集まる間はじわりと寄り、弾けた瞬間に引く
         camera.camera.fieldOfViewInDegrees = pose.fov * (1 - 0.075 * ball.tension - 0.08 * punch)
         camera.camera.fieldOfViewOrientation = .vertical

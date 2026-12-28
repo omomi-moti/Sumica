@@ -53,7 +53,13 @@ struct CameraRig {
     var sidePanel: CGFloat = 0
 
     /// 目標に追いつくまでのおよその秒数
-    var smoothTime: Float = 0.5
+    var smoothTime: Float = 0.5 {
+        didSet { (turnTime, hold) = (nil, 0) }
+    }
+    /// 向き・仰角・距離だけを先に追わせるときの秒数。nil なら `smoothTime` と同じ
+    private var turnTime: Float?
+    /// 横への移動を始めるまでの、残りの秒数
+    private var hold: Float = 0
 
     private var velocity = [Float](repeating: 0, count: 9)
     private var previousFov: Float
@@ -70,26 +76,41 @@ struct CameraRig {
         velocity = [Float](repeating: 0, count: 9)
     }
 
+    /// 隣の建物へ移る。回した向きや寄りを先に素早く戻し、途中から横への移動を重ねる。
+    /// 同時に動かすと、出発の向きによって斜めに飛んだり回り込んだりして、毎回違う動きに見える
+    mutating func travel(over seconds: Float) {
+        smoothTime = seconds
+        // 建物の大きさの差でも距離は少し変わる。その分だけなら待たない
+        let offset = abs(goal.yaw - pose.yaw) + abs(goal.pitch - pose.pitch) + abs(log(goal.distance / pose.distance))
+        let share = Ease.smooth(0.2, 0.9, offset)
+        turnTime = seconds + (min(seconds, 0.17 + 0.08 * Ease.clamp(offset / .pi)) - seconds) * share
+        hold = 0.26 * share
+    }
+
     mutating func step(_ dt: Float) {
-        pose.yaw = damped(pose.yaw, goal.yaw, 0, dt)
-        pose.pitch = damped(pose.pitch, goal.pitch, 1, dt)
+        let turn = turnTime ?? smoothTime
+        pose.yaw = damped(pose.yaw, goal.yaw, 0, dt, turn)
+        pose.pitch = damped(pose.pitch, goal.pitch, 1, dt, turn)
         pose.fov = damped(pose.fov, goal.fov, 3, dt)
-        pose.target.x = damped(pose.target.x, goal.target.x, 4, dt)
-        pose.target.y = damped(pose.target.y, goal.target.y, 5, dt)
-        pose.target.z = damped(pose.target.z, goal.target.z, 6, dt)
+        // 待つ間はその場を目標にする。前の動きの勢いが残っていても、急には止まらない
+        let place = hold > 0 ? pose.target : goal.target
+        hold = max(0, hold - dt)
+        pose.target.x = damped(pose.target.x, place.x, 4, dt)
+        pose.target.y = damped(pose.target.y, place.y, 5, dt)
+        pose.target.z = damped(pose.target.z, place.z, 6, dt)
         pose.lift = damped(pose.lift, goal.lift, 7, dt)
         pose.shift = damped(pose.shift, goal.shift, 8, dt)
         // 画角と距離を同時に変えるとき（平面図との行き来）は、見かけの大きさのほうを補間する
         let extent = damped(
-            pose.distance * tan(previousFov * .pi / 360), goal.distance * tan(goal.fov * .pi / 360), 2, dt
+            pose.distance * tan(previousFov * .pi / 360), goal.distance * tan(goal.fov * .pi / 360), 2, dt, turn
         )
         pose.distance = extent / tan(pose.fov * .pi / 360)
         previousFov = pose.fov
     }
 
     /// 加速と減速のある追従（臨界減衰ばね）
-    private mutating func damped(_ value: Float, _ target: Float, _ i: Int, _ dt: Float) -> Float {
-        let omega = 2 / max(smoothTime, 0.01)
+    private mutating func damped(_ value: Float, _ target: Float, _ i: Int, _ dt: Float, _ seconds: Float? = nil) -> Float {
+        let omega = 2 / max(seconds ?? smoothTime, 0.01)
         let x = omega * dt
         let decay = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x)
         let change = value - target
