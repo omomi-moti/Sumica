@@ -47,7 +47,7 @@ final class RoomStage {
 
     enum Shot: Equatable {
         case overview, plan, blueprint
-        /// ウィジェットに載せる正方形の写真。下に文字を置く分を空ける
+        /// ウィジェットに載せる正方形の写真。部屋は真ん中に置き、下に文字の分を空ける
         case photo
         /// 模様替え。少し高いところから見下ろす
         case remodel
@@ -486,8 +486,8 @@ final class RoomStage {
         case .photo:
             let yaw: Float = 0.62
             return CameraPose(
-                yaw: yaw, pitch: 0.70, distance: rig.distance(toFitWidth: breadth, height: span + 0.5, free: 0.86, fov: 26) * 1.1,
-                fov: 26, target: [0, 0.25, 0], lift: 0.24
+                yaw: yaw, pitch: 0.70, distance: rig.distance(toFitWidth: breadth, height: span + 0.5, free: 0.86, fov: 26) * 1.24,
+                fov: 26, target: [0, 0.25, 0], lift: 0.01
             ).centered(on: outline(from: yaw))
         case .remodel:
             let yaw = rig.goal.pitch > 1.4 ? nearest(0.62) : rig.goal.yaw

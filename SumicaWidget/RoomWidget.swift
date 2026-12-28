@@ -64,15 +64,15 @@ private struct RoomGlance: View {
             }
             VStack(alignment: .leading, spacing: 0) {
                 if let words = entry.words {
-                    Text(words.place).font(.ui(15)).fontWeight(.bold).lineLimit(1)
-                    Text(words.state).font(.ui(12)).lineLimit(1)
+                    Text(words.place).font(.ui(13)).fontWeight(.bold).lineLimit(1)
+                    Text(words.state).font(.ui(11)).lineLimit(1)
                 } else {
                     Text(Copy.widgetEmpty).font(.ui(14))
                 }
             }
             .minimumScaleFactor(0.8)
             .foregroundStyle(entry.isNight ? Palette.pureWhite.color : Palette.ink.color)
-            .padding(.horizontal, 14).padding(.bottom, 12)
+            .padding(.horizontal, 14).padding(.bottom, 10)
             .accessibilityElement(children: .combine)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
