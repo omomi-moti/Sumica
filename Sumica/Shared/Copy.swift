@@ -186,7 +186,7 @@ enum Copy {
     static let keepLast = "1か所は残してください"
     static let next = "次へ"
     static let lastCleanedTitle = "最後にお掃除したのは、いつですか？"
-    static let lastCleanedNote = "だいたいで構いませんよ"
+    static let lastCleanedNote = "思い出せる範囲で構いませんよ"
 
     static func lastCleaned(_ answer: LastCleaned) -> String {
         switch answer {
@@ -204,7 +204,7 @@ enum Copy {
     // MARK: - 設定
 
     static let morningNotification = "朝の通知"
-    static let morningNotificationNote = "1日1通まで、その日の場所をお知らせします"
+    static let morningNotificationNote = "片付いているかどうか、1日に1か所だけ聞きます"
     static let notificationTime = "通知の時刻"
     static let openSystemSettings = "設定アプリで通知を許可する"
     static let paceTitle = "汚れる速さ"
