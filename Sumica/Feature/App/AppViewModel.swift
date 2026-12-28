@@ -144,7 +144,7 @@ final class AppViewModel {
         }
         room.leavePlan()
         tab = next
-        stage.move(to: next == .room ? .overview : .garage, over: 0.62)
+        stage.move(to: next == .room ? .overview : .garage, over: 0.4)
         showTab()
     }
 

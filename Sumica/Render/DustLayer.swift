@@ -19,6 +19,8 @@ final class DustLayer {
 
     private let texture: PixelTexture
     private var isWet = false
+    /// 拭いた跡があるか。なければ、戻すところを探さない
+    private var isWiped = false
     private var needsRender = true
     private var renderedLevel: Float = -1
 
@@ -67,6 +69,7 @@ final class DustLayer {
             }
         }
         isWet = true
+        isWiped = true
         needsRender = true
     }
 
@@ -81,21 +84,25 @@ final class DustLayer {
                 mask[i] = min(mask[i], Ease.smooth(radius - 0.35, radius, d))
             }
         }
+        isWiped = true
         needsRender = true
     }
 
     func reset() {
         for i in mask.indices { mask[i] = 1 }
+        isWiped = false
         needsRender = true
     }
 
     /// 拭きかけで手を離したとき、ゆっくり元に戻す
     func settle(_ dt: Float) -> Bool {
+        guard isWiped else { return false }
         var changed = false
         for i in mask.indices where mask[i] < 1 {
             mask[i] = min(1, mask[i] + dt * 1.2)
             changed = true
         }
+        isWiped = changed
         if changed { needsRender = true }
         return changed
     }

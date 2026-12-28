@@ -74,18 +74,31 @@ extension RoomStage {
         garage.prepare(TrashKind.allCases.filter { states[$0] != nil })
     }
 
+    private var isRoomOffScreen: Bool {
+        let b = model.bounds
+        return rig.isOffScreen(from: [b.minX - 0.2, -0.45, b.minZ - 0.2], to: [b.maxX + 0.2, RoomModel.wallHeight, b.maxZ + 0.2])
+    }
+
+    private var isGarageOffScreen: Bool {
+        let center = garage.root.position + GarageModel.center, half = GarageModel.size / 2
+        return rig.isOffScreen(from: center + [-half.x, -0.45, -half.y], to: center + [half.x, RoomModel.wallHeight, half.y])
+    }
+
     func tickGarage(_ dt: Float) {
         // どちらの建物の近くを見ているか。移る間だけ両方を描く
         let place = garage.root.position
         let share = Ease.clamp(simd_dot(rig.pose.target, place) / simd_length_squared(place))
-        // 区画やごみに寄っただけでは、隣の建物を出さない。消すのは移り終えてから
+        // 区画やごみに寄っただけでは、隣の建物を出さない。
+        // 両方を描く間は重いので、出てきた側は画面から外れたらすぐ消す。広い画面では外れないこともあり、移り終えたら消す
         if isInGarage {
             garage.root.isEnabled = true
-            if share >= 0.98 { model.root.isEnabled = false }
+            // 着いたときの share は間取りで変わるので、残りの距離で見る
+            let isArrived = simd_distance(rig.pose.target, rig.goal.target) < simd_length(place) * 0.02
+            if isArrived || isRoomOffScreen { model.root.isEnabled = false }
         } else {
             model.root.isEnabled = true
             // 部屋を画面の中央に置くために、視点は少し横へずれている。その分の余裕を見る
-            if share <= 0.05 { garage.root.isEnabled = false }
+            if share <= 0.05 || isGarageOffScreen { garage.root.isEnabled = false }
         }
         // 影は移る間に入れ替える。急に消すと背景が一瞬明るくなる
         fade(blobShadow, to: 1 - Ease.smooth(0.3, 0.95, share))

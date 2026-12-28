@@ -128,6 +128,8 @@ WWDC25 の「Bring your SceneKit project to RealityKit」セッションで、Sc
 ### 重くしないための決まり
 
 - 埃の粒のように数が多くて小さい物は、影を落とさない（`DynamicLightShadowComponent(castsShadow: false)`）。汚れた部屋でいちばん重かったのは、この影だった
+- 部屋とガレージの両方を描くのは、行き来の間だけにする。画面から外れたほうは、着くのを待たずにすぐ消す（`RoomStage+Garage.swift`）
+- 明かりの部品も、値が変わったときだけ設定し直す。同じ値でも、設定すると描画の準備がやり直しになる
 - 毎フレーム変わる絵は `PixelTexture` で書き換える。材質の書き換えは重いので、値が変わったときだけにする
 
 ### 家具の見た目を揃える決まり
