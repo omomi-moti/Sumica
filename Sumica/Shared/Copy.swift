@@ -311,7 +311,7 @@ enum Copy {
     /// 幅が狭く、1文だと言葉の途中で折れるので、場所と様子を2段に分ける
     static func roomGlance(worst: AreaKind?, average: Double, isAway: Bool) -> (place: String, state: String) {
         if isAway { return ("おへや", "待っていますよ") }
-        if let worst { return (worst.displayName, "汚れてきましたね") }
+        if let worst { return (worst.displayName, "少し気になります") }
         return ("おへや", average < 0.12 ? "ぴかぴかです" : "だいたいきれいです")
     }
 
