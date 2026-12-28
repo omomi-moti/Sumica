@@ -29,7 +29,7 @@ enum Copy {
         if isAnswered { return isLeft ? calm(hour: hour) : "今日は、もう\nゆっくりできますね" }
         if average < 0.30 { return "おへやは、\nだいたいきれいですね" }
         guard average < 0.50, let worst else { return "1か所だけ、\nお掃除しませんか？" }
-        return "\(worst.displayName)が、\n少し汚れてきましたね"
+        return "\(worst.displayName)が、\n少し気になります"
     }
 
     /// 今日は掃除しないと決めたとき。掃除には触れず、くつろいだひと言にする
