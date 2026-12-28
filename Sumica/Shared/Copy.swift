@@ -28,7 +28,7 @@ enum Copy {
         if let promise { return "\(promise.kind.displayName)のお掃除は、\n\(clock(promise.cue.time))からですね" }
         if isRestDay { return "今日は、\nお掃除もお休みですね" }
         if average < 0.12 { return "おへやが、きれいですね" }
-        if isAnswered { return isLeft ? calm(hour: hour) : "今日は、もう\nゆっくりできますね" }
+        if isAnswered { return isLeft ? calm(hour: hour) : "今日はゆっくりしましょう" }
         if average < 0.30 { return "今日も、\n居心地のいいおへやですね" }
         guard average < 0.50, let worst else { return "1か所だけ、\nお掃除しませんか？" }
         return "\(worst.displayName)が、\n少し気になります"
@@ -138,7 +138,7 @@ enum Copy {
     static let unmute = "音を出す"
 
     static func done(_ kind: AreaKind) -> String { "\(kind.displayName)が、きれいになりましたね" }
-    static func doneNote(minutes: Int) -> String { minutes < 1 ? "すぐに終わりましたね" : "\(minutes)分、おつかれさまでした" }
+    static func doneNote(minutes: Int) -> String { minutes < 1 ? "あっという間でしたね" : "\(minutes)分、おつかれさまでした" }
     static let compare = "押している間、お掃除前が見えます"
     static let comparing = "お掃除前"
     static let close = "閉じる"
@@ -405,7 +405,7 @@ enum Copy {
         [trash(kind), fill(value), when.map { "次は\($0)" }].compactMap(\.self).joined(separator: "、")
     }
     static func lastTaken(_ elapsed: String) -> String { "最後に出したのは\(elapsed)" }
-    static let neverTaken = "まだ記録がありません"
+    static let neverTaken = "まだ出した記録がありません"
     static let alreadyFull = "もういっぱい"
     static let stillRoom = "まだ入る"
     static let corrected = "溜まる速さを直しました"
