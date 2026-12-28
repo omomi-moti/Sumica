@@ -52,7 +52,7 @@ final class RoomViewModel {
 
     var greeting: String { Copy.greeting(hour: clock.hour) }
     var headline: String {
-        Copy.headline(average: room.averageDirtiness, worst: room.worstArea, isAnswered: room.isAnsweredToday, isLeft: isLeftToday, promise: promise, isRestDay: room.isRestDay, isAway: away != nil)
+        Copy.headline(hour: clock.hour, average: room.averageDirtiness, worst: room.worstArea, isAnswered: room.isAnsweredToday, isLeft: isLeftToday, promise: promise, isRestDay: room.isRestDay, isAway: away != nil)
     }
     /// 時間を進めたまま見ているとき、いつの部屋か
     var viewing: String? { clock.isTraveling ? Copy.viewing(clock.momentLabel) : nil }

@@ -150,9 +150,9 @@ extension RoomLayout {
         var id: String { rawValue }
         var name: String {
             switch self {
-            case .initial: "縦長の部屋"
-            case .wide: "横長の部屋"
-            case .square: "広い部屋"
+            case .initial: "縦長のおへや"
+            case .wide: "横長のおへや"
+            case .square: "広いおへや"
             }
         }
 
