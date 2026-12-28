@@ -312,7 +312,7 @@ enum Copy {
     static func roomGlance(worst: AreaKind?, average: Double, isAway: Bool) -> (place: String, state: String) {
         if isAway { return ("おへや", "待っていますよ") }
         if let worst { return (worst.displayName, "少し気になります") }
-        return ("おへや", average < 0.12 ? "ぴかぴかです" : "居心地よさそうです")
+        return ("おへや", average < 0.12 ? "きれいです" : "居心地よさそうです")
     }
 
     // MARK: - ガレージ
