@@ -43,6 +43,7 @@ section{position:relative}
 .facts{margin:1.3em 0 1.9em;font-size:.95rem}
 .btn{display:inline-grid;place-items:center;background:var(--tomato);color:#fff;text-decoration:none;min-height:54px;padding:0 30px;border-radius:27px;font-size:1.06rem;transition:transform .2s,background .2s}
 .btn:hover{transform:translateY(-2px);background:#D54A31}.btn:active{transform:scale(.97)}
+.go{display:flex;flex-wrap:wrap;gap:12px 14px;align-items:center}.go .btn2{display:inline-grid;place-items:center;text-decoration:none}
 .hero-play{justify-self:center;width:min(100%,calc((100svh - 190px)*1.02))}
 .hero-act{display:flex;align-items:center;justify-content:center;gap:10px 26px;flex-wrap:wrap;position:relative;z-index:5}
 .status{min-width:14.5em;text-align:right}
@@ -173,7 +174,7 @@ section{position:relative}
 .logo .s1,.logo .s2{position:absolute;width:17%;aspect-ratio:1;color:#fff;top:-1%;left:0;transition:transform .5s}.logo .s2{left:auto;right:0}
 .logo.go .s1,.logo.go .s2,.logo:hover .s1,.logo:hover .s2{animation:tw .7s}@keyframes tw{40%{transform:scale(.4) rotate(45deg)}75%{transform:scale(1.25)}}
 .wordmark{font-size:clamp(3.4rem,9vw,7rem);line-height:1.2;margin-top:.12em;letter-spacing:.01em}
-.soon{font-size:1.15rem;margin-top:.6em}.spec{font-size:.95rem;margin-top:1.1em;opacity:.85}
+.soon{font-size:1.15rem;margin:.6em 0 1.2em}.spec{font-size:.95rem;margin-top:1.1em;opacity:.85}
 .end footer{margin-top:auto;padding-top:10vh;display:flex;gap:28px;font-size:.95rem;flex-wrap:wrap;justify-content:center}.end footer a{padding:10px 0}
 .noscript{position:fixed;bottom:0;background:var(--card);padding:8px 16px}
 
@@ -189,7 +190,7 @@ section{position:relative}
   .bar nav{display:none}
   .hero{display:block;padding-top:88px;padding-bottom:28px;min-height:auto}
   .hero h1{font-size:min(10.2vw,3.4rem)}
-  .lead{margin-top:.8em;font-size:1rem}.facts{margin:.7em 0 0;font-size:.88rem;opacity:.85}.hero-text .btn{display:none}
+  .lead{margin-top:.8em;font-size:1rem}.facts{margin:.7em 0 0;font-size:.88rem;opacity:.85}.go{margin-top:1em}.go .btn2{display:none}
   .hero-play{width:min(108vw,58svh);margin:2px auto 0;position:relative;left:50%;translate:-50%}
   .hero-act{width:calc(100vw - 2*var(--pad));position:relative;left:50%;translate:-50%;gap:12px 18px;margin-top:4px}.status{text-align:center;min-width:100%}
   .times span{min-width:42px}
