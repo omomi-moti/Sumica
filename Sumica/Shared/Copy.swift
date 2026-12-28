@@ -404,7 +404,7 @@ enum Copy {
         [trash(kind), fill(value), when.map { "次は\($0)" }].compactMap(\.self).joined(separator: "、")
     }
     static func lastTaken(_ elapsed: String) -> String { "最後に出したのは\(elapsed)" }
-    static let neverTaken = "出したときに記録すると、量が合ってきます"
+    static let neverTaken = "まだ記録がありません"
     static let alreadyFull = "もういっぱい"
     static let stillRoom = "まだ入る"
     static let corrected = "溜まる速さを直しました"
