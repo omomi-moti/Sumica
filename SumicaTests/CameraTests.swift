@@ -99,6 +99,18 @@ struct CameraTests {
         }
     }
 
+    /// 横に広い画面では、出てきた側が端に残ることがある。小さい部屋でも、着いたら消す
+    @Test(arguments: [Float(2.8), 3.4, 6]) func 移り終えたら部屋を消す(side: Float) {
+        var layout = RoomLayout.initial
+        (layout.width, layout.depth) = (side, side)
+        let stage = RoomStage(layout: layout)
+        stage.setViewSize(CGSize(width: 1376, height: 1032), sidePanel: 0)
+        stage.showLive()
+        stage.move(to: .garage, over: 0.4)
+        for _ in 0..<120 { stage.tick(1 / 60) }
+        #expect(!stage.model.root.isEnabled && stage.garage.root.isEnabled)
+    }
+
     /// 向きがほぼ戻ってから横へ動く。回していなければ、すぐ動き出す
     @Test func 回していたときは向きを戻してから横へ移る() {
         for (turn, isTurned) in [(CGFloat(2), true), (0, false)] {

@@ -92,7 +92,9 @@ extension RoomStage {
         // 両方を描く間は重いので、出てきた側は画面から外れたらすぐ消す。広い画面では外れないこともあり、移り終えたら消す
         if isInGarage {
             garage.root.isEnabled = true
-            if share >= 0.98 || isRoomOffScreen { model.root.isEnabled = false }
+            // 着いたときの share は間取りで変わるので、残りの距離で見る
+            let isArrived = simd_distance(rig.pose.target, rig.goal.target) < simd_length(place) * 0.02
+            if isArrived || isRoomOffScreen { model.root.isEnabled = false }
         } else {
             model.root.isEnabled = true
             // 部屋を画面の中央に置くために、視点は少し横へずれている。その分の余裕を見る
