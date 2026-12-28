@@ -198,3 +198,15 @@ struct GarageCard: View {
         .cardSurface()
     }
 }
+
+extension TrashKind {
+    var symbol: String {
+        switch self {
+        case .burnable: "flame.fill"
+        case .plastic: "takeoutbag.and.cup.and.straw.fill"
+        case .bottles: "waterbottle.fill"
+        case .paper: "newspaper.fill"
+        case .nonBurnable: "frying.pan.fill"
+        }
+    }
+}

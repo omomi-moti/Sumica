@@ -29,6 +29,19 @@ final class TrashPiece {
     }
 }
 
+extension TrashKind {
+    /// 床の線と、まとめた袋の口の色
+    var color: RGB {
+        switch self {
+        case .burnable: Palette.tomato
+        case .plastic: Palette.marigold
+        case .bottles: Palette.teal
+        case .paper: Palette.oak
+        case .nonBurnable: Palette.denim
+        }
+    }
+}
+
 /// ガレージに置く物の形。大きさは、小さな画面でも見分けられるよう実物より大きめにしてある
 struct TrashProps {
     let kit: Kit

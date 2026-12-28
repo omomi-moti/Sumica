@@ -92,7 +92,6 @@
 				Engine/Upkeep.swift,
 				Render/Palette.swift,
 				Render/Sky.swift,
-				Render/TrashLook.swift,
 				Shared/Copy.swift,
 				Shared/WidgetKind.swift,
 			);
