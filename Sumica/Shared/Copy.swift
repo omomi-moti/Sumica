@@ -6,6 +6,7 @@ import Foundation
 /// - ボタンと項目の名前は短く、押すと起きることをそのまま書く。困ったときの知らせは、はっきり書く
 /// - アプリの中の部屋は「おへや」、本物の部屋は「部屋」。語りかける文では「お掃除」、ボタンと項目の名前では「掃除」
 /// - 「だいたい」「様子」「〜の分」のような、何のことか決まらない言葉で済ませない
+/// - 「ぴかぴか」「すっきり」のような大げさな言葉で盛らない。「きれい」「片付いた」で足りる
 /// - 1文なら「。」を付けず、2文以上なら付ける。問いかけには「？」を付ける
 /// - 見出しの1行は12文字まで。超えるときは、意味の切れ目に改行を入れる
 /// - 主語はおへやに置き、日が空いたことを責めない
@@ -26,7 +27,7 @@ enum Copy {
         if isAway { return "おへやは、そのまま\n待っていますよ" }
         if let promise { return "\(promise.kind.displayName)のお掃除は、\n\(clock(promise.cue.time))からですね" }
         if isRestDay { return "今日は、\nお掃除もお休みですね" }
-        if average < 0.12 { return "ぴかぴかで、\n気持ちのいいおへやですね" }
+        if average < 0.12 { return "おへやが、きれいですね" }
         if isAnswered { return isLeft ? calm(hour: hour) : "今日は、もう\nゆっくりできますね" }
         if average < 0.30 { return "今日も、\n居心地のいいおへやですね" }
         guard average < 0.50, let worst else { return "1か所だけ、\nお掃除しませんか？" }
@@ -67,7 +68,7 @@ enum Copy {
     static func scheduledQuestion(for kind: AreaKind) -> String { "今日は\(kind.displayName)のお掃除の日ですね。\n片付いていますか？" }
     static let isTidy = "片付いている"
     static let isNotTidy = "まだ"
-    static func confirmed(_ kind: AreaKind) -> String { "\(kind.displayName)、さっぱりしていますね" }
+    static func confirmed(_ kind: AreaKind) -> String { "\(kind.displayName)は、きれいですね" }
 
     static let suggestion = "まずはこれだけ"
     static let another = "ほかの案を見る"
@@ -116,7 +117,7 @@ enum Copy {
 
     static func lastCleaned(_ elapsed: String) -> String { "最後のお掃除は、\(elapsed)" }
     static let wipeHint = "お掃除が済んでいたら、指でこすると、おへやもきれいになります"
-    static let alreadyClean = "ここは、もうぴかぴかですね"
+    static let alreadyClean = "ここは、きれいですね"
     static let markClean = "掃除済みにする"
     static let alreadyDirty = "もう汚れている"
     static func markedDirty(_ kind: AreaKind) -> String { "おへやの\(kind.displayName)にも、汚れを足しました" }
@@ -137,7 +138,7 @@ enum Copy {
     static let unmute = "音を出す"
 
     static func done(_ kind: AreaKind) -> String { "\(kind.displayName)が、きれいになりましたね" }
-    static func doneNote(minutes: Int) -> String { minutes < 1 ? "あっという間でしたね" : "\(minutes)分、おつかれさまでした" }
+    static func doneNote(minutes: Int) -> String { minutes < 1 ? "すぐに終わりましたね" : "\(minutes)分、おつかれさまでした" }
     static let compare = "押している間、お掃除前が見えます"
     static let comparing = "お掃除前"
     static let close = "閉じる"
@@ -383,7 +384,7 @@ enum Copy {
     static let askPickupNote = "夜はまとめる時間、朝は出す時間をお知らせします。時刻は変えられます。"
     static let noticeDenied = "通知が切れています。端末の設定で変えられます。"
     static let onlyOne = "1種類だけ記録するときは、そのごみをタップしてください"
-    static func tookOut(_ kinds: [TrashKind]) -> String { "\(names(kinds))、すっきりしましたね" }
+    static func tookOut(_ kinds: [TrashKind]) -> String { "\(names(kinds))が、片付きましたね" }
     static func nextPickup(_ date: String) -> String { "次は\(date)です" }
     static func rareNext(_ kind: TrashKind, _ date: String) -> String { "\(shortTrash(kind))の次の回は、\(date)です" }
     static let garageQuiet = "この1週間のごみの日"
