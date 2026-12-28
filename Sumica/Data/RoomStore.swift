@@ -76,11 +76,15 @@ final class RoomStore {
     /// `now` までに休んだ分を除いた、区画の状態
     func areas(asOf now: Date) -> [AreaSnapshot] { record?.areas.map { snapshot($0, asOf: now) } ?? [] }
 
+    /// 休んだ分を除く前の、記録したままの区画。先の時刻の状態を、別の場所で計算するときに渡す
+    var recordedAreas: [AreaSnapshot] { record?.areas.map { snapshot($0, cleanAt: $0.lastVerifiedCleanAt) } ?? [] }
+
     private func snapshot(_ area: RoomRecord.Area, asOf now: Date) -> AreaSnapshot {
-        AreaSnapshot(
-            id: area.id, kind: area.kind, lastVerifiedCleanAt: settings.aways.shifted(area.lastVerifiedCleanAt, asOf: now),
-            halfLife: Tuning.halfLife(for: area.kind) * settings.pace
-        )
+        snapshot(area, cleanAt: settings.aways.shifted(area.lastVerifiedCleanAt, asOf: now))
+    }
+
+    private func snapshot(_ area: RoomRecord.Area, cleanAt: Date) -> AreaSnapshot {
+        AreaSnapshot(id: area.id, kind: area.kind, lastVerifiedCleanAt: cleanAt, halfLife: Tuning.halfLife(for: area.kind) * settings.pace)
     }
 
     func dirtiness(of kind: AreaKind) -> Double {

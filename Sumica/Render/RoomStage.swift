@@ -47,6 +47,8 @@ final class RoomStage {
 
     enum Shot: Equatable {
         case overview, plan, blueprint
+        /// ウィジェットに載せる正方形の写真。部屋は真ん中に置き、下に文字の分を空ける
+        case photo
         /// 模様替え。少し高いところから見下ろす
         case remodel
         case focus(AreaKind)
@@ -79,7 +81,7 @@ final class RoomStage {
     private(set) var mode: Mode = .blueprint
     private(set) var shot: Shot = .blueprint
 
-    let kit = Kit()
+    let kit: Kit
     private let device = MTLCreateSystemDefaultDevice()
     /// 綿ぼこり。集まってできる埃の玉（`DustBall`）を、そのまま小さくした形にする
     private let grainMeshes = [Float(1), 0.82, 0.62].enumerated().map { index, size in
@@ -267,7 +269,9 @@ final class RoomStage {
 
     // MARK: - 準備
 
-    init(layout: RoomLayout) {
+    /// `kit` を渡すと、作り済みの形と材質を使い回す
+    init(layout: RoomLayout, kit: Kit = Kit()) {
+        self.kit = kit
         rig = CameraRig(pose: CameraPose(yaw: 0, pitch: .pi / 2, distance: 40, fov: 11, target: .zero, lift: 0))
         model = RoomModel(layout: layout, kit: kit)
         garage = GarageModel(kit: kit)
@@ -484,6 +488,12 @@ final class RoomStage {
                 yaw: yaw, pitch: 0.70, distance: rig.distance(toFitWidth: breadth, height: span + 0.5, fov: fov) * zoom,
                 fov: fov, target: [0, 0.25, 0], lift: 0.03
             ).centered(on: outline(from: yaw))
+        case .photo:
+            let yaw: Float = 0.62
+            return CameraPose(
+                yaw: yaw, pitch: 0.70, distance: rig.distance(toFitWidth: breadth, height: span + 0.5, free: 0.86, fov: 26) * 1.24,
+                fov: 26, target: [0, 0.25, 0], lift: 0.01
+            ).centered(on: outline(from: yaw))
         case .remodel:
             let yaw = rig.goal.pitch > 1.4 ? nearest(0.62) : rig.goal.yaw
             let fov: Float = 26
@@ -635,6 +645,15 @@ final class RoomStage {
             warmUpFrames -= 1
             if isReady { onReady() }
         }
+    }
+
+    /// いまの汚れと時刻に、途中の動きを見せずに合わせる。写真を撮るときに使う
+    func settle() {
+        warmUpFrames = 6
+        isSkyReady = false
+        while !isReady { tick(1 / 60) }
+        // 小物と綿ぼこりは、汚れに少し遅れて出てくる
+        for _ in 0..<40 { tick(1 / 20) }
     }
 
     private func tickCamera(_ dt: Float) {
