@@ -91,7 +91,7 @@ async function finish() {
 }
 function mess() {
   done = false; auto = false; last = null; mctx.clearRect(0, 0, N, H); resetCells(); compose(); dirt.style.transition = 'opacity 1.2s'; dirt.style.opacity = 1
-  status.textContent = 'また散らかってきました'; sweepBtn.textContent = 'ほうきにお任せ'; sweepBtn.disabled = false
+  status.textContent = 'また散らかってきました'; sweepBtn.textContent = 'ほうきに手伝ってもらう'; sweepBtn.disabled = false
 }
 const place = (x, y, vx) => { tilt = mix(tilt, clamp(vx * 900, -34, 34), .22); const w = room.clientWidth, h = room.clientHeight, bw = cursor.clientWidth, bh = cursor.clientHeight
   cursor.style.transform = `translate(${x * w - bw / 2}px,${y * h - bh * .86}px) rotate(${tilt}deg)` }
@@ -154,7 +154,7 @@ const again = ['ほかの場所を見る', () => { const k = Object.keys(areas);
 const suggest = () => say('まずはこれだけ', areas[area][1][task], [['ほかの案を見る', () => { task = (task + 1) % 3; suggest() }], ['掃除を始める', () => { view.classList.add('wiped'); say('', `${areas[area][0]}がきれいになりました`, [again]) }, true]])
 async function ask(k) {
   area = k; task = 0; $$('button', group).forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k)); const [a, b] = $$('img', view)
-  say('今日の1か所', `${areas[k][0]}は片付いていますか？`, [['まだ', suggest], ['片付いている', () => { view.classList.add('wiped'); say('今日はこれで終わりです', `${areas[k][0]}をきれいな状態に戻しました`, [again]) }, true]])
+  say('今日の1か所', `${areas[k][0]}は片付いていますか？`, [['まだ', suggest], ['片付いている', () => { view.classList.add('wiped'); say('今日はゆっくりしましょう', `${areas[k][0]}は、きれいですね`, [again]) }, true]])
   await Promise.all([load(`img/area-${k}-clean.avif`), load(`img/area-${k}-dirty.avif`)]); if (area !== k) return
   view.classList.add('fast'); view.classList.remove('wiped'); a.src = `img/area-${k}-clean.avif`; b.src = `img/area-${k}-dirty.avif`; b.alt = `汚れた${areas[k][0]}`; b.offsetWidth; view.classList.remove('fast')
 }
