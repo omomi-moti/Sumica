@@ -87,11 +87,11 @@ const status = $('.status'), sweepBtn = $('#sweep')
 async function finish() {
   done = true; if (!calm) for (let i = 0; i < 26; i++) twinkle(.08 + Math.random() * .84, .06 + Math.random() * .8, 10 + Math.random() * 20)
   dirt.style.transition = 'opacity .7s'; dirt.style.opacity = 0
-  status.textContent = 'ぴかぴかです。猫も来ましたよ'; sweepBtn.textContent = 'もう一度散らかす'; sweepBtn.disabled = false
+  status.textContent = 'きれいになりました。猫も来ましたよ'; sweepBtn.textContent = 'もう一度散らかす'; sweepBtn.disabled = false
 }
 function mess() {
   done = false; auto = false; last = null; mctx.clearRect(0, 0, N, H); resetCells(); compose(); dirt.style.transition = 'opacity 1.2s'; dirt.style.opacity = 1
-  status.textContent = 'また散らかってきました'; sweepBtn.textContent = 'ほうきにお任せ'; sweepBtn.disabled = false
+  status.textContent = 'また散らかってきました'; sweepBtn.textContent = 'ほうきに手伝ってもらう'; sweepBtn.disabled = false
 }
 const place = (x, y, vx) => { tilt = mix(tilt, clamp(vx * 900, -34, 34), .22); const w = room.clientWidth, h = room.clientHeight, bw = cursor.clientWidth, bh = cursor.clientHeight
   cursor.style.transform = `translate(${x * w - bw / 2}px,${y * h - bh * .86}px) rotate(${tilt}deg)` }
@@ -122,7 +122,7 @@ setTime(time, true).then(async () => { if (calm || scrollY > 200) return; await 
 
 // ───────── 日ごとに汚れる
 const days = $('#days'), dcan = $('.days-room'), dc = dcan.getContext('2d'), num = $('.days-num span'), cap = $('.days-cap'), range = $('.ruler input'), sun = $('.sun')
-const stops = [0, 1, 2, 3, 4, 5, 7], caps = ['お掃除したばかり。ぴかぴかです。', 'まだまだ、きれいです。', 'おや、机にカップと本が。', 'ベッドの足元に、シャツが1枚。', 'あれ、服がもう1枚。', '読みかけの本も、そのままです。', '床のほこりも、気になってきました。', 'そろそろ、お掃除しませんか？\n散らかるのは、ここまでです。']
+const stops = [0, 1, 2, 3, 4, 5, 7], caps = ['お掃除したばかりです。', 'まだまだ、きれいです。', 'おや、机にカップと本が。', 'ベッドの足元に、シャツが1枚。', 'あれ、服がもう1枚。', '読みかけの本も、そのままです。', '床のほこりも、気になってきました。', 'そろそろ、お掃除しませんか？\n散らかるのは、ここまでです。']
 let dayImgs = null, dayDrawn = -1, dayLabel = 0, dragging = false
 if (innerWidth < 821) { dcan.width = 1000; dcan.height = 979 }
 onSeen(days, '100% 0px', async s => { if (s && !dayImgs) { dayImgs = []; dayImgs = await Promise.all(stops.map(d => load(`img/days-${d}.avif`))); dayDrawn = -1 } })
@@ -154,7 +154,7 @@ const again = ['ほかの場所を見る', () => { const k = Object.keys(areas);
 const suggest = () => say('まずはこれだけ', areas[area][1][task], [['ほかの案を見る', () => { task = (task + 1) % 3; suggest() }], ['掃除を始める', () => { view.classList.add('wiped'); say('', `${areas[area][0]}がきれいになりました`, [again]) }, true]])
 async function ask(k) {
   area = k; task = 0; $$('button', group).forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k)); const [a, b] = $$('img', view)
-  say('今日の1か所', `${areas[k][0]}は片付いていますか？`, [['まだ', suggest], ['片付いている', () => { view.classList.add('wiped'); say('今日はこれで終わりです', `${areas[k][0]}をきれいな状態に戻しました`, [again]) }, true]])
+  say('今日の1か所', `${areas[k][0]}は片付いていますか？`, [['まだ', suggest], ['片付いている', () => { view.classList.add('wiped'); say('今日はゆっくりしましょう', `${areas[k][0]}は、きれいですね`, [again]) }, true]])
   await Promise.all([load(`img/area-${k}-clean.avif`), load(`img/area-${k}-dirty.avif`)]); if (area !== k) return
   view.classList.add('fast'); view.classList.remove('wiped'); a.src = `img/area-${k}-clean.avif`; b.src = `img/area-${k}-dirty.avif`; b.alt = `汚れた${areas[k][0]}`; b.offsetWidth; view.classList.remove('fast')
 }
