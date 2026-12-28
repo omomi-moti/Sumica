@@ -6,6 +6,7 @@ import Foundation
 /// - ボタンと項目の名前は短く、押すと起きることをそのまま書く。困ったときの知らせは、はっきり書く
 /// - アプリの中の部屋は「おへや」、本物の部屋は「部屋」。語りかける文では「お掃除」、ボタンと項目の名前では「掃除」
 /// - 1文なら「。」を付けず、2文以上なら付ける。問いかけには「？」を付ける
+/// - 見出しの1行は12文字まで。超えるときは、意味の切れ目に改行を入れる
 /// - 主語はおへやに置き、日が空いたことを責めない
 enum Copy {
 
@@ -21,23 +22,23 @@ enum Copy {
     }
 
     static func headline(hour: Double, average: Double, worst: AreaKind?, isAnswered: Bool, isLeft: Bool, promise: CleaningPromise?, isRestDay: Bool, isAway: Bool) -> String {
-        if isAway { return "おへやは、そのまま待っていますよ" }
-        if let promise { return "\(promise.kind.displayName)のお掃除は、\(clock(promise.cue.time))からですね" }
-        if isRestDay { return "今日は、お掃除もお休みですね" }
-        if average < 0.12 { return "ぴかぴかで、気持ちのいいおへやですね" }
-        if isAnswered { return isLeft ? calm(hour: hour) : "今日は、もうゆっくりできますね" }
-        if average < 0.30 { return "おへやは、だいたいきれいですね" }
-        guard average < 0.50, let worst else { return "1か所だけ、お掃除しませんか？" }
-        return "\(worst.displayName)が、少し汚れてきましたね"
+        if isAway { return "おへやは、そのまま\n待っていますよ" }
+        if let promise { return "\(promise.kind.displayName)のお掃除は、\n\(clock(promise.cue.time))からですね" }
+        if isRestDay { return "今日は、\nお掃除もお休みですね" }
+        if average < 0.12 { return "ぴかぴかで、\n気持ちのいいおへやですね" }
+        if isAnswered { return isLeft ? calm(hour: hour) : "今日は、もう\nゆっくりできますね" }
+        if average < 0.30 { return "おへやは、\nだいたいきれいですね" }
+        guard average < 0.50, let worst else { return "1か所だけ、\nお掃除しませんか？" }
+        return "\(worst.displayName)が、\n少し汚れてきましたね"
     }
 
     /// 今日は掃除しないと決めたとき。掃除には触れず、くつろいだひと言にする
     private static func calm(hour: Double) -> String {
         switch hour {
-        case 4..<11: "ゆっくり始まる、いい朝ですね"
-        case 11..<17: "のんびりした、いい一日ですね"
-        case 17..<19: "おだやかな、いい夕方ですね"
-        case 19..<23: "今日は、落ち着いたいい夜ですね"
+        case 4..<11: "ゆっくり始まる、\nいい朝ですね"
+        case 11..<17: "のんびりした、\nいい一日ですね"
+        case 17..<19: "おだやかな、\nいい夕方ですね"
+        case 19..<23: "今日は、落ち着いた\nいい夜ですね"
         default: "静かな、いい夜ですね"
         }
     }
@@ -252,7 +253,7 @@ enum Copy {
     static let complete = "完了"
     static let furnitureTab = "家具"
     static let zonesTab = "間取り"
-    static let furnitureHint = "家具は指で動かせます。床をなぞると、おへやが回ります。"
+    static let furnitureHint = "家具は指で動かせます。\n床をなぞると、おへやが回ります。"
     static let selectedHint = "2本の指でひねると、向きが変わります"
     static let zonesHint = "場所を別の場所に重ねると、入れ替わります"
     static func swapHint(_ name: String) -> String { "離すと「\(name)」と入れ替わります" }
@@ -351,13 +352,13 @@ enum Copy {
         }
     }
 
-    static let garageEmpty = "まずは、ごみの日を決めましょう"
+    static let garageEmpty = "ごみの日を決めましょう"
     static func garageToday(_ kinds: [TrashKind]) -> String { "今日は\(names(kinds))の日です" }
     static func garageTomorrow(_ kinds: [TrashKind]) -> String { "明日は\(names(kinds))の日です" }
     static func garageNext(_ kind: TrashKind, _ when: String) -> String { "次は\(when)の\(shortTrash(kind))です" }
     static let garageTruck = "収集車が来ましたよ"
 
-    static let setPickupTitle = "ごみの日を入れると、出す日までお手伝いします"
+    static let setPickupTitle = "ごみの日を入れると、\n出す日までお手伝いします"
     static let setPickupNote = "お住まいの地域の収集カレンダーを見ながら決めてください"
     static let setPickup = "ごみの日を決める"
     static let changePickup = "ごみの日を変える"
