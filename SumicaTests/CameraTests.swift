@@ -1,4 +1,5 @@
 import CoreGraphics
+import RealityKit
 import Testing
 import simd
 @testable import Sumica
@@ -75,6 +76,27 @@ struct CameraTests {
         let yaw = stage.rig.goal.yaw
         stage.move(to: .garage)
         #expect(stage.rig.goal.yaw == yaw)
+    }
+
+    /// 両方を描く間は重い。出てきた側は、画面から外れたら移り終える前に消す
+    @Test func 画面から外れた建物はすぐに消える() {
+        let stage = stage(turnedBy: 0)
+        for (shot, isRoom) in [(RoomStage.Shot.garage, true), (.overview, false)] {
+            stage.move(to: shot, over: 0.4)
+            let left = isRoom ? stage.model.root : stage.garage.root, next = isRoom ? stage.garage.root : stage.model.root
+            stage.tick(1 / 60)
+            #expect(left.isEnabled && next.isEnabled)
+            var elapsed: Float = 0
+            while elapsed < 3, left.isEnabled {
+                stage.tick(1 / 60)
+                elapsed += 1 / 60
+            }
+            #expect(elapsed < 0.85)
+            #expect(next.isEnabled)
+            stage.rig.snap()
+            stage.tick(1 / 60)
+            #expect(!left.isEnabled && next.isEnabled)
+        }
     }
 
     /// 向きがほぼ戻ってから横へ動く。回していなければ、すぐ動き出す

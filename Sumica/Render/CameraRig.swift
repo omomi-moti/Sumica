@@ -146,6 +146,17 @@ struct CameraRig {
         return (pose.position, simd_normalize(pose.orientation.act([x, y, -1])))
     }
 
+    /// 箱がまるごと画面の外にあるか
+    func isOffScreen(from low: SIMD3<Float>, to high: SIMD3<Float>) -> Bool {
+        var minX = CGFloat.infinity, maxX = -CGFloat.infinity, minY = CGFloat.infinity, maxY = -CGFloat.infinity
+        for i in 0..<8 {
+            let corner = SIMD3(i & 1 == 0 ? low.x : high.x, i & 2 == 0 ? low.y : high.y, i & 4 == 0 ? low.z : high.z)
+            guard let p = project(corner) else { return false }
+            (minX, maxX, minY, maxY) = (min(minX, p.x), max(maxX, p.x), min(minY, p.y), max(maxY, p.y))
+        }
+        return maxX < 0 || minX > viewSize.width || maxY < 0 || minY > viewSize.height
+    }
+
     func project(_ world: SIMD3<Float>) -> CGPoint? {
         let local = pose.orientation.inverse.act(world - pose.position)
         guard local.z < -0.01 else { return nil }

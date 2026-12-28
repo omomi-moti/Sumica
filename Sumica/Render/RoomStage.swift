@@ -124,6 +124,8 @@ final class RoomStage {
     private var environments: (day: EnvironmentResource, night: EnvironmentResource)?
     var sky = Sky.at(hour: 9)
     private var isSkyReady = false
+    /// 環境光に反映済みの、夜の割合と明るさ
+    private var litAmbient: SIMD2<Float>?
 
     var states: [AreaKind: AreaState] = [:]
     private var tiles: [AreaKind: ModelEntity] = [:]
@@ -664,16 +666,14 @@ final class RoomStage {
         sun.position = sunFocus + sky.sunDirection * 14
         sun.components[DirectionalLightComponent.self]?.color = sky.sunColor.uiColor
         sun.components[DirectionalLightComponent.self]?.intensity = sky.sunIntensity * (1 - average * 0.35) * (1 + 0.55 * glow * glow)
-        if let environments {
-            ibl.components.set(ImageBasedLightComponent(
-                source: .blend(environments.day, environments.night, Ease.clamp(sky.night)), intensityExponent: sky.ambient + 0.7 * glow * glow
-            ))
+        let ambient = SIMD2(Ease.clamp(sky.night), sky.ambient + 0.7 * glow * glow)
+        if let environments, litAmbient.map({ simd_distance($0, ambient) > 0.0005 }) ?? true {
+            litAmbient = ambient
+            ibl.components.set(ImageBasedLightComponent(source: .blend(environments.day, environments.night, ambient.x), intensityExponent: ambient.y))
         }
         for (index, lamp) in (isInGarage ? garage.lamps : model.lamps).enumerated() {
             let level = mode == .blueprint ? 0 : sky.lamp
-            lamp.light.components.set(PointLightComponent(
-                color: lamp.color.uiColor, intensity: index < (glow > 0 ? 7 : 8) ? lamp.intensity * level : 0, attenuationRadius: 4
-            ))
+            lamp.shine(index < (glow > 0 ? 7 : 8) ? lamp.intensity * level : 0)
             lamp.glow(level)
         }
         // SwiftUI 側の再評価を抑えるため、見て分かる差が出たときだけ渡す
