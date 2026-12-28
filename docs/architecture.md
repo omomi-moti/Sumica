@@ -302,7 +302,7 @@ UseCase/Interactor 層（中身が転送だけになる）、Coordinator/Router�
 - **部屋の記録に足すとき**は、Optional で足す（`SwiftDataRoomRepository` の `Plan`、`RoomRecord.Day`、`@Model` の `Area`・`Room`）。こちらには `init(from:)` がない
 - **読めない記録**を、空とみなさない。Repository は投げ、アプリは「記録を開けませんでした」で止まる。空から始めると、次の保存で元の記録を消してしまう
 - **保存に失敗**したら、`onSaveFailed` で画面に伝える。Store は毎回全体を書くので、もう一度保存すれば取りこぼさない
-- **汚れを数え始める時刻と、掃除した時刻は別**。`lastVerifiedCleanAt` は「片付いている」や「もう汚れている」でも動く。画面の「最後の掃除」には `cleanedAt` を出す
+- **汚れを数え始める時刻と、掃除した時刻は別**。`lastVerifiedCleanAt` は「片付いている」や「もう汚れている」でも動く。画面の「最後のお掃除」には `cleanedAt` を出す
 - **返事には、何への返事かを残す**。ごみは収集日（`answeredFor`・`baggedFor`）、掃除は場所を記録する。押した時刻から推測すると、押し忘れや2日続く収集日でずれる
 - **休んだ期間は、記録の時刻を書き換えずに計算で除く**（`OffPeriod`）。早めに終えても、期間の終わりを直すだけで済む
 - **区画と間取り**は `RoomRecord` という1つの値で、一度に保存する

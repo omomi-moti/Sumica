@@ -31,7 +31,7 @@ enum FurnitureKind: String, Codable, CaseIterable {
         case .mat: "マット"
         case .plant: "観葉植物"
         case .tub: "浴槽"
-        case .bathStool: "風呂いす"
+        case .bathStool: "お風呂の椅子"
         case .bucket: "洗面器"
         case .bathRack: "ボトルラック"
         case .washer: "洗濯機"

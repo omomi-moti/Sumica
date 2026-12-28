@@ -28,7 +28,7 @@ RoomRecord
 └─ days: [Int: Day]                   // 日ごとの問いと返事。直近7日だけ残す
 ```
 
-**`lastVerifiedCleanAt` と `cleanedAt` は別。** 前者は「片付いている」と答えただけでも、「もう汚れている」と直したときも動く。画面の「最後の掃除」には `cleanedAt` を出す。
+**`lastVerifiedCleanAt` と `cleanedAt` は別。** 前者は「片付いている」と答えただけでも、「もう汚れている」と直したときも動く。画面の「最後のお掃除」には `cleanedAt` を出す。
 
 SwiftData の `@Model`（`Room` / `Area`）は `Data/Models/` に置き、`SwiftDataRoomRepository` の中だけで使う。検索も並べ替えもしないものは JSON にして、間取りで1つ（`layoutData`）、曜日・約束・途中の掃除・日ごとの返事で1つ（`planData`）の値で持つ。
 
@@ -51,13 +51,13 @@ GarageRecord
 
 ### 設定（`SettingsStore`）
 
-汚れる早さ、朝の通知のオン・オフと時刻、曲の音のオン・オフ、掃除中の曲（未設定なら時間に合わせる）、家を空ける期間。1つずつ独立した値なので `UserDefaults` に置く。
+汚れる速さ、朝の通知のオン・オフと時刻、曲の音のオン・オフ、掃除中の曲（未設定なら時間に合わせる）、家を空ける期間。1つずつ独立した値なので `UserDefaults` に置く。
 
 ### 保存しないもの
 
 - **汚れ度と、ごみの溜まり具合。** 時刻から毎回計算する
 - **猫の居場所。** いちばん綺麗な区画にいる。汚れ度だけで決まる
-- **区画の表示名・汚れる早さ・小さな案の文言。** 定数としてコードに持つ
+- **区画の表示名・汚れる速さ・小さな案の文言。** 定数としてコードに持つ
 
 ---
 
@@ -70,7 +70,7 @@ struct AreaSnapshot: Identifiable {
     let id: UUID
     let kind: AreaKind
     let lastVerifiedCleanAt: Date   // 休んでいた分を除いた時刻
-    let halfLife: TimeInterval      // 汚れる早さの設定を掛けた後の実効値
+    let halfLife: TimeInterval      // 汚れる速さの設定を掛けた後の実効値
 }
 ```
 
@@ -137,7 +137,7 @@ static func dirtiness(lastVerifiedCleanAt: Date, now: Date, halfLife: TimeInterv
 | 風呂 | | 3.5日 |
 | トイレ | | 3.5日 |
 
-**`halfLife` はそのまま「通知の閾値に届くまでの日数」。** 閾値が 0.5 なので、換算が要らない。設定の「汚れる早さ」（早め 0.7 / ふつう 1.0 / ゆっくり 1.5）は、全区画に同じ係数を掛ける。
+**`halfLife` はそのまま「通知の閾値に届くまでの日数」。** 閾値が 0.5 なので、換算が要らない。設定の「汚れる速さ」（速め 0.7 / ふつう 1.0 / ゆっくり 1.5）は、全区画に同じ係数を掛ける。
 
 **物理的な部屋ではなく、掃除の単位で割る。** 「メインルーム」を1区画にすると、1回で6畳全体が綺麗になってしまい、実際の掃除とずれる。
 

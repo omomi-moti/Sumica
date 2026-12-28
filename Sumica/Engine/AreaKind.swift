@@ -14,7 +14,7 @@ enum AreaKind: String, CaseIterable, Codable, CodingKeyRepresentable {
         case .floor: "床"
         case .bed: "ベッドまわり"
         case .kitchen: "キッチン"
-        case .bath: "風呂"
+        case .bath: "お風呂"
         case .toilet: "トイレ"
         }
     }
