@@ -85,51 +85,49 @@ private struct PickupView: View {
 
     private var small: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: -6) { ForEach(nearest) { Badge(kind: $0.kind, size: 40) } }
-            Spacer(minLength: 6)
-            Text(Copy.daysLeft(nearest[0].daysLeft)).font(.largeTitle.weight(.bold)).minimumScaleFactor(0.6).lineLimit(1).widgetAccentable()
-            Text(Copy.names(nearest.map(\.kind))).font(.ui(15)).lineLimit(2).minimumScaleFactor(0.8)
-            Text(Copy.date(nearest[0].date)).font(.ui(13)).opacity(0.75)
+            // 同じ日に3種類以上が重なっても、絵は2つまで。種類の数は文字で伝える
+            HStack(alignment: .bottom, spacing: 4) {
+                ForEach(nearest.prefix(2)) { TrashFigure(kind: $0.kind) }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            Text(Copy.daysLeft(nearest[0].daysLeft)).font(.title.weight(.bold)).lineLimit(1).widgetAccentable()
+            Text(Copy.names(nearest.map(\.kind))).font(.ui(13)).lineLimit(1)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .minimumScaleFactor(0.7)
         .accessibilityElement(children: .combine)
     }
 
+    /// ガレージのように、近い順に左から並べる
     private var medium: some View {
-        VStack(spacing: 10) {
+        HStack(spacing: 10) {
             ForEach(entry.pickups.prefix(3)) { pickup in
-                HStack(spacing: 10) {
-                    Badge(kind: pickup.kind, size: 32)
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(Copy.trash(pickup.kind)).font(.ui(15))
-                        Text(Copy.date(pickup.date)).font(.ui(12)).opacity(0.75)
-                    }
-                    Spacer(minLength: 4)
-                    Text(Copy.daysLeft(pickup.daysLeft)).font(.ui(20)).widgetAccentable()
+                VStack(spacing: 0) {
+                    TrashFigure(kind: pickup.kind).frame(maxHeight: .infinity)
+                    Text(Copy.daysLeft(pickup.daysLeft)).font(.ui(20)).padding(.top, 6).widgetAccentable()
+                    Text(Copy.shortTrash(pickup.kind)).font(.ui(12))
                 }
-                .lineLimit(1).minimumScaleFactor(0.8)
+                .lineLimit(1).minimumScaleFactor(0.7)
+                .frame(maxWidth: .infinity)
                 .accessibilityElement(children: .combine)
             }
         }
-        .frame(maxHeight: .infinity)
     }
 }
 
-/// ガレージのカードと同じ絵と色
-private struct Badge: View {
+/// ガレージに置いてある入れ物。ウィジェットでは 3D を描けないので、書き出しておいた絵を使う（`TrashArtTests`）
+private struct TrashFigure: View {
     let kind: TrashKind
-    let size: CGFloat
-
-    /// 絵は文字ほど細かくないので、3:1 あれば白で描く
-    private var symbolColor: Color { (kind.color.contrast(with: Palette.pureWhite) >= 3 ? Palette.pureWhite : Palette.ink).color }
 
     var body: some View {
-        Image(systemName: kind.symbol)
-            .font(.system(size: size * 0.45))
-            .foregroundStyle(symbolColor)
-            .frame(width: size, height: size)
-            .background(kind.color.color, in: .circle)
-            .overlay { Circle().strokeBorder(.white.opacity(0.6), lineWidth: 1.5) }
+        Image("trash-\(kind.rawValue)")
+            .resizable()
+            // 色を抜く表示でも、何のごみかが色で分かるようにする
+            .widgetAccentedRenderingMode(.fullColor)
+            .scaledToFit()
+            .background(alignment: .bottom) {
+                // 足元の影。地から浮いて見えないようにする
+                Ellipse().fill(Palette.ink.color.opacity(0.22)).frame(height: 14).blur(radius: 5).padding(.horizontal, 6).offset(y: 3)
+            }
             .accessibilityHidden(true)
     }
 }

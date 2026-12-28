@@ -486,8 +486,8 @@ final class RoomStage {
         case .photo:
             let yaw: Float = 0.62
             return CameraPose(
-                yaw: yaw, pitch: 0.70, distance: rig.distance(toFitWidth: breadth, height: span + 0.5, free: 0.86, fov: 26),
-                fov: 26, target: [0, 0.25, 0], lift: 0.16
+                yaw: yaw, pitch: 0.70, distance: rig.distance(toFitWidth: breadth, height: span + 0.5, free: 0.86, fov: 26) * 1.1,
+                fov: 26, target: [0, 0.25, 0], lift: 0.24
             ).centered(on: outline(from: yaw))
         case .remodel:
             let yaw = rig.goal.pitch > 1.4 ? nearest(0.62) : rig.goal.yaw
