@@ -42,6 +42,12 @@ struct SwiftDataRoomRepositoryTests {
         #expect(try open().load() == nil)
     }
 
+    /// ウィジェットと共有する場所へ移すと、前の版で作った部屋を見失う
+    @Test func 部屋の記録はアプリ専用の場所に置く() {
+        let url = SwiftDataRoomRepository.configuration(url: nil).url
+        #expect(url.deletingLastPathComponent().standardizedFileURL == URL.applicationSupportDirectory.standardizedFileURL)
+    }
+
     // MARK: - 項目が足りないとき
 
     @Test func 向きや色の項目がない家具も読める() throws {

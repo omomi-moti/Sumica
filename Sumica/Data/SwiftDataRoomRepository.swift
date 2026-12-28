@@ -15,16 +15,18 @@ final class SwiftDataRoomRepository: RoomRepository {
 
     /// - Parameter url: 保存先。nil ならアプリの標準の場所
     init(url: URL? = nil) throws {
-        let schema = Schema([Room.self, Area.self])
-        // iCloud の機能を足しただけで、勝手に同期が始まらないようにする
-        let configuration = if let url {
-            ModelConfiguration(schema: schema, url: url, cloudKitDatabase: .none)
-        } else {
-            ModelConfiguration(schema: schema, cloudKitDatabase: .none)
-        }
-        container = try ModelContainer(for: schema, configurations: configuration)
+        let configuration = Self.configuration(url: url)
+        container = try ModelContainer(for: Schema([Room.self, Area.self]), configurations: configuration)
         // 保存に失敗したと分かるよう、保存は `save` の中だけで行う
         context.autosaveEnabled = false
+    }
+
+    static func configuration(url: URL?) -> ModelConfiguration {
+        let schema = Schema([Room.self, Area.self])
+        // iCloud の機能を足しただけで、勝手に同期が始まらないようにする
+        if let url { return ModelConfiguration(schema: schema, url: url, cloudKitDatabase: .none) }
+        // ウィジェットと共有する場所があると、何も言わなければそちらに作られ、前の版の部屋を見失う
+        return ModelConfiguration(schema: schema, groupContainer: .none, cloudKitDatabase: .none)
     }
 
     private func room() throws -> Room? { try context.fetch(FetchDescriptor<Room>()).first }
