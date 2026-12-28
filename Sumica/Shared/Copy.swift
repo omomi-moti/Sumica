@@ -253,7 +253,7 @@ enum Copy {
     static let complete = "完了"
     static let furnitureTab = "家具"
     static let zonesTab = "間取り"
-    static let furnitureHint = "家具は指で動かせます。\n床をなぞると、おへやが回ります。"
+    static let furnitureHint = "家具は指で動かせます。\n床をなぞって見回せます。"
     static let selectedHint = "2本の指でひねると、向きが変わります"
     static let zonesHint = "場所を別の場所に重ねると、入れ替わります"
     static func swapHint(_ name: String) -> String { "離すと「\(name)」と入れ替わります" }
