@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "furniture-stripeRug.png",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

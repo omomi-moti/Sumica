@@ -4,7 +4,7 @@ struct SettingsView: View {
     @State var model: SettingsViewModel
     let open: (AppViewModel.Sheet) -> Void
     @State private var isConfirmingReset = false
-    private static let website = URL(string: "https://omomi-moti.github.io/Sumica/")!
+    private static let website = URL(string: "https://sumica.omomi-moti.workers.dev/")!
     @ScaledMetric(relativeTo: .body) private var iconWidth: CGFloat = 26
 
     var body: some View {
@@ -68,9 +68,9 @@ struct SettingsView: View {
     /// ホームページのページを Safari で開く。アプリの中では読み込まない
     private var links: some View {
         VStack(spacing: 0) {
-            link(Copy.privacyPolicy, symbol: "hand.raised", page: "privacy.html")
+            link(Copy.privacyPolicy, symbol: "hand.raised", page: "privacy")
             Divider()
-            link(Copy.support, symbol: "questionmark.circle", page: "support.html")
+            link(Copy.support, symbol: "questionmark.circle", page: "support")
         }
     }
 

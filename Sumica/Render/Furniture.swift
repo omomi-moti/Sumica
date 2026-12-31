@@ -194,6 +194,36 @@ struct FurnitureBuilder {
         case .umbellata: umbellata(f, accent)
         case .sansevieria: sansevieria(f, accent)
         case .cactus: cactus(f, accent)
+        case .gamingDesk: gamingDesk(f, accent)
+        case .shellChair: shellChair(f, accent)
+        case .rockingChair: rockingChair(f, accent)
+        case .steelRack: steelRack(f, accent)
+        case .cupboard: cupboard(f, accent)
+        case .leatherSofa: leatherSofa(f, accent)
+        case .ovalTable: ovalTable(f, accent)
+        case .nestTable: nestTable(f, accent)
+        case .longCushion: longCushion(f, accent)
+        case .globeLamp: globeLamp(f)
+        case .slatBed: slatBed(f, accent)
+        case .doubleBed: doubleBed(f, accent)
+        case .trayTable: trayTable(f, accent)
+        case .drawerCase: drawerCase(f, accent)
+        case .mirrorRack: mirrorRack(f, accent)
+        case .laundryWagon: laundryWagon(f, accent)
+        case .stripeRug: stripeRug(f, accent)
+        case .flowerRug: flowerRug(f, accent)
+        case .stoneMat: stoneMat(f)
+        case .monstera: monstera(f, accent)
+        case .clawTub: clawTub(f, accent)
+        case .hinokiStool: hinokiStool(f)
+        case .hinokiPail: hinokiPail(f)
+        case .topWasher: topWasher(f, accent)
+        case .pedalBin: pedalBin(f, accent)
+        case .bigFridge: bigFridge(f, accent)
+        case .tallShoeCabinet: tallShoeCabinet(f, accent)
+        case .shoeRack: shoeRack(f, accent)
+        case .shoeBench: shoeBench(f, accent)
+        case .rainBoots: rainBoots(f, accent)
         }
     }
 
@@ -492,7 +522,7 @@ struct FurnitureBuilder {
     }
 
     /// ハンガーに掛かった服。肩から下へ広がり、裾が波打つ
-    private func garment(_ tall: Float, seed: Float) -> Sculpt {
+    func garment(_ tall: Float, seed: Float) -> Sculpt {
         let rows: [(y: Float, thick: Float, wide: Float)] = [
             (0, 0.001, 0.150), (0, 0.026, 0.172), (0.012, 0.029, 0.175), (tall * 0.25, 0.026, 0.166), (tall * 0.5, 0.024, 0.160), (tall * 0.72, 0.025, 0.162),
             (tall - 0.10, 0.026, 0.168), (tall - 0.065, 0.024, 0.150), (tall - 0.030, 0.021, 0.090), (tall - 0.008, 0.016, 0.050), (tall, 0.010, 0.036), (tall, 0.001, 0.010),
@@ -578,7 +608,7 @@ struct FurnitureBuilder {
         surface(f, w: w - t, d: d - t, y: h * 0.74 + 0.012)
     }
 
-    private func duck(at position: SIMD3<Float>, in e: Entity) {
+    func duck(at position: SIMD3<Float>, in e: Entity) {
         let duck = Entity()
         duck.position = position
         duck.orientation = turn(0.8, [0, 1, 0])
@@ -760,19 +790,27 @@ struct FurnitureBuilder {
         surface(f, w: 0.8, d: 0.26, y: 0.662)
     }
 
-    private func shoes(_ f: Furniture, _ accent: RGB) {
-        // つま先が -z。底から甲を越えて、履き口の中まで続く
+    /// 靴の甲と底。つま先が -z
+    static func shoe(_ size: Float = 1, around: Int = 44) -> (upper: Sculpt, sole: Sculpt) {
+        // 底から甲を越えて、履き口の中まで続く
         let rings: [(y: Float, half: SIMD2<Float>, shift: Float)] = [
             (0.036, [0.002, 0.002], 0), (0.036, [0.047, 0.130], 0), (0.048, [0.053, 0.137], 0), (0.066, [0.053, 0.130], 0.004), (0.082, [0.049, 0.108], 0.020), (0.096, [0.044, 0.082], 0.042),
             (0.110, [0.041, 0.066], 0.056), (0.116, [0.038, 0.062], 0.058), (0.112, [0.032, 0.055], 0.058), (0.070, [0.032, 0.055], 0.055), (0.068, [0.002, 0.002], 0.055),
         ]
-        let upper = Sculpt.loft(rings.map { .init(y: $0.y, half: $0.half, corner: $0.half.x * 0.96, shift: [0, $0.shift]) }, around: 44)
+        return (
+            .loft(rings.map { .init(y: $0.y * size, half: $0.half * size, corner: $0.half.x * 0.96 * size, shift: [0, $0.shift * size]) }, around: around),
+            Sculpt.pad(SIMD3<Float>(0.118, 0.030, 0.290) * size, corner: 0.056 * size, edge: 0.012 * size).placed(at: [0, 0.027 * size, 0])
+        )
+    }
+
+    private func shoes(_ f: Furniture, _ accent: RGB) {
+        let (upper, sole) = Self.shoe()
         for (i, side) in [Float(-0.09), 0.09].enumerated() {
             let shoe = Entity()
             shoe.position = [side, 0, Float(i) * 0.03 - 0.015]
             shoe.orientation = turn(side * 1.2, [0, 1, 0])
             f.entity.addChild(shoe)
-            kit.form(.pad([0.118, 0.030, 0.290], corner: 0.056, edge: 0.012), Palette.white, at: [0, 0.027, 0], rough: 0.6, in: shoe)
+            kit.form(sole, Palette.white, rough: 0.6, in: shoe)
             kit.form(upper, accent, .fabric, in: shoe)
             for z in [Float(-0.030), -0.006, 0.018] { kit.form(.tube([[-0.026, 0.084 + (z + 0.03) * 0.55, z], [0, 0.096 + (z + 0.03) * 0.55, z - 0.002], [0.026, 0.084 + (z + 0.03) * 0.55, z]], 0.0045, around: 6), Palette.white, in: shoe) }
         }

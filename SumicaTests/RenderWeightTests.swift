@@ -20,28 +20,31 @@ struct RenderWeightTests {
         mesh.contents.models.reduce(0) { $0 + $1.parts.reduce(0) { $0 + ($1.triangleIndices?.count ?? 0) / 3 } }
     }
 
-    /// 描く部品の数と、三角形の数。まとめて描く粒は、部品は1つ、三角形は粒の数だけ数える
+    /// 描く部品の数と、三角形の数
     private func weight(_ root: Entity) -> (parts: Int, triangles: Int) {
         visible(root).reduce(into: (0, 0)) { sum, entity in
             guard let mesh = entity.components[ModelComponent.self]?.mesh else { return }
             sum.0 += 1
-            sum.1 += triangles(mesh) * (entity.components[MeshInstancesComponent.self]?[partIndex: 0]?.data.instanceCount ?? 1)
+            sum.1 += triangles(mesh)
         }
     }
 
-    /// いちばん重い、灯りが点いた汚れた部屋で数える。2026-12-31 の時点で 546個・44万枚
+    /// いちばん重い、灯りが点いた汚れた部屋で数える。2026-12-31 の時点で、綿ぼこりを除いて502個、ぜんぶで44万枚
     @Test func 部屋全体の重さは上限まで() {
-        let room = weight(stage(hour: 22, dirtiness: 0.6).root)
-        #expect(room.parts <= 600)
+        let stage = stage(hour: 22, dirtiness: 0.6), room = weight(stage.root), dust = weight(stage.grains.root)
+        #expect(room.parts - dust.parts <= 600)
+        #expect(dust.parts <= 500)
         #expect(room.triangles <= 500_000)
     }
 
-    /// 家具は40個まで置けるので、1つが重いと部屋ごと重くなる。いま重いのは、部品なら本棚の92個、三角形ならソファの3万枚
+    /// 家具は40個まで置けるので、1つが重いと部屋ごと重くなる。いま重いのは、部品なら本棚の59個、三角形ならすのこベッドの3万1千枚
     @Test func 家具1つの重さは上限まで() {
         var layout = RoomLayout.initial
         layout.items = FurnitureKind.allCases.map(layout.openSpot)
-        for piece in RoomStage(layout: layout).model.furniture {
+        // `RoomStage` の家具は、部屋を見せるまで消えている。消えた物は数えないので、部屋を組んだだけの物で数える
+        for piece in RoomModel(layout: layout, kit: Kit()).furniture {
             let one = weight(piece.entity)
+            #expect(one.triangles > 0, "\(piece.kind)")
             #expect(one.parts <= 100, "\(piece.kind)")
             #expect(one.triangles <= 35_000, "\(piece.kind)")
         }
@@ -59,17 +62,21 @@ struct RenderWeightTests {
         #expect(visible(stage.root).allSatisfy { !$0.components.has(PointLightComponent.self) })
     }
 
-    @Test func 綿ぼこりは何粒あっても3つの部品で描く() {
+    /// まとめて描く `MeshInstancesComponent` は、端末が忙しいとアプリごと落ちる（docs/architecture.md §3）。
+    /// 1粒ずつ描くので、影を落とさず、形を使い回して軽くする
+    @Test func 綿ぼこりはまとめて描かず影も落とさない() {
         let stage = stage(hour: 12, dirtiness: 0.6)
         let shown = stage.states.values.flatMap(\.grains).count { stage.grains[$0.index].scale > 0 }
-        let parts = visible(stage.grains.root).compactMap { $0.components[MeshInstancesComponent.self] }
+        let parts = visible(stage.grains.root).filter { $0.components.has(ModelComponent.self) }
         #expect(shown > 100)
-        #expect(parts.count <= 3)
-        #expect(parts.reduce(0) { $0 + ($1[partIndex: 0]?.data.instanceCount ?? 0) } == shown)
+        #expect(parts.count == shown)
+        #expect(parts.allSatisfy { !$0.components.has(MeshInstancesComponent.self) })
+        #expect(parts.allSatisfy { $0.components[DynamicLightShadowComponent.self]?.castsShadow == false })
+        #expect(Set(parts.compactMap { $0.components[ModelComponent.self].map { ObjectIdentifier($0.mesh) } }).count <= 3)
     }
 
     @Test func 綺麗な部屋に綿ぼこりは残らない() {
-        #expect(visible(stage(hour: 12, dirtiness: 0).grains.root).allSatisfy { !$0.components.has(MeshInstancesComponent.self) })
+        #expect(visible(stage(hour: 12, dirtiness: 0).grains.root).allSatisfy { !$0.components.has(ModelComponent.self) })
     }
 
     @Test func 球は細かくしすぎない() throws {
