@@ -122,8 +122,9 @@ struct CatTests {
 
     // MARK: - 道のり
 
-    /// 形違いの家具は、大きさも乗れる面も違う。どの家具も `variant` 番目の形に替えて確かめる
-    @Test(arguments: RoomLayout.Preset.allCases, 0..<4) func 家具と間仕切りをよけて歩く(preset: RoomLayout.Preset, variant: Int) {
+    /// 形違いの家具は、大きさも乗れる面も違う。どの家具も `variant` 番目の形に替えて、すべての形を確かめる
+    @Test(arguments: RoomLayout.Preset.allCases, 0..<8) func 家具と間仕切りをよけて歩く(preset: RoomLayout.Preset, variant: Int) {
+        #expect(FurnitureKind.allCases.allSatisfy { $0.family.variants.count <= 8 }, "形を足したら、試す数も増やす")
         var layout = preset.layout
         for i in layout.items.indices {
             let variants = layout.items[i].kind.family.variants
