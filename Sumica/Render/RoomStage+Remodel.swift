@@ -89,7 +89,7 @@ extension RoomStage {
         }
         for (kind, state) in states {
             guard let zone = model.zones[kind] else { continue }
-            for grain in state.grains { grain.entity.position = restingPosition(of: grain.grain, in: zone) }
+            for grain in state.grains { grains[grain.index].position = restingPosition(of: grain.grain, in: zone) }
         }
     }
 

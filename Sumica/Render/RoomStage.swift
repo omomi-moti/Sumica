@@ -83,21 +83,10 @@ final class RoomStage {
 
     let kit: Kit
     private let device = MTLCreateSystemDefaultDevice()
-    /// 綿ぼこり。集まってできる埃の玉（`DustBall`）を、そのまま小さくした形にする
-    private let grainMeshes = [Float(1), 0.82, 0.62].enumerated().map { index, size in
-        Sculpt.fluff(balls: 4 - index, size: size).makeMesh() ?? .generateBox(size: 0.02)
-    }
-    private let grainMaterials = [RGB(0xA29C94), RGB(0x928D86), RGB(0x7E7972)].map { shade in
-        var material = PhysicallyBasedMaterial()
-        material.baseColor = .init(tint: shade.uiColor)
-        material.roughness = 1.0
-        material.metallic = 0.0
-        return material
-    }
     var model: RoomModel
-    let blobShadow = ModelEntity()
+    let roomShadow = GroundShadow()
     let garage: GarageModel
-    let garageShadow = ModelEntity()
+    let garageShadow = GroundShadow()
     private let backdrop: Backdrop
     /// 影を落とす範囲の中心
     var sunFocus: SIMD3<Float> = .zero
@@ -122,15 +111,15 @@ final class RoomStage {
     private var wasMoving = false
 
     private let sun = Entity()
-    private let ibl = Entity()
-    private var environments: (day: EnvironmentResource, night: EnvironmentResource)?
+    private let ambience = Ambience()
+    /// 部屋とガレージで分けておき、行き来する間に片方が暗くならないようにする
+    private let roomLamps = LampLight(), garageLamps = LampLight()
     var sky = Sky.at(hour: 9)
     private var isSkyReady = false
-    /// 環境光に反映済みの、夜の割合と明るさ
-    private var litAmbient: SIMD2<Float>?
 
     var states: [AreaKind: AreaState] = [:]
     private var tiles: [AreaKind: ModelEntity] = [:]
+    let grains = DustGrains()
     var flakes: [Flake] = []
     var sparkles: [Sparkle] = []
     var confetti: [Confetti: MeshResource] = [:]
@@ -205,10 +194,13 @@ final class RoomStage {
     }
 
     struct Grain {
-        let entity: ModelEntity
+        /// `grains` の中での番号
+        let index: Int
         let grain: DustGrain
         var isReleased = false
         var scale: Float = 0
+        /// 小さすぎる間は描かない
+        var visibleScale: Float { scale > 0.02 ? scale : 0 }
     }
 
     /// 拭き終わったあと、残りが外へ晴れていく仕上げ
@@ -224,7 +216,8 @@ final class RoomStage {
 
     /// 埃の玉へ吸い込まれていく粒
     struct Flake {
-        let entity: ModelEntity
+        /// `grains` の中での番号
+        let index: Int
         let kind: AreaKind
         let from: SIMD3<Float>
         let swing: SIMD3<Float>
@@ -307,7 +300,6 @@ final class RoomStage {
         model.root.removeFromParent()
         for sparkle in sparkles { sparkle.entity.removeFromParent() }
         hasCatSpot = false
-        for flake in flakes { flake.entity.isEnabled = false }
         flakes = []
         sparkles = []
         stroke = nil
@@ -322,9 +314,12 @@ final class RoomStage {
 
     private func attachModel() {
         root.addChild(model.root)
-        if environments != nil { model.root.components.set(ImageBasedLightReceiverComponent(imageBasedLight: ibl)) }
+        ambience.light(model.root)
+        model.root.addChild(roomLamps.root)
+        model.root.addChild(grains.root)
         let b = model.bounds
-        blobShadow.scale = [b.width * 2.5, 1, b.depth * 1.9]
+        // 台座のふちまで含める
+        roomShadow.fit(SIMD2(b.width, b.depth) + 0.4)
         placeGarage()
         sun.components.set(DirectionalLightComponent.Shadow(
             shadowProjection: .fixed(zNear: 0.1, zFar: 34, orthographicScale: hypot(b.width, b.depth) * 0.68), depthBias: 1.2
@@ -340,37 +335,23 @@ final class RoomStage {
         sun.components.set(DirectionalLightComponent(color: .white, intensity: 4000))
         root.addChild(sun)
 
-        root.addChild(ibl)
-        if let day = Textures.environment(top: RGB(0xE4F0FA), horizon: RGB(0xF6F1E8), ground: RGB(0xB9AA98)),
-           let night = Textures.environment(top: RGB(0x8F9AC4), horizon: RGB(0x7C82AA), ground: RGB(0x5A566A)),
-           let dayEnvironment = try? EnvironmentResource(equirectangular: day),
-           let nightEnvironment = try? EnvironmentResource(equirectangular: night) {
-            environments = (dayEnvironment, nightEnvironment)
-            root.components.set(ImageBasedLightReceiverComponent(imageBasedLight: ibl))
-            garage.root.components.set(ImageBasedLightReceiverComponent(imageBasedLight: ibl))
-        }
+        root.addChild(ambience.entity)
+        ambience.light(root)
+        ambience.light(garage.root)
+        garage.root.addChild(garageLamps.root)
 
-        if let blob = Textures.blob() {
-            var material = UnlitMaterial()
-            material.color = .init(tint: .white, texture: .init(blob))
-            material.blending = .transparent(opacity: 1.0)
-            // 部屋とガレージの影は同じ高さで重なる。奥行きを書き込むと、重なった所に境目とちらつきが出る
-            material.writesDepth = false
-            blobShadow.model = ModelComponent(mesh: .generatePlane(width: 1, depth: 1), materials: [material])
-            blobShadow.position = [0, -0.62, 0]
-            root.addChild(blobShadow)
-            garageShadow.model = blobShadow.model
-            garageShadow.scale = [GarageModel.size.x * 2.3, 1, GarageModel.size.y * 1.9]
-            root.addChild(garageShadow)
-        }
+        root.addChild(roomShadow.entity)
+        root.addChild(garageShadow.entity)
+        garageShadow.fit(GarageModel.size)
     }
 
     private func setUpZones() {
         let old = states
         states = [:]
+        var scattered: [DustGrain] = []
         for kind in AreaKind.allCases {
             guard let area = model.zones[kind] else { continue }
-            // 広さが変わっていない区画の膜と、作り済みの粒はそのまま使う
+            // 広さが変わっていない区画の膜は、そのまま使う
             var layer = old[kind]?.layer
             if layer?.fits(width: area.rect.width, depth: area.rect.depth) != true {
                 layer = device.flatMap { DustLayer(kind: kind, width: area.rect.width, depth: area.rect.depth, device: $0) }
@@ -383,20 +364,14 @@ final class RoomStage {
             }
 
             let count = Int(area.rect.width * area.rect.depth * 26)
-            var spare = (old[kind]?.grains ?? [])[...]
             for grain in DustScatter.grains(for: kind, count: count) {
-                let entity = spare.popFirst()?.entity ?? ModelEntity()
-                entity.model = ModelComponent(mesh: grainMeshes[grain.variant], materials: [grainMaterials[grain.variant]])
-                entity.position = restingPosition(of: grain, in: area)
-                entity.orientation = simd_quatf(angle: grain.turn, axis: [0, 1, 0])
-                // 小さすぎて影は見えないのに、数が多く、描く重さが倍近くになる
-                entity.components.set(DynamicLightShadowComponent(castsShadow: false))
-                entity.isEnabled = false
-                model.root.addChild(entity)
-                state.grains.append(Grain(entity: entity, grain: grain))
+                state.grains.append(Grain(index: scattered.count, grain: grain))
+                scattered.append(grain)
             }
             states[kind] = state
         }
+        grains.reset(scattered.map(\.variant))
+        for (kind, state) in states { for grain in state.grains { rest(grain, in: model.zones[kind]) } }
     }
 
     private func buildTiles() {
@@ -631,6 +606,7 @@ final class RoomStage {
         tickFurniture(dt)
         tickTool(dt)
         tickFlakes(dt)
+        grains.flush()
         ball.tick(dt, beat: beat(), isCalm: reduceMotion)
         tickSparkles(dt)
         tickBurst(dt)
@@ -685,20 +661,15 @@ final class RoomStage {
         sun.position = sunFocus + sky.sunDirection * 14
         sun.components[DirectionalLightComponent.self]?.color = sky.sunColor.uiColor
         sun.components[DirectionalLightComponent.self]?.intensity = sky.sunIntensity * (1 - average * 0.35) * (1 + 0.55 * glow * glow)
-        let ambient = SIMD2(Ease.clamp(sky.night), sky.ambient + 0.7 * glow * glow)
-        if let environments, litAmbient.map({ simd_distance($0, ambient) > 0.0005 }) ?? true {
-            litAmbient = ambient
-            ibl.components.set(ImageBasedLightComponent(source: .blend(environments.day, environments.night, ambient.x), intensityExponent: ambient.y))
-        }
-        for (index, lamp) in (isInGarage ? garage.lamps : model.lamps).enumerated() {
-            let level = mode == .blueprint ? 0 : sky.lamp
-            lamp.shine(index < (glow > 0 ? 7 : 8) ? lamp.intensity * level : 0)
-            lamp.glow(level)
-        }
+        ambience.update(phase: sky.phase, exponent: sky.ambient + 0.7 * glow * glow)
+        let lamps = isInGarage ? garage.lamps : model.lamps, level = mode == .blueprint ? 0 : sky.lamp
+        if isInGarage { garageLamps.update(lamps, level: level, in: garage.root) } else { roomLamps.update(lamps, level: level, in: model.root) }
+        for lamp in lamps { lamp.glow(level) }
         // SwiftUI 側の再評価を抑えるため、見て分かる差が出たときだけ渡す
         let shift = simd_reduce_max(simd_abs(sky.top.v - hud.sky.top.v)) + simd_reduce_max(simd_abs(sky.bottom.v - hud.sky.bottom.v))
         if shift > 0.006 || abs(sky.night - hud.sky.night) > 0.02 { hud.sky = sky }
         backdrop.paint(hud.sky, size: rig.viewSize)
+        for shadow in [roomShadow, garageShadow] { shadow.tint(under: hud.sky) }
     }
 
     private func tickWalls(_ dt: Float) {

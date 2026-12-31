@@ -16,7 +16,7 @@ extension RoomStage {
     func placeGarage() {
         let reach = hypot(model.bounds.width, model.bounds.depth) / 2 + hypot(GarageModel.size.x, GarageModel.size.y) / 2 + 1.2
         garage.root.position = [cos(0.62) * reach, 0, -sin(0.62) * reach]
-        garageShadow.position = garage.root.position + GarageModel.center + [0, -0.62, 0]
+        garageShadow.entity.position = garage.root.position + GarageModel.center + [0, GroundShadow.height, 0]
     }
 
     func garagePose(for shot: Shot) -> CameraPose? {
@@ -62,11 +62,6 @@ extension RoomStage {
         }
     }
 
-    private func fade(_ shadow: ModelEntity, to opacity: Float) {
-        shadow.isEnabled = opacity > 0.001
-        if shadow.components[OpacityComponent.self]?.opacity != opacity { shadow.components.set(OpacityComponent(opacity: opacity)) }
-    }
-
     /// 部屋を眺めているだけの間に、0.4秒に1種類ずつ置き場を作っておく
     private func prepareGarage(_ dt: Float) {
         guard isReady, mode == .live, sessionKind == nil, idleTime > 1, Int(idleTime / 0.4) != Int((idleTime - dt) / 0.4) else { return }
@@ -101,8 +96,8 @@ extension RoomStage {
             if share <= 0.05 || isGarageOffScreen { garage.root.isEnabled = false }
         }
         // 影は移る間に入れ替える。急に消すと背景が一瞬明るくなる
-        fade(blobShadow, to: 1 - Ease.smooth(0.3, 0.95, share))
-        fade(garageShadow, to: garage.root.isEnabled ? Ease.smooth(0.05, 0.7, share) : 0)
+        roomShadow.fade(to: (1 - Ease.smooth(0.3, 0.95, share)) * sky.groundShade)
+        garageShadow.fade(to: garage.root.isEnabled ? Ease.smooth(0.05, 0.7, share) * sky.groundShade : 0)
         sunFocus = share > 0.5 ? place + GarageModel.center : .zero
         guard garage.root.isEnabled else {
             if !hud.bins.isEmpty { hud.bins = [:] }
