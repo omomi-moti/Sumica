@@ -56,7 +56,7 @@ extension FurnitureBuilder {
         var random = SeededRandom("writing")
         books(from: 0.06, to: 0.28, at: [0, top + 0.014, -0.165], tall: 0.12...0.17, deep: 0.11, &random, in: e)
         kit.plant(height: 0.24, leaves: 8, pot: Palette.white, seed: "writing", in: e, at: [-0.34, top + 0.248, -0.165])
-        laptop(f, at: [-0.05, top + 0.014, 0.05])
+        laptop(f, at: [-0.05, top + 0.014, 0.08])
         cup(Palette.tomato, at: [0.42, top + 0.014, 0.12], in: e)
         surface(f, 0, 0.05, w: 0.94, d: 0.34, y: top + 0.015)
     }
