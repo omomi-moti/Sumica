@@ -16,6 +16,7 @@ struct RoomSceneView: View {
     @State private var zoomStart: Float?
     @State private var isTurning = false
     @State private var subscription: EventSubscription?
+    @State private var detail = RenderDetail()
 
     var body: some View {
         GeometryReader { proxy in
@@ -26,7 +27,7 @@ struct RoomSceneView: View {
                     stage.tick(Float(event.deltaTime))
                 }
             }
-            .background { RenderSurfaceFitter(size: proxy.size) }
+            .background { RenderSurfaceFitter(size: proxy.size, detail: detail) }
             .overlay { touchLayer }
             .overlay { accessibilityLayer }
             .onChange(of: proxy.size, initial: true) { _, size in
@@ -35,6 +36,15 @@ struct RoomSceneView: View {
             }
         }
         .ignoresSafeArea()
+        .task { await followHeat() }
+    }
+
+    /// 端末の熱さが変わるたびに、描く細かさを見直す
+    private func followHeat() async {
+        detail.update(for: ProcessInfo.processInfo.thermalState)
+        for await _ in NotificationCenter.default.notifications(named: ProcessInfo.thermalStateDidChangeNotification) {
+            detail.update(for: ProcessInfo.processInfo.thermalState)
+        }
     }
 
     private var touchLayer: some View {

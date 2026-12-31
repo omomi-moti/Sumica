@@ -149,7 +149,7 @@ WWDC25 の「Bring your SceneKit project to RealityKit」セッションで、Sc
 | 輪郭のぎざぎざを消す処理（MSAA） | ないと輪郭が荒れる | 切ると約3割減 | 残した |
 | 画面全体への後処理（にじみ・暗がり） | 差が小さい | 23〜29%増 | 入れない |
 | 壁の凹凸 | 綺麗な壁が汚れて見える | 測っていない | 入れない。1 とぶつかる |
-| 描く細かさを3倍から2倍に | 少しぼける | 25〜42%減 | 実機が熱くなったときに使う |
+| 描く細かさを3倍から2倍に | 少しぼける | 25〜42%減 | 端末が熱くなったときだけ下げる（`RenderDetail`） |
 | 家具を1つずつの形にまとめる | すき間の暗がりも付けられる | 2〜4%減（CPU は13〜20%減） | 家具の形が固まってから決める |
 
 入れた3つを合わせると、直す前と比べて昼はほぼ同じ（−6〜+3%）、夜は12〜16%軽い。
@@ -165,6 +165,7 @@ WWDC25 の「Bring your SceneKit project to RealityKit」セッションで、Sc
 - 球は `Kit.ball` を使う。`generateSphere` は1つで約6,700枚の三角形があり、小さな球を並べただけで部屋より重くなる
 - 部屋とガレージの両方を描くのは、行き来の間だけにする。画面から外れたほうは、着くのを待たずにすぐ消す（`RoomStage+Garage.swift`）
 - 明かりの部品も、値が変わったときだけ設定し直す。同じ値でも、設定すると描画の準備がやり直しになる
+- 端末が熱くなったら（`ProcessInfo.thermalState` が `serious` 以上）、描く細かさを3分の2に下げ、冷めきったら（`nominal`）戻す。間の `fair` では変えない。境目で何度も切り替わると、ぼけたり戻ったりが目につく。下げるのは 3D だけで、文字やボタンはそのまま
 - 毎フレーム変わる絵は `PixelTexture` で書き換える。材質の書き換えは重いので、値が変わったときだけにする
 
 数の上限は `RenderWeightTests` で確かめている。部屋全体で部品600個・三角形50万枚、家具1つで100個・3万5千枚、灯りは3つまで。見た目を足して落ちたら、上限を上げる前に、ほかを減らせないか考える。
@@ -328,6 +329,7 @@ flowchart LR
 | 空の塗り方・星 | `Render/Backdrop.swift` |
 | 台座の下の影 | `Render/GroundShadow.swift` |
 | 綿ぼこりの形と描き方 | `Render/DustGrains.swift`、散らばり方は `Engine/DustScatter.swift` |
+| 熱くなったときに描く細かさ | 下げる・戻すの判断は `Engine/RenderDetail.swift`、値は `Engine/Tuning.swift`、画面への反映は `Feature/App/RenderSurfaceFitter.swift` |
 | 部屋を画面のどこに、どの大きさで置くか | `Render/RoomStage.swift` の `pose(for:)`、中央への寄せ方は `Render/CameraRig.swift` |
 | iPad を横にしたときのカードの幅と、切り替わる大きさ | `Feature/Components.swift` の `SidePanel` |
 | 間取りの見本 | `Engine/RoomLayout.swift` |
