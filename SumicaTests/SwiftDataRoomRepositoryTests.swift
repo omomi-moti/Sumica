@@ -57,6 +57,34 @@ struct SwiftDataRoomRepositoryTests {
         #expect(item.swatch == nil)
     }
 
+    /// 前の版に戻したときや、家具をやめたときに起きる
+    @Test func 知らない家具があっても部屋を開け書き戻しても失わない() throws {
+        let original = full
+        try open().save(original)
+        try rewriteLayout { $0.replacingOccurrences(of: "\"beanbag\"", with: "\"aquarium\"") }
+
+        var opened = try #require(try open().load())
+        #expect(opened.layout.items == original.layout.items.filter { $0.kind != .beanbag })
+        opened.layout.items.removeAll { $0.kind == .plant }
+        try open().save(opened)
+
+        // その家具を知っている版で開き直す
+        try rewriteLayout { $0.replacingOccurrences(of: "\"aquarium\"", with: "\"beanbag\"") }
+        let restored = try #require(try open().load()).layout.items
+        #expect(restored.count == original.layout.items.count - 1)
+        #expect(restored.first { $0.kind == .beanbag } == original.layout.items.first { $0.kind == .beanbag })
+    }
+
+    private func rewriteLayout(_ change: (String) -> String) throws {
+        let schema = Schema([Room.self, Area.self])
+        let container = try ModelContainer(for: schema, configurations: ModelConfiguration(schema: schema, url: url, cloudKitDatabase: .none))
+        let room = try #require(try container.mainContext.fetch(FetchDescriptor<Room>()).first)
+        let before = String(decoding: try #require(room.layoutData), as: UTF8.self), after = change(before)
+        #expect(after != before)
+        room.layoutData = Data(after.utf8)
+        try container.mainContext.save()
+    }
+
     // MARK: - 読めないとき
 
     @Test func 壊れた記録は空の部屋とみなさず投げる() throws {

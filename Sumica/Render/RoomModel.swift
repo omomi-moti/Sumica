@@ -71,7 +71,8 @@ final class RoomModel {
     private var layout: RoomLayout
     private let kit: Kit
 
-    var lamps: [Lamp] { shellLamps + furniture.flatMap(\.lamps) }
+    /// 同時に照らせる数には限りがあるので、明るい順に並べる。画面のわずかな光に、部屋の明かりの枠を取られないようにする
+    var lamps: [Lamp] { (shellLamps + furniture.flatMap(\.lamps)).sorted { $0.intensity > $1.intensity } }
 
     /// `old` を渡すと、変わっていない家具と小物を引き継ぐ。メッシュを作る時間がほとんどを占めるため
     init(layout: RoomLayout, kit: Kit, reusing old: RoomModel? = nil) {
@@ -160,8 +161,10 @@ final class RoomModel {
             for clutter in zone.clutter {
                 var p = zone.rect.point(clutter.floor.x, clutter.floor.y)
                 var turn = clutter.turn
-                if let host = clutter.host, let piece = furniture.first(where: { $0.kind == host.kind && $0.zone == zone.kind }) {
-                    p = piece.home + piece.facing.act([host.offset.x, 0, host.offset.y])
+                if let host = clutter.host, let piece = furniture.first(where: { $0.kind.family == host.kind.family && $0.zone == zone.kind }) {
+                    // 形違いは大きさが違うので、置く場所も合わせて縮める
+                    let offset = host.offset * piece.kind.footprint / host.kind.footprint
+                    p = piece.home + piece.facing.act([offset.x, 0, offset.y])
                     let front = piece.facing.act([0, 0, 1])
                     turn += atan2(front.x, front.z)
                 }
