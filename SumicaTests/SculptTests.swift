@@ -19,6 +19,10 @@ struct SculptTests {
         #expect(v > 0.38 && v < 0.4)
     }
 
+    @Test func 角を丸めない箱も表を向く() {
+        for size: SIMD3<Float> in [[1, 0.5, 0.2], [0.2, 1, 0.5], [0.5, 0.2, 1]] { #expect(abs(volume(.block(size, r: 0.002, at: .zero)) - 0.1) < 0.0001) }
+    }
+
     @Test func 円柱の体積が合う() {
         let v = volume(.lathe([[0, 0], [0.5, 0], [0.5, 1], [0, 1]], round: 0.001, around: 64))
         #expect(abs(v - .pi * 0.25) < 0.01)
@@ -41,7 +45,7 @@ struct SculptTests {
     }
 
     /// はみ出すと、壁や隣の家具にめり込む。葉だけは上で広がってよい
-    @Test(arguments: FurnitureKind.allCases.filter { $0 != .plant && $0 != .umbellata })
+    @Test(arguments: FurnitureKind.allCases.filter { $0 != .plant && $0 != .umbellata && $0 != .monstera })
     func 家具は置く広さに収まる(kind: FurnitureKind) {
         let half = kind.footprint / 2 + 0.05
         for bounds in piece(kind).solids.map(\.bounds) {
@@ -61,6 +65,11 @@ struct SculptTests {
             } }
             #expect(tops.contains { abs($0 - surface.y) < 0.06 })
         }
+    }
+
+    /// 乗る面を書き忘れると、猫がそこへ行かなくなるか、床の高さで座る
+    @Test func 猫が乗る家具には物が乗る面がある() {
+        for kind in FurnitureKind.allCases where kind.family.spec.catSits { #expect(!piece(kind).surfaces.isEmpty) }
     }
 
     /// 小物の場所は、もとの机に合わせて決め、形違いでは大きさの比で縮める。もとの机で空いていても、形違いでは飾りに刺さることがある

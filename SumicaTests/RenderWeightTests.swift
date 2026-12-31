@@ -29,19 +29,21 @@ struct RenderWeightTests {
         }
     }
 
-    /// いちばん重い、灯りが点いた汚れた部屋で数える。2026-12-31 の時点で 546個・44万枚
+    /// いちばん重い、灯りが点いた汚れた部屋で数える。2026-12-31 の時点で 505個・44万枚
     @Test func 部屋全体の重さは上限まで() {
         let room = weight(stage(hour: 22, dirtiness: 0.6).root)
         #expect(room.parts <= 600)
         #expect(room.triangles <= 500_000)
     }
 
-    /// 家具は40個まで置けるので、1つが重いと部屋ごと重くなる。いま重いのは、部品なら本棚の92個、三角形ならソファの3万枚
+    /// 家具は40個まで置けるので、1つが重いと部屋ごと重くなる。いま重いのは、部品なら本棚の59個、三角形ならすのこベッドの3万1千枚
     @Test func 家具1つの重さは上限まで() {
         var layout = RoomLayout.initial
         layout.items = FurnitureKind.allCases.map(layout.openSpot)
-        for piece in RoomStage(layout: layout).model.furniture {
+        // `RoomStage` の家具は、部屋を見せるまで消えている。消えた物は数えないので、部屋を組んだだけの物で数える
+        for piece in RoomModel(layout: layout, kit: Kit()).furniture {
             let one = weight(piece.entity)
+            #expect(one.triangles > 0, "\(piece.kind)")
             #expect(one.parts <= 100, "\(piece.kind)")
             #expect(one.triangles <= 35_000, "\(piece.kind)")
         }
