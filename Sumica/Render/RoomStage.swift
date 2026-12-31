@@ -606,7 +606,6 @@ final class RoomStage {
         tickFurniture(dt)
         tickTool(dt)
         tickFlakes(dt)
-        grains.flush()
         ball.tick(dt, beat: beat(), isCalm: reduceMotion)
         tickSparkles(dt)
         tickBurst(dt)
