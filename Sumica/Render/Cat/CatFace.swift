@@ -327,7 +327,11 @@ final class CatFace {
 
     // MARK: - 部品の形
 
-    private static let ball = MeshResource.generateSphere(radius: 0.5)
+    /// `generateSphere` は1つで約6,700枚あり、顔だけで部屋の家具より重くなる。真後ろの1点は面の向きが決まらないので、少し手前で閉じる
+    private static let ball = surface(32, 16) { u, v in
+        let a = u * 2 * .pi, tilt = v * 3.14
+        return SIMD3(cos(a) * sin(tilt), sin(a) * sin(tilt), cos(tilt)) * 0.5
+    }
 
     /// 上が広く、下へすぼまる鼻。真ん中が少しくぼむ
     private static let nose = surface(28, 8) { u, v in
