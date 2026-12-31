@@ -102,7 +102,8 @@ PR を出すと、同じ単体テストが GitHub Actions で走ります。
 | `Sumica/Shared/` | 通知・音・振動・文言 |
 | `SumicaWidget/` | ホーム画面のウィジェット（おへや・ごみの日） |
 | `SumicaTests/` | 単体テスト |
-| `site/` | ホームページ。`main` に入ると GitHub Pages に公開される |
+| `site/` | ホームページの中身 |
+| `hosting/` | ホームページの公開先（Cloudflare Workers）の設定と、以前の URL（GitHub Pages）から移るページ |
 
 形は MVVM + Repository です。依存関係の図は [docs/architecture.md](docs/architecture.md) にあります。
 

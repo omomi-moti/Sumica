@@ -1,0 +1,14 @@
+{
+  // ホームページの公開先。site/ を https://sumica.omomi-moti.workers.dev/ に置く
+  "name": "sumica",
+  "main": "media.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "../site",
+    "binding": "ASSETS",
+    // ここだけ media.js を通す。ほかは Cloudflare がそのまま返す（回数に数えられない）
+    "run_worker_first": ["/video/*", "/audio/*"]
+  }
+}

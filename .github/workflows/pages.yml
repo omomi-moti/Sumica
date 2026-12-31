@@ -1,10 +1,11 @@
 name: Pages
 
-# main の site/ を、そのまま https://omomi-moti.github.io/Sumica/ に置く
+# 以前の URL（https://omomi-moti.github.io/Sumica/）に、新しいホームページへ移るページを置く。
+# 配信中のアプリと App Store がこの URL を指しているので、消さない
 on:
   push:
     branches: [main]
-    paths: [site/**, .github/workflows/pages.yml]
+    paths: [hosting/github-pages/**, .github/workflows/pages.yml]
   workflow_dispatch:
 
 permissions:
@@ -28,6 +29,6 @@ jobs:
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: site
+          path: hosting/github-pages
       - id: deployment
         uses: actions/deploy-pages@v5
