@@ -26,6 +26,11 @@ struct FurnitureKindTests {
         "toilet", "basin", "rolls", "trashBin",
         "kitchen", "fridge",
         "entrance", "shoeCabinet", "shoes",
+        "gamingDesk", "shellChair", "rockingChair", "steelRack", "cupboard", "leatherSofa",
+        "ovalTable", "nestTable", "longCushion", "globeLamp", "slatBed", "doubleBed",
+        "trayTable", "drawerCase", "mirrorRack", "laundryWagon", "stripeRug", "flowerRug",
+        "stoneMat", "monstera", "clawTub", "hinokiStool", "hinokiPail", "topWasher",
+        "pedalBin", "bigFridge", "tallShoeCabinet", "shoeRack", "shoeBench", "rainBoots",
     ]
 
     @Test func 保存に使う名前を変えない() { #expect(Set(FurnitureKind.allCases.map(\.rawValue)) == Set(Self.saved)) }

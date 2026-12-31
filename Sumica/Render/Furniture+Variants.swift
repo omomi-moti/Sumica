@@ -2,17 +2,17 @@ import Foundation
 import RealityKit
 import simd
 
-/// 形違いの家具。同じ `FurnitureFamily` の、もとの形を変えたもの。
+/// 居室に置く家具の形違い。同じ `FurnitureFamily` の、もとの形を変えたもの。収納・床と植物・水回りは、それぞれのファイルにある。
 /// 同じ色の部品は `Sculpt.joined` でまとめ、1つの家具あたりの部品を少なくする
 extension FurnitureBuilder {
     // MARK: - 部品
 
-    private func knobs(_ points: [SIMD3<Float>], radius: Float = 0.013) -> Sculpt {
+    func knobs(_ points: [SIMD3<Float>], radius: Float = 0.013) -> Sculpt {
         .joined(points.map { Sculpt.ball(radius, around: 14).placed(at: $0) })
     }
 
     /// 先が細くなる脚を4本
-    private func legs(_ half: SIMD2<Float>, height: Float, splay: Float = 1.05, thin: Float = 0.012, thick: Float = 0.020) -> [Sculpt] {
+    func legs(_ half: SIMD2<Float>, height: Float, splay: Float = 1.05, thin: Float = 0.012, thick: Float = 0.020) -> [Sculpt] {
         [SIMD2<Float>(1, 1), [-1, 1], [-1, -1], [1, -1]].map { side in
             let p = half * side
             return .tube([[p.x * splay, thin, p.y * splay], [p.x, height, p.y]], thin, end: thick, isSmooth: false)
@@ -34,7 +34,7 @@ extension FurnitureBuilder {
         lamp(f, screen, at: p + [0, 0.12, 0.10], color: RGB(0x9CC8E8), intensity: 300)
     }
 
-    private func cup(_ color: RGB, at p: SIMD3<Float>, in e: Entity) {
+    func cup(_ color: RGB, at p: SIMD3<Float>, in e: Entity) {
         kit.form(vessel(radius: 0.036, height: 0.085, wall: 0.005), color, at: p, .ceramic, in: e)
     }
 
@@ -154,63 +154,100 @@ extension FurnitureBuilder {
         surface(f, w: 0.22, d: 0.22, y: 0.436)
     }
 
-    // MARK: - 棚
-
-    func cubeShelf(_ f: Furniture, _ accent: RGB) {
-        let e = f.entity, cell: Float = 0.365, board: Float = 0.020, d: Float = 0.30
-        let w: Float = cell * 3 + board, h: Float = cell * 2 + board, base: Float = 0.018
-        var boards: [Sculpt] = []
-        for i in 0...3 { boards.append(.block([board, h, d], r: 0.005, at: [(Float(i) - 1.5) * cell, base + h / 2, 0])) }
-        for i in 0...2 { boards.append(.block([w, board, d], r: 0.005, at: [0, base + board / 2 + Float(i) * cell, 0])) }
-        boards.append(.block([w - 0.01, h - 0.01, 0.008], r: 0.002, at: [0, base + h / 2, -d / 2 + 0.010]))
-        kit.form(.joined(boards), accent, .wood, in: e)
-        func floor(_ column: Int, _ row: Int) -> SIMD3<Float> { [(Float(column) - 1) * cell, base + board + Float(row) * cell, 0.01] }
-        // 布の引き出し
-        for (column, row, color) in [(0, 0, Palette.teal), (2, 1, Palette.blush), (1, 0, Palette.stone)] {
-            let p = floor(column, row)
-            kit.form(.pad([cell - 0.045, 0.30, 0.27], corner: 0.022, edge: 0.012), color, at: p + [0, 0.150, 0], .fabric, in: e)
-            kit.form(.tube([[-0.045, 0.17, 0.133], [-0.030, 0.155, 0.148], [0.030, 0.155, 0.148], [0.045, 0.17, 0.133]].map { $0 + p }, 0.007), Palette.walnut, rough: 0.8, in: e)
+    /// 黒い机に、湾曲した横長の画面と、足元の本体
+    func gamingDesk(_ f: Furniture, _ accent: RGB) {
+        let e = f.entity, top: Float = 0.72, y = top + 0.016
+        kit.form(.pad([1.40, 0.030, 0.60], corner: 0.03, edge: 0.009), accent, at: [0, top, 0], rough: 0.6, in: e)
+        var frame: [Sculpt] = [.block([1.10, 0.045, 0.035], r: 0.006, at: [0, 0.50, -0.20])]
+        for x: Float in [-0.60, 0.60] {
+            frame.append(.block([0.060, 0.030, 0.54], r: 0.008, at: [x, 0.018, 0]))
+            frame.append(.block([0.060, 0.030, 0.50], r: 0.008, at: [x, top - 0.030, 0]))
+            // 横から見て斜めに立つ脚
+            frame.append(.block([0.055, 0.72, 0.070], r: 0.010, at: [x, 0.355, 0.0], turn: turn(-0.38, [1, 0, 0])))
         }
-        var random = SeededRandom("cube")
-        books(from: -0.155, to: 0.09, at: floor(0, 1), tall: 0.19...0.29, &random, in: e)
-        books(from: -0.155, to: 0.02, at: floor(2, 0), tall: 0.19...0.29, &random, in: e)
-        kit.form(vessel(radius: 0.035, height: 0.20, wall: 0.006, base: 0.080, round: 0.04), Palette.marigold, at: floor(1, 1) + [-0.05, 0, 0], .ceramic, in: e)
-        kit.form(.lathe([[0, 0], [0.052, 0], [0.060, 0.05], [0.040, 0.10], [0, 0.11]], round: 0.02), Palette.white, at: floor(1, 1) + [0.09, 0, 0.03], .ceramic, in: e)
-        let top = base + h
-        // 写真立てと鉢
-        kit.box([0.17, 0.21, 0.016], Palette.walnut, at: [-0.32, top + 0.105, -0.04], r: 0.005, .wood, turn: turn(-0.16, [1, 0, 0]), in: e)
-        kit.box([0.135, 0.175, 0.004], Palette.denim.mixed(Palette.white, 0.35), at: [-0.32, top + 0.106, -0.030], r: 0.001, turn: turn(-0.16, [1, 0, 0]), in: e)
-        kit.plant(height: 0.36, leaves: 11, pot: Palette.tomato, seed: "cube", in: e, at: [0.34, top, 0])
-        surface(f, w: w - 0.05, d: d - 0.05, y: top + 0.002)
+        kit.form(.joined(frame), Palette.ink.mixed(Palette.white, 0.10), rough: 0.45, in: e)
+        // 天板の奥を走る光の帯
+        let glow = kit.box([1.30, 0.012, 0.012], RGB(0xB9A2FF), at: [0, y + 0.004, -0.285], r: 0.004, rough: 0.4, in: e)
+        lamp(f, glow, at: [0, y + 0.12, -0.29], color: RGB(0xA98BFF), intensity: 900)
+        func curved(_ p: SIMD3<Float>) -> SIMD3<Float> { [p.x, p.y, p.z + 0.30 * p.x * p.x] }
+        let middle: Float = y + 0.30
+        kit.form(.pad([0.90, 0.37, 0.022], corner: 0.010, edge: 0.008, fine: true, bend: curved), Palette.ink, at: [0, middle, -0.20], rough: 0.4, in: e)
+        let screen = kit.form(.pad([0.875, 0.345, 0.004], corner: 0.002, edge: 0.001, fine: true, bend: curved), RGB(0x5E7F95), at: [0, middle, -0.188], rough: 0.25, in: e)
+        lamp(f, screen, at: [0, middle, 0.1], color: RGB(0x9CC8E8), intensity: 600)
+        kit.form(.joined([.block([0.26, 0.010, 0.17], r: 0.004, at: [0, y + 0.005, -0.20]), .block([0.050, 0.26, 0.030], r: 0.008, at: [0, y + 0.13, -0.235])]), Palette.steel, .metal, in: e)
+        kit.form(.pad([0.92, 0.005, 0.32], corner: 0.02, edge: 0.002), Palette.denim.mixed(Palette.ink, 0.55), at: [0, y + 0.002, 0.125], .fabric, in: e)
+        keyboard(at: [-0.08, y + 0.004, 0.13], in: e)
+        kit.form(.pad([0.060, 0.028, 0.100], corner: 0.028, edge: 0.018, crown: 0.006), Palette.tomato, at: [0.25, y + 0.018, 0.06], rough: 0.5, in: e)
+        let speakers: [Sculpt] = [Float(-0.59), 0.59].map { .block([0.095, 0.17, 0.10], r: 0.012, at: [$0, y + 0.085, -0.19]) }
+        kit.form(.joined(speakers), Palette.ink, rough: 0.5, in: e)
+        let facing = turn(.pi / 2, [1, 0, 0])
+        kit.form(.joined([Float(-0.59), 0.59].map { Sculpt.torus(0.030, 0.006, around: 28).placed(at: [$0, y + 0.075, -0.139], turn: facing) }), Palette.steel, .metal, in: e)
+        // 本体。前の羽根が光る
+        kit.box([0.20, 0.42, 0.42], Palette.ink, at: [0.42, 0.225, 0.02], r: 0.012, rough: 0.35, in: e)
+        let fans = kit.form(.joined([Float(0.115), 0.225, 0.335].map { Sculpt.torus(0.040, 0.006, around: 28).placed(at: [0.42, $0, 0.232], turn: facing) }), RGB(0x9BE8F2), rough: 0.4, in: e)
+        lamp(f, fans, at: [0.42, 0.25, 0.32], color: RGB(0x7FD8F0), intensity: 500)
+        surface(f, w: 1.30, d: 0.52, y: y)
     }
 
-    /// 壁に立てかける、下ほど奥行きのある棚
-    func ladderShelf(_ f: Furniture, _ accent: RGB) {
-        let e = f.entity, h: Float = 1.50, lean: Float = 0.225
-        let back: Float = -0.195, tilt = turn(-lean, [1, 0, 0])
-        func front(_ y: Float) -> Float { 0.185 - y * tan(lean) }
+    /// 1枚の板を曲げた座面と、細い木の脚。机に向けて置くので、背は +z
+    func shellChair(_ f: Furniture, _ accent: RGB) {
+        let e = f.entity
+        // 前の縁から座面を通り、背の上まで続く線
+        func spine(_ t: Float) -> SIMD2<Float> {
+            let a: SIMD2<Float> = [-0.225, 0.450], b: SIMD2<Float> = [0.110, 0.395], c: SIMD2<Float> = [0.165, 0.420], d: SIMD2<Float> = [0.245, 0.815], s = 1 - t
+            return a * (s * s * s) + b * (3 * s * s * t) + c * (3 * s * t * t) + d * (t * t * t)
+        }
+        kit.form(.cloth(20, 30, thickness: 0.014, hem: 0.04) { u, v in
+            let side: Float = 1 - 2 * u, p = spine(v), up: Float = Ease.smooth(0.45, 0.80, v)
+            // 上と前の角を丸く落とす
+            let top: Float = max(0, (v - 0.72) / 0.28), front: Float = max(0, (0.14 - v) / 0.14)
+            let half: Float = 0.232 * (1 - 0.34 * top * top * top) * (1 - 0.16 * front * front)
+            let wrap: Float = side * side
+            let shoulder: Float = 0.085 * wrap * wrap * top * top
+            return [side * half, p.y + 0.050 * wrap * (1 - up) - 0.012 * front * front - shoulder, p.x - 0.075 * wrap * up]
+        }, accent, rough: 0.45, in: e)
+        var wood = legs([0.120, 0.115], height: 0.405, splay: 1.55, thin: 0.011, thick: 0.017)
+        wood.append(.block([0.25, 0.018, 0.030], r: 0.006, at: [0, 0.402, 0.105]))
+        wood.append(.block([0.25, 0.018, 0.030], r: 0.006, at: [0, 0.402, -0.105]))
+        kit.form(.joined(wood), Palette.oak, .wood, in: e)
+        // 脚のあいだに渡した針金
+        let a: Float = 0.158, z: Float = 0.150
+        kit.form(.joined([
+            .tube([[-a, 0.17, -z], [a * 0.84, 0.36, z * 0.84]], 0.004, isSmooth: false, around: 8), .tube([[a, 0.17, -z], [-a * 0.84, 0.36, z * 0.84]], 0.004, isSmooth: false, around: 8),
+            .tube([[-a, 0.17, z], [a * 0.84, 0.36, -z * 0.84]], 0.004, isSmooth: false, around: 8), .tube([[a, 0.17, z], [-a * 0.84, 0.36, -z * 0.84]], 0.004, isSmooth: false, around: 8),
+        ]), Palette.ink, .metal, in: e)
+    }
+
+    /// 弓なりの脚の上でゆれる椅子。背は +z
+    func rockingChair(_ f: Furniture, _ accent: RGB) {
+        let e = f.entity
         var wood: [Sculpt] = []
-        for x: Float in [-0.302, 0.302] {
-            wood.append(.block([0.026, h / cos(lean), 0.042], r: 0.007, at: [x, h / 2 + 0.006, front(h / 2)], turn: tilt))
+        for x: Float in [-0.265, 0.265] {
+            let bow: [SIMD3<Float>] = (0...8).map { i in
+                let z: Float = -0.40 + 0.82 * Float(i) / 8
+                return [x, 0.016 + 0.44 * z * z, z]
+            }
+            wood.append(.tube(bow, 0.016))
+            wood.append(.tube([[x, 0.045, -0.24], [x, 0.36, -0.235], [x, 0.605, -0.225]], 0.015, isSmooth: false))
+            // 後ろの脚は、そのまま背の柱になる
+            wood.append(.tube([[x, 0.040, 0.20], [x, 0.40, 0.185], [x, 0.72, 0.262], [x, 1.03, 0.350]], 0.015))
+            wood.append(.pad([0.062, 0.026, 0.54], corner: 0.028, edge: 0.011) { p in [p.x, p.y - 0.10 * p.z + 0.12 * p.z * p.z, p.z] }.placed(at: [x, 0.612, -0.020]))
+            wood.append(.block([0.024, 0.046, 0.42], r: 0.008, at: [x, 0.345, -0.025], turn: turn(0.09, [1, 0, 0])))
         }
-        let shelves: [Float] = [0.14, 0.45, 0.76, 1.06, 1.34]
-        for y in shelves {
-            let edge = front(y) + 0.012, deep = edge - back
-            wood.append(.block([0.578, 0.018, deep], r: 0.005, at: [0, y, (edge + back) / 2]))
-            wood.append(.block([0.578, 0.040, 0.012], r: 0.004, at: [0, y + 0.016, back + 0.006]))
+        wood.append(.block([0.53, 0.046, 0.024], r: 0.008, at: [0, 0.362, -0.232]))
+        wood.append(.block([0.53, 0.040, 0.022], r: 0.008, at: [0, 0.325, 0.180]))
+        for (y, z) in [(Float(0.56), Float(0.222)), (0.72, 0.264), (0.88, 0.308), (1.005, 0.343)] { wood.append(.block([0.53, 0.042, 0.018], r: 0.007, at: [0, y, z], turn: turn(0.27, [1, 0, 0]))) }
+        kit.form(.joined(wood), Palette.walnut, .wood, in: e)
+        // 横に縫い目の入った、厚いクッション
+        func seams(_ p: SIMD3<Float>) -> SIMD3<Float> {
+            let line: Float = abs(sin((p.z + 0.31) * .pi / 0.155))
+            return [p.x, p.y - (p.y > 0 ? 0.016 * (1 - min(1, line * 2.2)) : 0), p.z]
         }
-        kit.form(.joined(wood), accent, .wood, in: e)
-        func on(_ shelf: Int, _ x: Float) -> SIMD3<Float> { [x, shelves[shelf] + 0.009, (front(shelves[shelf]) + back) / 2] }
-        var random = SeededRandom("ladder")
-        books(from: -0.24, to: 0.0, at: on(1, 0), tall: 0.18...0.25, &random, in: e)
-        books(from: 0.06, to: 0.22, at: on(2, 0), tall: 0.17...0.22, deep: 0.15, &random, in: e)
-        kit.form(.pad([0.24, 0.15, 0.24], corner: 0.05, edge: 0.03), RGB(0xD9B88C), at: on(0, -0.14) + [0, 0.075, 0], .fabric, in: e)
-        kit.form(.pad([0.20, 0.11, 0.20], corner: 0.04, edge: 0.03), Palette.stone, at: on(0, 0.13) + [0, 0.055, 0], .fabric, in: e)
-        kit.form(vessel(radius: 0.040, height: 0.13, wall: 0.005, base: 0.055, round: 0.02), Palette.teal, at: on(2, -0.15), .ceramic, in: e)
-        kit.plant(height: 0.24, leaves: 8, pot: Palette.white, seed: "ladder", in: e, at: on(3, 0.13))
-        cup(Palette.marigold, at: on(3, -0.13), in: e)
-        kit.box([0.12, 0.15, 0.012], Palette.white, at: on(4, 0.02) + [0, 0.077, -0.01], r: 0.004, turn: turn(-0.14, [1, 0, 0]), in: e)
-        kit.box([0.095, 0.125, 0.004], Palette.blush, at: on(4, 0.02) + [0, 0.078, -0.002], r: 0.001, turn: turn(-0.14, [1, 0, 0]), in: e)
+        let upright = turn(0.27, [1, 0, 0]) * turn(-.pi / 2, [1, 0, 0])
+        kit.form(.joined([
+            .pad([0.49, 0.105, 0.46], corner: 0.07, edge: 0.045, crown: 0.016, fine: true).placed(at: [0, 0.420, -0.030], turn: turn(0.09, [1, 0, 0])),
+            .pad([0.48, 0.095, 0.62], corner: 0.07, edge: 0.040, crown: 0.012, fine: true, bend: seams).placed(at: [0, 0.755, 0.222], turn: upright),
+        ]), accent, .fabric, in: e)
     }
 
     // MARK: - ソファ
@@ -285,6 +322,40 @@ extension FurnitureBuilder {
         kit.form(Self.pillow([0.36, 0.15, 0.36]), Palette.moss, at: [-0.33, 0.43, -0.06], .fabric, turn: turn(0.20, [0, 0, 1]) * turn(1.10, [1, 0, 0]), in: e)
         kit.form(.pad([0.34, 0.13, 0.20], corner: 0.09, edge: 0.06, crown: 0.015, fine: true), Palette.blush, at: [0.30, 0.355, -0.02], .fabric, turn: turn(0.6, [1, 0, 0]), in: e)
         surface(f, 0, 0.12, w: 0.92, d: 0.38, y: 0.285)
+    }
+
+    /// 角ばった形に、つやのある革を張ったソファ
+    func leatherSofa(_ f: Furniture, _ accent: RGB) {
+        let e = f.entity, light = accent.mixed(Palette.white, 0.07), shine: Float = 0.42
+        let arm = Sculpt.pad([0.15, 0.40, 0.76], corner: 0.045, edge: 0.040, crown: 0.010, fine: true)
+        kit.form(.joined([
+            .pad([1.44, 0.13, 0.72], corner: 0.03, edge: 0.020).placed(at: [0, 0.215, 0]), arm.placed(at: [-0.750, 0.355, 0]), arm.placed(at: [0.750, 0.355, 0]),
+            .pad([1.38, 0.46, 0.15], corner: 0.045, edge: 0.040, crown: 0.010, fine: true).placed(at: [0, 0.510, -0.310], turn: turn(-0.08, [1, 0, 0])),
+        ]), accent, rough: shine, in: e)
+        let lean = turn(1.36, [1, 0, 0])
+        var pads: [Sculpt] = [], buttons: [Sculpt] = []
+        for x: Float in [-0.337, 0.337] {
+            pads.append(.pad([0.665, 0.165, 0.60], corner: 0.04, edge: 0.038, crown: 0.020, fine: true).placed(at: [x, 0.365, 0.055]))
+            // ボタンの所で、革が引かれてくぼむ
+            func tuft(_ p: SIMD3<Float>) -> SIMD3<Float> {
+                guard p.y > 0 else { return p }
+                var dent: Float = 0
+                for bx: Float in [-0.20, 0, 0.20] { for bz: Float in [-0.075, 0.075] { dent += exp(-((p.x - bx) * (p.x - bx) + (p.z - bz) * (p.z - bz)) / 0.0016) } }
+                return [p.x, p.y - 0.022 * dent, p.z]
+            }
+            let center: SIMD3<Float> = [x, 0.590, -0.180]
+            pads.append(.pad([0.655, 0.150, 0.36], corner: 0.05, edge: 0.045, crown: 0.018, fine: true, bend: tuft).placed(at: center, turn: lean))
+            for bx: Float in [-0.20, 0, 0.20] { for bz: Float in [-0.075, 0.075] { buttons.append(Sculpt.ball(0.011, around: 10).placed(at: center + lean.act([bx, 0.054, bz]))) } }
+        }
+        kit.form(.joined(pads), light, rough: shine, in: e)
+        kit.form(.joined(buttons), accent.mixed(Palette.ink, 0.30), rough: shine, in: e)
+        kit.form(Self.pillow([0.36, 0.14, 0.36]), Palette.stone.mixed(Palette.white, 0.4), at: [0.46, 0.575, 0.015], .fabric, turn: turn(-0.20, [0, 0, 1]) * turn(1.12, [1, 0, 0]), in: e)
+        var metal: [Sculpt] = []
+        for x: Float in [-0.70, 0.70] {
+            metal.append(.tube([[x, 0.150, -0.30], [x, 0.022, -0.30], [x, 0.014, -0.27], [x, 0.014, 0.27], [x, 0.022, 0.30], [x, 0.150, 0.30]], 0.011))
+        }
+        kit.form(.joined(metal), Palette.ink, rough: 0.4, in: e)
+        surface(f, 0, 0.09, w: 1.2, d: 0.42, y: 0.447)
     }
 
     // MARK: - テーブルとクッション
@@ -362,6 +433,75 @@ extension FurnitureBuilder {
             return [p.x * swell, p.y + 0.004 * row * (p.y > 0.155 ? 1 : 0), p.z * swell]
         }, accent, .fabric, in: f.entity)
         surface(f, w: 0.28, d: 0.28, y: 0.300)
+    }
+
+    func ovalTable(_ f: Furniture, _ accent: RGB) {
+        let e = f.entity, top: Float = 0.375
+        var wood = legs([0.30, 0.145], height: top - 0.01, splay: 1.28, thin: 0.012, thick: 0.021)
+        wood.append(.pad([1.00, 0.028, 0.54], corner: 0.27, edge: 0.011).placed(at: [0, top, 0]))
+        kit.form(.joined(wood), accent, .wood, in: e)
+        let y = top + 0.014
+        // 丸い盆に、急須と湯のみ
+        kit.form(.lathe([[0, 0], [0.140, 0], [0.150, 0.018], [0.143, 0.019], [0.134, 0.007], [0, 0.007]], round: 0.005, around: 48), Palette.oak, at: [0.20, y, -0.02], .wood, in: e)
+        let pot: SIMD3<Float> = [0.165, y + 0.007, -0.045]
+        kit.form(.joined([
+            .lathe([[0, 0], [0.036, 0], [0.054, 0.030], [0.046, 0.062], [0.026, 0.074], [0.026, 0.080], [0, 0.084]], round: 0.014, around: 36).placed(at: pot),
+            .tube([[0.045, 0.030, 0], [0.068, 0.045, 0], [0.080, 0.066, 0]].map { $0 + pot }, 0.010, end: 0.006),
+            .tube([[0, 0.040, 0.045], [0, 0.052, 0.075], [0, 0.056, 0.105]].map { $0 + pot }, 0.009),
+            Sculpt.ball(0.010, around: 12).placed(at: pot + [0, 0.090, 0]),
+        ]), Palette.moss.mixed(Palette.ink, 0.25), .ceramic, in: e)
+        let cups: [SIMD3<Float>] = [[0.265, y + 0.007, -0.060], [0.245, y + 0.007, 0.045]]
+        kit.form(.joined(cups.map { vessel(radius: 0.029, height: 0.046, wall: 0.004, base: 0.022).placed(at: $0) }), Palette.white, .ceramic, in: e)
+        kit.box([0.17, 0.018, 0.23], Palette.denim, at: [-0.23, y + 0.009, 0.02], r: 0.004, turn: turn(0.22, [0, 1, 0]), in: e)
+        kit.box([0.15, 0.014, 0.20], Palette.blush, at: [-0.22, y + 0.025, 0.015], r: 0.004, turn: turn(-0.10, [0, 1, 0]), in: e)
+        surface(f, w: 0.76, d: 0.34, y: y)
+    }
+
+    /// 高さの違う丸い台を、少し重ねて置く
+    func nestTable(_ f: Furniture, _ accent: RGB) {
+        let e = f.entity
+        let tables: [(center: SIMD2<Float>, radius: Float, high: Float)] = [([-0.19, 0], 0.27, 0.42), ([0.255, 0.065], 0.20, 0.32)]
+        var metal: [Sculpt] = []
+        for table in tables {
+            let foot: Float = table.radius * 0.80
+            for i in 0..<3 {
+                let around = turn(Float(i) * 2 * .pi / 3 + 0.5, [0, 1, 0]), c: SIMD3<Float> = [table.center.x, 0, table.center.y]
+                metal.append(.tube([c + around.act([foot, 0.010, 0]), c + around.act([foot, table.high - 0.02, 0])], 0.008, isSmooth: false))
+            }
+            metal.append(Sculpt.torus(foot, 0.007, around: 40).placed(at: [table.center.x, table.high - 0.018, table.center.y]))
+            metal.append(Sculpt.torus(foot, 0.006, around: 40).placed(at: [table.center.x, 0.050, table.center.y]))
+        }
+        kit.form(.joined(metal), Palette.ink, rough: 0.4, in: e)
+        kit.cylinder(0.27, 0.024, accent, at: [-0.19, 0.42, 0], r: 0.009, .wood, in: e)
+        kit.cylinder(0.20, 0.022, Palette.white, at: [0.255, 0.32, 0.065], r: 0.009, rough: 0.35, in: e)
+        // 口の細い花瓶と枝、低いほうに本とカップ
+        kit.form(.lathe([[0, 0], [0.034, 0], [0.050, 0.036], [0.030, 0.082], [0.013, 0.104], [0.016, 0.116], [0.010, 0.116], [0.008, 0.10], [0, 0.10]], round: 0.010, around: 36), Palette.teal, at: [-0.27, 0.432, -0.06], .ceramic, in: e)
+        let stem: SIMD3<Float> = [-0.27, 0.535, -0.06]
+        kit.form(.joined([.tube([stem, stem + [0.02, 0.10, 0.01], stem + [0.07, 0.19, 0.02]], 0.003, around: 6), .tube([stem, stem + [-0.02, 0.09, 0], stem + [-0.06, 0.15, -0.01]], 0.003, around: 6)]), Palette.walnut, in: e)
+        var random = SeededRandom("nest")
+        let berries: [Sculpt] = (0..<12).map { i in
+            let t: Float = 0.45 + 0.55 * Float(i % 6) / 5, side: Float = i < 6 ? 1 : -1
+            let along: SIMD3<Float> = side > 0 ? [0.07 * t * t, 0.19 * t, 0.02 * t] : [-0.06 * t * t, 0.15 * t, -0.01 * t]
+            return Sculpt.ball(0.011, around: 10).placed(at: stem + along + [random.range(-0.014...0.014), random.range(-0.006...0.010), random.range(-0.014...0.014)])
+        }
+        kit.form(.joined(berries), RGB(0xE9D9B4), rough: 0.9, in: e)
+        kit.box([0.12, 0.018, 0.17], Palette.tomato, at: [0.195, 0.340, 0.040], r: 0.004, turn: turn(0.30, [0, 1, 0]), in: e)
+        cup(Palette.marigold, at: [0.355, 0.331, 0.09], in: e)
+        surface(f, -0.19, 0, w: 0.38, d: 0.38, y: 0.432)
+    }
+
+    /// 頭側がふくらんだ、寝ころべる長いクッション
+    func longCushion(_ f: Furniture, _ accent: RGB) {
+        kit.form(.pad([0.60, 0.28, 1.16], corner: 0.28, edge: 0.13, crown: 0.02, fine: true) { p in
+            let back: Float = Ease.smooth(-0.02, 0.48, -p.z), seat: Float = exp(-(p.x * p.x / 0.045 + (p.z - 0.10) * (p.z - 0.10) / 0.075))
+            let wrinkle: Float = sin(p.x * 38 + p.z * 9) * 0.5 + sin(p.z * 31 - p.x * 14) * 0.5
+            let fold: Float = wrinkle * 0.006 * exp(-pow((p.z + 0.16) / 0.16, 2))
+            let high: Float = (p.y + 0.14) * (1 + 0.80 * back) - 0.14
+            return [p.x * (1 - 0.10 * back), high - (p.y > 0 ? 0.070 * seat : 0) + (p.y > 0 ? fold : 0), p.z]
+        }, accent, at: [0, 0.145, 0], .fabric, in: f.entity)
+        // 端の取っ手
+        kit.form(.tube([[-0.055, 0.36, -0.535], [-0.040, 0.385, -0.580], [0.040, 0.385, -0.580], [0.055, 0.36, -0.535]], 0.009), accent.mixed(Palette.ink, 0.25), .fabric, in: f.entity)
+        surface(f, 0, 0.12, w: 0.34, d: 0.44, y: 0.215)
     }
 
     // MARK: - テレビ
@@ -447,6 +587,19 @@ extension FurnitureBuilder {
         lamp(f, cover, at: [0, 1.06, 0.05], color: RGB(0xFFC27E), intensity: 9000)
     }
 
+    /// 真ちゅうの柱に、大小の丸い明かり
+    func globeLamp(_ f: Furniture) {
+        let e = f.entity, brass = Palette.marigold.mixed(Palette.walnut, 0.35)
+        kit.form(.joined([
+            .lathe([[0, 0], [0.125, 0], [0.125, 0.016], [0.016, 0.026], [0, 0.026]], round: 0.007, around: 48).placed(at: [-0.06, 0, 0]),
+            .tube([[-0.06, 0.02, 0], [-0.06, 1.22, 0]], 0.009, isSmooth: false),
+            .tube([[-0.06, 0.78, 0], [-0.02, 0.805, 0], [0.06, 0.815, 0], [0.115, 0.830, 0], [0.125, 0.880, 0]], 0.007),
+            .lathe([[0, 0], [0.040, 0], [0.046, 0.022], [0, 0.022]], round: 0.006, around: 28).placed(at: [-0.06, 1.205, 0]), .lathe([[0, 0], [0.032, 0], [0.036, 0.018], [0, 0.018]], round: 0.005, around: 28).placed(at: [0.125, 0.872, 0]),
+        ]), brass, .metal, in: e)
+        let globes = kit.form(.joined([Sculpt.ball(0.105, around: 36).placed(at: [-0.06, 1.318, 0]), Sculpt.ball(0.078, around: 32).placed(at: [0.125, 0.958, 0])]), RGB(0xFFF4DF), rough: 0.35, in: e)
+        lamp(f, globes, at: [0.02, 1.10, 0.18], color: RGB(0xFFC27E), intensity: 9000)
+    }
+
     // MARK: - ベッド
 
     /// 床に敷いた布団
@@ -513,7 +666,47 @@ extension FurnitureBuilder {
         kit.form(.joined(boxes.map { .pad([0.46, 0.026, 0.62], corner: 0.03, edge: 0.010).placed(at: [$0, 0.216, 0.05]) }), Palette.denim, rough: 0.5, in: e)
     }
 
-    // MARK: - 小さな台と、服の収納
+    /// 風の通る板を並べた、低い木のベッド
+    func slatBed(_ f: Furniture, _ accent: RGB) {
+        let e = f.entity, top: Float = 0.43
+        var wood: [Sculpt] = []
+        for z: Float in [-0.435, 0.435] { wood.append(.block([2.00, 0.075, 0.030], r: 0.008, at: [0.01, 0.235, z])) }
+        wood.append(.block([0.030, 0.075, 0.86], r: 0.008, at: [1.000, 0.235, 0]))
+        // マットの両脇と足元から、板の端がのぞく
+        for i in 0..<11 { wood.append(.block([0.090, 0.018, 0.90], r: 0.005, at: [-0.90 + Float(i) * 0.185, 0.283, 0])) }
+        for z: Float in [-0.425, 0.425] {
+            wood.append(.block([0.050, 0.78, 0.050], r: 0.012, at: [-1.005, 0.392, z]))
+            wood.append(.block([0.050, 0.27, 0.050], r: 0.010, at: [0.985, 0.137, z]))
+        }
+        for y: Float in [0.44, 0.735] { wood.append(.block([0.028, 0.060, 0.82], r: 0.008, at: [-1.005, y, 0])) }
+        for i in 0..<7 { wood.append(.block([0.016, 0.26, 0.036], r: 0.005, at: [-1.005, 0.588, (Float(i) - 3) * 0.115])) }
+        kit.form(.joined(wood), Palette.oak, .wood, in: e)
+        kit.form(.pad([1.88, 0.145, 0.80], corner: 0.06, edge: 0.040, crown: 0.008), Palette.white, at: [-0.02, top - 0.072, 0], .fabric, in: e)
+        bedding(f, accent, top: top, width: 0.82, drop: 0.115, cushion: Palette.blush)
+    }
+
+    /// 布張りの背のついた、2人で寝られるベッド
+    func doubleBed(_ f: Furniture, _ accent: RGB) {
+        let e = f.entity, top: Float = 0.47, cloth = Palette.stone.mixed(Palette.white, 0.35)
+        // 背は、縦にふくらんだ帯を並べる
+        var base: [Sculpt] = (0..<8).map { i in
+            .pad([0.095, 0.74, 0.168], corner: 0.040, edge: 0.034, crown: 0.006).placed(at: [-0.990, 0.500, (Float(i) - 3.5) * 0.166])
+        }
+        base.append(.pad([1.98, 0.20, 1.30], corner: 0.04, edge: 0.022).placed(at: [0.035, 0.180, 0]))
+        kit.form(.joined(base), cloth, .fabric, in: e)
+        let feet: [SIMD2<Float>] = [[-0.88, -0.56], [-0.88, 0.56], [0.92, -0.56], [0.92, 0.56]]
+        kit.form(.joined(feet.map { .tube([[$0.x, 0.013, $0.y], [$0.x, 0.10, $0.y]], 0.018, end: 0.026, isSmooth: false) }), Palette.walnut, .wood, in: e)
+        kit.form(.pad([1.93, 0.20, 1.26], corner: 0.07, edge: 0.045, crown: 0.008), Palette.white, at: [0.04, top - 0.10, 0], .fabric, in: e)
+        kit.form(quilt(length: 1.30, width: 1.29, drop: 0.20, loft: 0.050), accent, at: [-0.27, top + 0.008, 0], .fabric, in: e)
+        kit.form(quilt(length: 0.27, width: 1.325, drop: 0.215, loft: 0.050), accent.mixed(Palette.white, 0.75), at: [-0.35, top + 0.024, 0], .fabric, in: e)
+        let lean = turn(0.20, [0, 0, 1])
+        kit.form(.joined([Float(-0.31), 0.31].map { Self.pillow([0.38, 0.17, 0.57], pinch: 0.06).placed(at: [-0.72, top + 0.075, $0], turn: lean) }), Palette.white, .fabric, in: e)
+        kit.form(Self.pillow([0.27, 0.13, 0.54], pinch: 0.05), Palette.marigold, at: [-0.57, top + 0.135, 0.02], .fabric, turn: turn(0.60, [0, 0, 1]), in: e)
+        surface(f, 0.38, 0, w: 1.20, d: 1.16, y: top + 0.058)
+        surface(f, -0.48, 0, w: 0.7, d: 1.16, y: top + 0.03)
+    }
+
+    // MARK: - 小さな台
 
     func nightstand(_ f: Furniture, _ accent: RGB) {
         let e = f.entity, top: Float = 0.50
@@ -543,169 +736,21 @@ extension FurnitureBuilder {
         surface(f, w: 0.38, d: 0.26, y: y)
     }
 
-    func chest(_ f: Furniture, _ accent: RGB) {
-        let e = f.entity, top: Float = 0.80
-        kit.form(.joined(legs([0.34, 0.15], height: 0.12, splay: 1.05) + [.block([0.78, 0.68, 0.39], r: 0.012, at: [0, 0.45, 0]), .block([0.80, 0.022, 0.42], r: 0.008, at: [0, top - 0.010, 0])]), accent, .wood, in: e)
-        var fronts: [Sculpt] = [], pulls: [SIMD3<Float>] = []
-        for x: Float in [-0.186, 0.186] {
-            fronts.append(.block([0.362, 0.140, 0.014], r: 0.006, at: [x, 0.700, 0.196]))
-            pulls.append([x, 0.700, 0.210])
-        }
-        for row in 0..<3 {
-            let y: Float = 0.212 + Float(row) * 0.165
-            fronts.append(.block([0.734, 0.155, 0.014], r: 0.006, at: [0, y, 0.196]))
-            pulls += [[-0.19, y, 0.210], [0.19, y, 0.210]]
-        }
-        kit.form(.joined(fronts), accent.mixed(Palette.white, 0.28), .wood, in: e)
-        kit.form(knobs(pulls), Palette.walnut, .wood, in: e)
-        // 丸い鏡と小物
-        let facing = turn(.pi / 2 - 0.12, [1, 0, 0]), center = SIMD3<Float>(-0.17, top + 0.185, -0.10)
-        kit.form(.lathe([[0, 0], [0.165, 0], [0.165, 0.018], [0, 0.018]], round: 0.007, around: 48), Palette.walnut, at: center, .wood, turn: facing, in: e)
-        kit.form(.lathe([[0, 0], [0.148, 0], [0.148, 0.004], [0, 0.004]], round: 0.001, around: 48), RGB(0xC6DCE4), at: center + facing.act([0, 0.0165, 0]), rough: 0.05, turn: facing, in: e)
-        kit.form(.lathe([[0, 0], [0.026, 0], [0.030, 0.045], [0.010, 0.066], [0.010, 0.085], [0, 0.085]], round: 0.010, around: 28), Palette.blush, at: [0.10, top, 0.03], .ceramic, in: e)
-        kit.form(.lathe([[0, 0], [0.020, 0], [0.022, 0.060], [0.009, 0.074], [0.009, 0.092], [0, 0.092]], round: 0.008, around: 28), Palette.teal, at: [0.17, top, -0.02], .ceramic, in: e)
-        kit.plant(height: 0.26, leaves: 9, pot: Palette.white, seed: "chest", in: e, at: [0.29, top, -0.04])
-        surface(f, w: 0.72, d: 0.34, y: top)
-    }
-
-    func wardrobe(_ f: Furniture, _ accent: RGB) {
-        let e = f.entity, h: Float = 1.60
+    /// 縁の立った丸い盆に、持ち手のついた台
+    func trayTable(_ f: Furniture, _ accent: RGB) {
+        let e = f.entity, top: Float = 0.50
         kit.form(.joined([
-            .block([0.82, h - 0.10, 0.50], r: 0.012, at: [0, h / 2 + 0.035, -0.010]), .block([0.84, 0.030, 0.54], r: 0.010, at: [0, h - 0.010, 0]), .block([0.78, 0.09, 0.46], r: 0.006, at: [0, 0.050, -0.015]),
-        ]), accent, .wood, in: e)
-        // 縁より一段くぼんだ扉
-        var rims: [Sculpt] = [], panels: [Sculpt] = []
-        for x: Float in [-0.2025, 0.2025] {
-            panels.append(.block([0.330, 1.090, 0.010], r: 0.003, at: [x, 0.955, 0.2405]))
-            for side: Float in [-1, 1] { rims.append(.block([0.050, 1.180, 0.020], r: 0.006, at: [x + side * 0.1725, 0.955, 0.247])) }
-            for y: Float in [0.390, 0.955, 1.520] { rims.append(.block([0.300, 0.050, 0.020], r: 0.006, at: [x, y, 0.247])) }
-        }
-        rims.append(.block([0.795, 0.220, 0.020], r: 0.007, at: [0, 0.235, 0.247]))
-        kit.form(.joined(rims), accent.mixed(Palette.white, 0.16), .wood, in: e)
-        kit.form(.joined(panels), accent.mixed(Palette.white, 0.32), .wood, in: e)
-        let pulls: [Sculpt] = [Float(-0.030), 0.030].map { .tube([[$0, 0.90, 0.262], [$0, 1.02, 0.262]], 0.007, isSmooth: false) }
-        kit.form(.joined(pulls + [knobs([[-0.18, 0.235, 0.264], [0.18, 0.235, 0.264]])]), Palette.marigold.mixed(Palette.walnut, 0.3), .metal, in: e)
-        surface(f, w: 0.74, d: 0.44, y: h + 0.006)
-    }
-
-    // MARK: - 敷物
-
-    func checkRug(_ f: Furniture, _ accent: RGB) {
-        mat([1.60, 1.20], corner: 0.03, thick: 0.014, accent, at: 0.004, in: f.entity)
-        let cell: Float = 0.19, columns = 8, rows = 6
-        var tiles: [Sculpt] = []
-        for i in 0..<(columns * rows) where (i % columns + i / columns).isMultiple(of: 2) {
-            let x: Float = (Float(i % columns) - Float(columns - 1) / 2) * cell, z: Float = (Float(i / columns) - Float(rows - 1) / 2) * cell
-            tiles.append(.block([cell, 0.004, cell], r: 0.002, at: [x, 0.0115, z]))
-        }
-        kit.form(.joined(tiles), RGB(0xF3E9D6), .fabric, in: f.entity)
-    }
-
-    /// 縁のない畳を4枚。目の向きが変わるので、互い違いに明るさが変わって見える
-    func tatamiRug(_ f: Furniture) {
-        let half: Float = 0.43
-        for isLight in [true, false] {
-            let places: [SIMD2<Float>] = isLight ? [[-1, -1], [1, 1]] : [[1, -1], [-1, 1]]
-            kit.form(.joined(places.map { place in
-                Sculpt.pad([0.852, 0.020, 0.852], corner: 0.010, edge: 0.006).placed(at: [place.x * half, 0.004, place.y * half], turn: isLight ? nil : turn(.pi / 2, [0, 1, 0]))
-            }), isLight ? RGB(0xCFCF97) : RGB(0xB9C184), .fabric, in: f.entity)
-        }
-    }
-
-    /// 羊の形をした、毛足の長い敷物
-    func furRug(_ f: Furniture, _ accent: RGB) {
-        kit.form(.pad([1.04, 0.032, 0.66], corner: 0.28, edge: 0.014, crown: 0.012, fine: true) { p in
-            let angle = atan2(p.z / 0.33, p.x / 0.52), far: Float = simd_length(SIMD2(p.x / 0.52, p.z / 0.33))
-            // 四隅の足と、くびれた胴
-            let shape: Float = 1 + (0.075 * -cos(angle * 4) + 0.030 * cos(angle * 2) + 0.012 * sin(angle * 23)) * far
-            let tuft: Float = sin(p.x * 74 + sin(p.z * 40) * 2) * sin(p.z * 81 + sin(p.x * 33) * 2)
-            return [p.x * shape, p.y + (p.y > 0 ? 0.0035 * tuft : 0), p.z * shape]
-        }, accent, at: [0, 0.012, 0], .fabric, in: f.entity)
-    }
-
-    // MARK: - 植物
-
-    /// 口の広い鉢と土。土の高さを返す
-    private func pot(_ color: RGB, radius: Float, height: Float, in e: Entity) -> Float {
-        kit.form(.lathe([
-            [0, 0], [radius * 0.72, 0], [radius, height], [radius * 0.90, height], [radius * 0.86, height * 0.88], [0, height * 0.88],
-        ], round: 0.010, around: 40), color, .ceramic, rough: 0.45, in: e)
-        kit.cylinder(radius * 0.87, 0.012, RGB(0x5B4636), at: [0, height * 0.90, 0], rough: 1, in: e)
-        return height * 0.90
-    }
-
-    /// 曲がった幹から、大きな丸い葉が広がる木
-    func umbellata(_ f: Furniture, _ accent: RGB) {
-        let e = f.entity, soil = pot(accent, radius: 0.165, height: 0.27, in: e)
-        let trunk: [SIMD3<Float>] = [[0, soil - 0.02, 0], [0.045, 0.48, 0.02], [-0.03, 0.72, 0.01], [0.02, 0.95, -0.01], [0, 1.16, 0]]
-        let twigs: [(from: SIMD3<Float>, to: SIMD3<Float>)] = [
-            ([-0.03, 0.72, 0.01], [-0.17, 0.95, 0.06]), ([0.02, 0.93, -0.01], [0.17, 1.12, 0.05]), ([0, 1.05, 0], [-0.10, 1.26, -0.09]), ([0, 1.14, 0], [0.05, 1.34, 0.02]),
-        ]
-        kit.form(.joined([.tube(trunk, 0.017, end: 0.011)] + twigs.map { .tube([$0.from, ($0.from + $0.to) / 2 + [0, -0.015, 0], $0.to], 0.009, end: 0.006, around: 8) }),
-                 RGB(0x8A7358), rough: 0.9, in: e)
-        var random = SeededRandom("umbellata"), leaves: [[Sculpt]] = [[], []]
-        for (i, twig) in twigs.enumerated() {
-            for j in 0..<7 {
-                let length = random.range(0.21...0.27), lean = random.range(0.85...1.55)
-                let around = turn(Float(j) * 2 * .pi / 7 * 3 + Float(i) * 0.9 + random.unit() * 0.5, [0, 1, 0])
-                let along = simd_mix(twig.from, twig.to, SIMD3<Float>(repeating: 0.55 + 0.45 * Float(j) / 6))
-                leaves[(i + j) % 2].append(Kit.leaf(length: length, width: length * 0.46, lean: lean).placed(at: along, turn: around))
-            }
-        }
-        kit.form(.joined(leaves[0]), RGB(0x7DB061), rough: 0.55, in: e)
-        kit.form(.joined(leaves[1]), RGB(0x93C36F), rough: 0.55, in: e)
-    }
-
-    /// 剣のように立つ、縁の黄色い葉
-    func sansevieria(_ f: Furniture, _ accent: RGB) {
-        let e = f.entity, soil = pot(accent, radius: 0.150, height: 0.26, in: e)
-        func blade(_ length: Float, _ width: Float, _ lean: Float, _ thick: Float, _ shift: Float) -> Sculpt {
-            .cloth(5, 14, thickness: thick, hem: 0.05) { u, v in
-                // 先でとがる。少しねじれながら立つ
-                let half: Float = width / 2 * (0.62 + 0.38 * Ease.smooth(0, 0.35, v)) * (1 - pow(v, 5)) + 0.0015
-                let side: Float = (u * 2 - 1) * half, twist: Float = sin(v * 5 + lean * 9) * 0.22
-                let out: Float = lean * v * v * length + abs(u * 2 - 1) * half * 0.35
-                return [out + shift + side * sin(twist), v * length, side * cos(twist)]
-            }
-        }
-        var random = SeededRandom("sansevieria"), rims: [Sculpt] = [], cores: [Sculpt] = []
-        for i in 0..<12 {
-            let ring: Float = i < 4 ? 0.030 : 0.070, length = random.range(i < 4 ? 0.52...0.62 : 0.34...0.50), width = random.range(0.052...0.066), lean = random.range(0.04...0.20)
-            let around = turn(Float(i) * 2.4, [0, 1, 0]), base = around.act([ring, soil, 0])
-            rims.append(blade(length, width, lean, 0.005, 0).placed(at: base, turn: around))
-            cores.append(blade(length * 0.975, width * 0.66, lean, 0.010, 0.0025).placed(at: base, turn: around))
-        }
-        kit.form(.joined(rims), RGB(0xD8CF74), rough: 0.55, in: e)
-        kit.form(.joined(cores), RGB(0x4E8562), rough: 0.55, in: e)
-    }
-
-    /// 腕を上げた柱サボテン
-    func cactus(_ f: Furniture, _ accent: RGB) {
-        let e = f.entity, soil = pot(accent, radius: 0.140, height: 0.20, in: e)
-        // 縦の溝がある、先の丸い柱
-        func column(_ radius: Float, _ height: Float) -> Sculpt {
-            .lathe([[0, 0], [radius * 0.88, 0], [radius, height * 0.5], [radius * 0.92, height - radius * 0.7], [radius * 0.55, height - radius * 0.14], [0, height]], round: radius * 0.6, around: 60) { p in
-                let angle = atan2(p.z, p.x), swell: Float = 1 + 0.085 * cos(angle * 10)
-                return [p.x * swell, p.y, p.z * swell]
-            }
-        }
-        let arms: [(at: SIMD3<Float>, side: Float, tall: Float)] = [([-0.125, 0.46, 0], -1, 0.23), ([0.120, 0.38, 0.01], 1, 0.19)]
-        var body: [Sculpt] = [column(0.072, 0.68).placed(at: [0, soil - 0.02, 0])]
-        for arm in arms {
-            body.append(.tube([[0, arm.at.y - 0.055, arm.at.z], [arm.at.x * 0.72, arm.at.y - 0.05, arm.at.z], [arm.at.x, arm.at.y - 0.02, arm.at.z], [arm.at.x, arm.at.y + 0.04, arm.at.z]], 0.036, around: 20))
-            body.append(column(0.042, arm.tall).placed(at: arm.at))
-        }
-        kit.form(.joined(body), RGB(0x5B9A68), rough: 0.7, in: e)
-        // とげ
-        var thorns: [Sculpt] = []
-        for row in 0..<8 { for i in 0..<10 {
-            let angle: Float = Float(i) * .pi / 5, y: Float = soil + 0.05 + Float(row) * 0.064
-            thorns.append(Sculpt.ball(0.0042, around: 5).placed(at: [cos(angle) * 0.0765, y, sin(angle) * 0.0765]))
-        } }
-        kit.form(.joined(thorns), Palette.white, in: e)
-        let petals: [Sculpt] = (0..<6).map { i in
-            Kit.leaf(length: 0.050, width: 0.014, lean: 0.9).placed(at: [0, soil + 0.655, 0], turn: turn(Float(i) * .pi / 3, [0, 1, 0]))
-        }
-        kit.form(.joined(petals), Palette.tomato.mixed(Palette.blush, 0.5), rough: 0.7, in: e)
+            .lathe([[0, 0], [0.190, 0], [0.200, 0.036], [0.194, 0.037], [0.184, 0.007], [0, 0.007]], round: 0.006, around: 56).placed(at: [0, top, 0]),
+            .lathe([[0, 0], [0.125, 0], [0.125, 0.012], [0.012, 0.022], [0, 0.022]], round: 0.006, around: 48),
+        ]), accent, rough: 0.4, in: e)
+        // 盆を貫いて、上で輪になる持ち手
+        kit.form(.joined([
+            .tube([[0, 0.02, 0], [0, top + 0.17, 0]], 0.010, isSmooth: false), Sculpt.torus(0.036, 0.007, around: 28).placed(at: [0, top + 0.205, 0], turn: turn(.pi / 2, [1, 0, 0])),
+        ]), accent, rough: 0.4, in: e)
+        let y = top + 0.007
+        cup(Palette.white, at: [-0.085, y, 0.060], in: e)
+        kit.box([0.095, 0.020, 0.14], Palette.marigold, at: [0.090, y + 0.010, 0.040], r: 0.004, turn: turn(-0.35, [0, 1, 0]), in: e)
+        kit.plant(height: 0.17, leaves: 7, pot: Palette.white, seed: "tray", in: e, at: [0.030, y, -0.105])
+        surface(f, w: 0.26, d: 0.26, y: y)
     }
 }

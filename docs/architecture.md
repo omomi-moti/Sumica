@@ -198,7 +198,7 @@ WWDC25 の「Bring your SceneKit project to RealityKit」セッションで、Sc
 家具を足す手順:
 
 1. `FurnitureKind` に `case` と、表の1行を足す
-2. `Render/Furniture+Variants.swift` に形を作り、`Render/Furniture.swift` の `build` から呼ぶ
+2. 形を作り、`Render/Furniture.swift` の `build` から呼ぶ。形違いは置き場所ごとにファイルを分けている（居室は `Furniture+Variants.swift`、棚・服・靴の収納は `+Storage`、敷物と植物は `+Floor`、水回りとキッチンは `+Water`）
 3. `FurnitureKindTests` の `saved` に名前を足す
 4. 下のコマンドで、一覧の絵と [furniture.md](furniture.md)（絵つきの対応表）を書き出し直す
 
@@ -207,11 +207,11 @@ WWDC25 の「Bring your SceneKit project to RealityKit」セッションで、Sc
 次の間違いは、コンパイルでもテストでも見つからないので、足したら画面で確かめる。
 
 - 形か色を変えて、絵を書き出し忘れた
-- 物が乗る面（`surface`）を書き忘れた。猫が乗らず、散らかる小物も上に出ない
+- 物が乗る面（`surface`）を書き忘れた。散らかる小物や埃が上に出ない（猫が乗るソファとベッドだけは、`SculptTests` で見つかる）
 - 表の高さが、実際の形と違う。押したときの当たり判定がずれる
 - 表の広さが、実際の形より大きすぎる。隣に物を置けない
 
-絵を書き出してアプリに入れているのは、その場で描くと、一覧を開くたびに60個以上の家具を組み立てることになるため。
+絵を書き出してアプリに入れているのは、その場で描くと、一覧を開くたびに90個以上の家具を組み立てることになるため。
 
 ```bash
 TEST_RUNNER_FURNITURE_ART="$PWD/Sumica/Assets.xcassets/Furniture" xcodebuild test -project Sumica.xcodeproj -scheme Sumica -destination 'platform=iOS Simulator,name=iPhone 17' -parallel-testing-enabled NO -only-testing:SumicaTests/FurnitureArtTests
@@ -352,7 +352,7 @@ flowchart LR
 | 曲と効果音の鳴らし方（音量・左右・残響） | `Shared/Music/SoundPlayer.swift` |
 | 楽器の録音 | `Shared/Music/Samples/`、読む側は `Shared/Music/Band.swift`。出どころは [music.md](music.md) |
 | 色・文字の大きさ | `Render/Palette.swift` |
-| 家具の種類・大きさ・最初の色・まとまり／形 | `Engine/FurnitureKind.swift` の表／`Render/Furniture.swift`、形違いは `Render/Furniture+Variants.swift` |
+| 家具の種類・大きさ・最初の色・まとまり／形 | `Engine/FurnitureKind.swift` の表／`Render/Furniture.swift`、形違いは `Render/Furniture+*.swift` |
 | 模様替えの家具の一覧／その絵 | `Feature/Remodel/FurnitureCatalog.swift`／`Assets.xcassets/Furniture`（書き出し方は §3） |
 | どの家具がどれか | [furniture.md](furniture.md)（表から書き出したもの。手で直さない） |
 | ふくらみ・くぼみ・布など、箱や球で出せない形の作り方 | `Render/Sculpt.swift` |

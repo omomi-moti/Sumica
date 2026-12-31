@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "furniture-ovalTable.png",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}
