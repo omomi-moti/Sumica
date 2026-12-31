@@ -73,8 +73,37 @@ struct Sculpt: Hashable {
 
     /// まとめる板や棒。`Kit.box` と同じ、角の丸い箱
     static func block(_ size: SIMD3<Float>, r: Float = 0.006, at position: SIMD3<Float>, turn: simd_quatf? = nil) -> Sculpt {
-        let radius = min(max(r, 0.002), size.min() / 2 * 0.98)
+        // 丸みが見えないほど小さいときは、12枚の三角形で済ませる。丸めると600枚ほどになる
+        if r <= 0.004 { return slat(size).placed(at: position, turn: turn) }
+        let radius = min(r, size.min() / 2 * 0.98)
         return pad(size, corner: radius, edge: radius).placed(at: position, turn: turn)
+    }
+
+    /// 角の立った箱。木目は長いほうの辺に沿う
+    private static func slat(_ size: SIMD3<Float>) -> Sculpt {
+        let half = size / 2, long = size.x >= max(size.y, size.z) ? 0 : size.y >= size.z ? 1 : 2
+        var sculpt = Sculpt()
+        for axis in 0..<3 {
+            let across = axis == long ? (axis + 1) % 3 : long, up = 3 - axis - across
+            for side: Float in [-1, 1] {
+                var normal = SIMD3<Float>.zero
+                normal[axis] = side
+                let first = UInt32(sculpt.positions.count)
+                for (a, b) in [(Float(-1), Float(-1)), (1, -1), (1, 1), (-1, 1)] {
+                    var p = normal * half
+                    p[across] = a * half[across]
+                    p[up] = b * half[up]
+                    sculpt.positions.append(p)
+                    sculpt.normals.append(normal)
+                    sculpt.uvs.append([p[across], p[up]])
+                }
+                // 外から見て左回りになるように並べる
+                let isOutward = ((across + 1) % 3 == up) == (side > 0)
+                let corners: [UInt32] = isOutward ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]
+                sculpt.triangles += corners.map { $0 + first }
+            }
+        }
+        return sculpt
     }
 
     // MARK: - 塊
