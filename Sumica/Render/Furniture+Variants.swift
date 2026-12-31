@@ -46,18 +46,18 @@ extension FurnitureBuilder {
         wood.append(.block([1.00, 0.028, 0.50], r: 0.010, at: [0, top, 0]))
         wood.append(.block([0.94, 0.095, 0.43], r: 0.008, at: [0, top - 0.060, 0]))
         // 奥に立てた小さな棚
-        wood.append(.block([0.98, 0.20, 0.014], r: 0.005, at: [0, top + 0.11, -0.238]))
-        wood.append(.block([0.98, 0.016, 0.15], r: 0.005, at: [0, top + 0.205, -0.165]))
-        for x: Float in [-0.482, 0, 0.482] { wood.append(.block([0.016, 0.19, 0.14], r: 0.005, at: [x, top + 0.105, -0.165])) }
+        wood.append(.block([0.98, 0.235, 0.014], r: 0.005, at: [0, top + 0.1275, -0.238]))
+        wood.append(.block([0.98, 0.016, 0.15], r: 0.005, at: [0, top + 0.24, -0.165]))
+        for x: Float in [-0.482, 0, 0.482] { wood.append(.block([0.016, 0.225, 0.14], r: 0.005, at: [x, top + 0.1225, -0.165])) }
         kit.form(.joined(wood), accent, .wood, in: e)
         let fronts: [Sculpt] = [Float(-0.235), 0.235].map { .block([0.445, 0.072, 0.014], r: 0.005, at: [$0, top - 0.060, 0.219]) }
         kit.form(.joined(fronts), accent.mixed(Palette.white, 0.30), .wood, in: e)
         kit.form(knobs([[-0.235, top - 0.060, 0.234], [0.235, top - 0.060, 0.234]]), Palette.marigold.mixed(Palette.walnut, 0.3), .metal, in: e)
         var random = SeededRandom("writing")
         books(from: 0.06, to: 0.28, at: [0, top + 0.014, -0.165], tall: 0.12...0.17, deep: 0.11, &random, in: e)
-        kit.plant(height: 0.24, leaves: 8, pot: Palette.white, seed: "writing", in: e, at: [-0.34, top + 0.213, -0.165])
+        kit.plant(height: 0.24, leaves: 8, pot: Palette.white, seed: "writing", in: e, at: [-0.34, top + 0.248, -0.165])
         laptop(f, at: [-0.05, top + 0.014, 0.05])
-        cup(Palette.tomato, at: [0.27, top + 0.014, 0.06], in: e)
+        cup(Palette.tomato, at: [0.42, top + 0.014, 0.12], in: e)
         surface(f, 0, 0.05, w: 0.94, d: 0.34, y: top + 0.015)
     }
 
@@ -88,8 +88,8 @@ extension FurnitureBuilder {
         ]), Palette.steel, .metal, in: e)
         kit.form(.pad([0.70, 0.005, 0.27], corner: 0.02, edge: 0.002), Palette.denim.mixed(Palette.ink, 0.35), at: [0.04, y + 0.002, 0.14], .fabric, in: e)
         keyboard(at: [-0.05, y + 0.005, 0.14], in: e)
-        kit.form(.pad([0.058, 0.028, 0.095], corner: 0.028, edge: 0.018, crown: 0.006), Palette.white, at: [0.26, y + 0.018, 0.14], rough: 0.5, in: e)
-        cup(Palette.marigold, at: [-0.47, y, 0.12], in: e)
+        kit.form(.pad([0.058, 0.028, 0.095], corner: 0.028, edge: 0.018, crown: 0.006), Palette.white, at: [0.26, y + 0.018, 0.07], rough: 0.5, in: e)
+        cup(Palette.marigold, at: [0.50, y, 0.19], in: e)
         surface(f, w: 1.12, d: 0.52, y: y)
     }
 

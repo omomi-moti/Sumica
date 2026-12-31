@@ -55,6 +55,8 @@ struct RoomLayout: Codable, Equatable {
     var depth: Float
     var zones: [Zone]
     var items: [Item]
+    /// この版が知らない家具。描かないが、保存するときに書き戻す
+    private(set) var unknownItems: [UnknownItem] = []
 
     static let widthRange: ClosedRange<Float> = 2.6...6.0
     static let depthRange: ClosedRange<Float> = 2.8...6.6
@@ -130,6 +132,59 @@ struct RoomLayout: Codable, Equatable {
     }
 
     static func snap(_ value: Float) -> Float { (value / grid).rounded() * grid }
+}
+
+// MARK: - 読み書き
+
+/// 新しい版で足した家具や、やめた家具が1つあるだけで、部屋ごと開けなくなるのを防ぐ
+extension RoomLayout {
+    struct UnknownItem: Codable, Equatable {
+        var id: UUID?
+        var kind: String
+        var x: Float, z: Float
+        var turn: Float?
+        var swatch: Int?
+    }
+
+    private enum SavedItem: Codable {
+        case known(Item), unknown(UnknownItem)
+
+        init(from decoder: any Decoder) throws {
+            let item = try UnknownItem(from: decoder)
+            self = FurnitureKind(rawValue: item.kind) == nil ? .unknown(item) : .known(try Item(from: decoder))
+        }
+
+        func encode(to encoder: any Encoder) throws {
+            switch self {
+            case .known(let item): try item.encode(to: encoder)
+            case .unknown(let item): try item.encode(to: encoder)
+            }
+        }
+    }
+
+    private enum CodingKeys: CodingKey { case width, depth, zones, items }
+
+    init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        width = try values.decode(Float.self, forKey: .width)
+        depth = try values.decode(Float.self, forKey: .depth)
+        zones = try values.decode([Zone].self, forKey: .zones)
+        items = []
+        for saved in try values.decode([SavedItem].self, forKey: .items) {
+            switch saved {
+            case .known(let item): items.append(item)
+            case .unknown(let item): unknownItems.append(item)
+            }
+        }
+    }
+
+    func encode(to encoder: any Encoder) throws {
+        var values = encoder.container(keyedBy: CodingKeys.self)
+        try values.encode(width, forKey: .width)
+        try values.encode(depth, forKey: .depth)
+        try values.encode(zones, forKey: .zones)
+        try values.encode(items.map(SavedItem.known) + unknownItems.map(SavedItem.unknown), forKey: .items)
+    }
 }
 
 extension RoomLayout.Item {

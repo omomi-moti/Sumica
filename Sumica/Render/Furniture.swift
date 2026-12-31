@@ -18,7 +18,7 @@ extension AreaKind {
 }
 
 extension Palette {
-    /// 家具に塗れる色。番号で保存する
+    /// 家具に塗れる色。番号で保存するので、足すのは末尾だけ
     static let swatches: [RGB] = [tomato, marigold, teal, denim, blush, moss, white, oak, walnut, RGB(0x9FD0D2), ink]
 }
 

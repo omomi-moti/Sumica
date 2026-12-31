@@ -63,6 +63,30 @@ struct SculptTests {
         }
     }
 
+    /// 小物の場所は、もとの机に合わせて決め、形違いでは大きさの比で縮める。もとの机で空いていても、形違いでは飾りに刺さることがある
+    @Test func 散らかった小物が机の飾りに刺さらない() throws {
+        let kit = Kit(), steps: [Float] = [0.1, 0.3, 0.5, 0.7, 0.9]
+        for kind in FurnitureFamily.desk.variants {
+            let layout = RoomLayout(width: 3, depth: 3, zones: [.init(kind: .desk, x: 0, z: 0, width: 3, depth: 3)], items: [.init(kind, [1.5, 1.5])])
+            let model = RoomModel(layout: layout, kit: kit)
+            let desk = try #require(model.furniture.first), top = try #require(desk.surfaces.first).y
+            // 天板や棚は机の一部なので数えない。棚の下に小物が入るのはかまわない
+            let ornaments = desk.solids.filter { $0.bounds.min.y > top - 0.03 }
+            for clutter in try #require(model.zones[.desk]).clutter where clutter.host != nil {
+                let bounds = clutter.entity.visualBounds(relativeTo: clutter.entity)
+                let near = ornaments.filter { $0.bounds.min.y < top + bounds.max.y }
+                let heights = steps.flatMap { u in steps.flatMap { v in
+                    let p = clutter.home + clutter.entity.orientation.act([bounds.min.x + bounds.extents.x * u, 0, bounds.min.z + bounds.extents.z * v])
+                    let spot = desk.local(p.x, p.z)
+                    // 頭の上に張り出したスタンドの傘などは、ぶつからない
+                    return near.compactMap { $0.top(spot.x, spot.y) }.map { $0 - top }.filter { $0 < 0.35 }
+                } }
+                // キーボードや敷物のような、平たい物には乗ってよい
+                #expect(heights.allSatisfy { $0 < 0.03 }, "\(kind.name)の\(clutter.kind)")
+            }
+        }
+    }
+
     /// 組み立てには時間がかかるので、1種類につき1度だけ作る
     private static let pieces = { let kit = Kit(); return Dictionary(uniqueKeysWithValues: FurnitureKind.allCases.map { ($0, FurnitureBuilder(kit: kit).make(.init($0, .zero))) }) }()
     private func piece(_ kind: FurnitureKind) -> Furniture { Self.pieces[kind]! }
