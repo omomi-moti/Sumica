@@ -154,7 +154,8 @@ final class Kit {
     private struct Paint: Hashable {
         let color: SIMD3<Float>, stuff: Stuff, rough: Float?, texture: ObjectIdentifier?
     }
-    private let sphere = MeshResource.generateSphere(radius: 0.5)
+    /// 標準の球は1つで約6,700枚の三角形になり、数が並ぶと部屋全体より重い。見た目が変わらない細かさに落とす
+    private let spheres = (small: Kit.sphere(around: 24), large: Kit.sphere(around: 48))
     private let cube = MeshResource.generateBox(size: 1)
     private let rod = MeshResource.generateCylinder(height: 1, radius: 0.5)
 
@@ -265,12 +266,17 @@ final class Kit {
         return ContactShadow.entity(model)
     }
 
+    static func sphere(around: Int, radius: Float = 0.5) -> MeshResource {
+        let steps = around / 2, arc = (0...steps).map { let a = Float($0) / Float(steps) * .pi; return SIMD2(sin(a), -cos(a)) * radius }
+        return Sculpt.lathe(arc, round: 0, around: around).makeMesh() ?? .generateSphere(radius: radius)
+    }
+
     @discardableResult
     func ball(
         _ size: SIMD3<Float>, _ color: RGB, at position: SIMD3<Float> = .zero, _ stuff: Stuff = .plain,
         rough: Float? = nil, turn: simd_quatf? = nil, in parent: Entity
     ) -> ModelEntity {
-        let entity = add(sphere, color, at: position, stuff, rough: rough, shape: .ball, turn: turn, in: parent)
+        let entity = add(size.max() > 0.15 ? spheres.large : spheres.small, color, at: position, stuff, rough: rough, shape: .ball, turn: turn, in: parent)
         entity.scale = size
         return entity
     }
@@ -530,18 +536,7 @@ enum Textures {
         }
     }
 
-    /// 台座の下に落ちるやわらかい影
-    static func blob() -> TextureResource? {
-        image(size: CGSize(width: 256, height: 256), opaque: false) { context, size in
-            let colors = [UIColor(white: 0, alpha: 0.68).cgColor, UIColor(white: 0, alpha: 0.33).cgColor, UIColor(white: 0, alpha: 0).cgColor]
-            guard let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors as CFArray, locations: [0, 0.5, 1])
-            else { return }
-            let center = CGPoint(x: size.width / 2, y: size.height / 2)
-            context.drawRadialGradient(gradient, startCenter: center, startRadius: 0, endCenter: center, endRadius: size.width / 2, options: [])
-        }
-    }
-
-    /// 環境光に使う全天の画像
+    /// 物を1つだけ描くときの、環境光に使う全天の画像。部屋には `Ambience` を使う
     static func environment(top: RGB, horizon: RGB, ground: RGB) -> CGImage? {
         let size = CGSize(width: 512, height: 256)
         return render(size: size, opaque: true) { context, size in

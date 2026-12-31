@@ -73,7 +73,7 @@ final class Furniture {
     }
 }
 
-/// 夜になると点く灯り
+/// 夜になると点く灯り。`light` は光の出る場所。まわりを照らすのは `LampLight`
 final class Lamp {
     let shade: ModelEntity?
     let light: Entity
@@ -83,18 +83,9 @@ final class Lamp {
     var part: Part?
     /// 傘に反映済みの明るさ
     private var shown: Float = -1
-    /// 光源に反映済みの明るさ
-    private var lit: Float = -1
 
     init(shade: ModelEntity?, light: Entity, color: RGB, intensity: Float) {
         (self.shade, self.light, self.color, self.intensity) = (shade, light, color, intensity)
-    }
-
-    /// 光源の明るさ。毎フレーム書き込むと、変わっていなくても描画の準備がやり直しになる
-    func shine(_ intensity: Float) {
-        guard lit < 0 || abs(lit - intensity) > self.intensity * 0.002 else { return }
-        lit = intensity
-        light.components.set(PointLightComponent(color: color.uiColor, intensity: intensity, attenuationRadius: 4))
     }
 
     /// 傘を光らせる。材質の書き換えは重いので、明るさが変わったときだけにする

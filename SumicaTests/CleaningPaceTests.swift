@@ -31,14 +31,14 @@ struct CleaningPaceTests {
         for _ in 0..<20 { stage.tick(1 / 20) }
         for kind in AreaKind.allCases {
             let state = try #require(stage.states[kind]), area = try #require(stage.model.zones[kind])
-            #expect(state.grains.contains { $0.entity.isEnabled })
+            #expect(state.grains.contains { stage.grains[$0.index].scale > 0 })
             stage.beginSession(kind)
             for step in 1...13 {
                 stage.advanceSession(stroke: step, of: 13)
                 // 途中の一筆は、次の一筆が残りを引き継ぐ。最後だけ、埃が玉に届くまで動かす
                 for _ in 0..<(step < 13 ? 1 : 120) { stage.tick(1 / 20) }
             }
-            #expect(state.grains.allSatisfy { !$0.entity.isEnabled }, "\(kind)")
+            #expect(state.grains.allSatisfy { stage.grains[$0.index].scale == 0 }, "\(kind)")
             #expect(area.clutter.allSatisfy { !$0.entity.isEnabled }, "\(kind)")
             #expect((state.layer?.coverage ?? 1) > 0.999, "\(kind)")
             // 往復して磨く間も、綺麗なまま
@@ -46,7 +46,7 @@ struct CleaningPaceTests {
                 stage.advanceSession(stroke: step, of: 13)
                 stage.tick(1 / 20)
             }
-            #expect(state.grains.allSatisfy { !$0.entity.isEnabled }, "\(kind)")
+            #expect(state.grains.allSatisfy { stage.grains[$0.index].scale == 0 }, "\(kind)")
             stage.endSession()
         }
     }

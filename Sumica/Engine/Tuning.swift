@@ -20,6 +20,10 @@ enum Tuning {
         case .toilet: 3.5 * 86_400
         }
     }
+    //端末が熱いときに、3D を描く細かさを何倍に下げるか。3倍の画面なら2倍になる
+    static let hotRenderRatio = 2.0 / 3
+    //下げるときの下限。2倍の画面を3分の2にすると、ぼけが目立つ
+    static let minimumRenderScale = 1.5
     //掃除中に、画面の部屋がすっかり綺麗になるまでの時間
     static func cleaningDuration(for kind: AreaKind) -> TimeInterval {
         switch kind {
