@@ -150,6 +150,7 @@ static func dirtiness(lastVerifiedCleanAt: Date, now: Date, halfLife: TimeInterv
 - **座標はメートル。** 部屋の左奥の角を原点にし、`x` が右、`z` が手前
 - 見本は3つ。最初の間取りは `RoomLayout.initial` で、メインルームが約6畳になる
 - 広さは幅 2.6〜6.0m、奥行き 2.8〜6.6m
+- 家具の形違い（カウチソファ、こたつなど）は、`FurnitureKind` の1つずつの種類として保存する。どのまとまり（ベッド・棚など）かは `family` で分かり、「猫が乗る」「足したときに置く区画」のような部屋での役割は、まとまりごとに決める。`FurnitureKind` の名前はそのまま記録に残るので、あとから変えない。一覧は [furniture.md](furniture.md)
 
 ### 区画は長方形のみ
 

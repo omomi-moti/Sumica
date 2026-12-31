@@ -5,6 +5,7 @@ import simd
 /// 計算で作る形。箱・球・円柱を重ねても出せない、ふくらみ・くぼみ・たるみのある物に使う。
 /// 作り方は4つだけ。`pad`（角と縁を丸めた塊）、`loft`（断面を積む）、`tube`（線に沿わせる）、`cloth`（薄い布）。
 /// 埃だけは、球を寄せ集めた `fluff` を使う。
+/// 同じ色の細かい部品は `joined` で1つにまとめ、描く回数を減らす。
 /// 長さはすべてメートル。`uvs` もメートルなので、木目や織り目の細かさはどの家具でも揃う
 struct Sculpt: Hashable {
     private(set) var positions: [SIMD3<Float>] = []
@@ -25,23 +26,55 @@ struct Sculpt: Hashable {
 
     /// 小さな球が寄り集まった塊。何百個も並ぶので、球は粗くする
     static func fluff(balls: Int, size: Float) -> Sculpt {
-        var result = Sculpt()
-        for i in 0..<balls {
+        joined((0..<balls).map { i in
             let angle = Float(i) * 2.4 + Float(balls)
             let away: Float = i == 0 ? 0 : 0.017 * size
             let radius: Float = (i == 0 ? 0.017 : 0.0125 + 0.002 * sin(Float(i) * 2)) * size
-            let center = SIMD3<Float>(cos(angle) * away * 1.25, radius, sin(angle) * away)
-            let arc: [SIMD2<Float>] = (0...4).map { step in
-                let a = Float(step) * .pi / 4
-                return SIMD2(sin(a), -cos(a)) * radius
-            }
-            let ball = lathe(arc, round: 0, around: 6), first = UInt32(result.positions.count)
-            result.positions += ball.positions.map { $0 + center }
-            result.normals += ball.normals
-            result.uvs += ball.uvs
-            result.triangles += ball.triangles.map { $0 + first }
+            return ball(radius, around: 6).placed(at: [cos(angle) * away * 1.25, radius, sin(angle) * away])
+        })
+    }
+
+    /// 粗い球。小さくて数の多い物に使う
+    static func ball(_ radius: Float, around: Int = 12) -> Sculpt {
+        let steps = max(4, around / 2)
+        return lathe((0...steps).map { step in
+            let a = Float(step) * .pi / Float(steps)
+            return SIMD2(sin(a), -cos(a)) * radius
+        }, round: 0, around: around)
+    }
+
+    // MARK: - まとめる
+
+    /// 同じ色の部品を1つの形にする。何本あっても1回で描けるので、脚・背板・本のように数の多い物はこれでまとめる
+    static func joined(_ pieces: [Sculpt]) -> Sculpt {
+        var result = Sculpt()
+        for piece in pieces {
+            let first = UInt32(result.positions.count)
+            result.positions += piece.positions
+            result.normals += piece.normals
+            result.uvs += piece.uvs
+            result.triangles += piece.triangles.map { $0 + first }
         }
         return result
+    }
+
+    /// まとめる前に、位置と向きを決める。木目が隣の部品とそろわないよう、模様も場所に合わせてずらす
+    func placed(at position: SIMD3<Float>, turn: simd_quatf? = nil) -> Sculpt {
+        var result = self
+        if let turn {
+            result.positions = positions.map(turn.act)
+            result.normals = normals.map(turn.act)
+        }
+        result.positions = result.positions.map { $0 + position }
+        let slide = SIMD2(position.x * 0.7 + position.y, position.z + position.y * 0.4)
+        result.uvs = uvs.map { $0 + slide }
+        return result
+    }
+
+    /// まとめる板や棒。`Kit.box` と同じ、角の丸い箱
+    static func block(_ size: SIMD3<Float>, r: Float = 0.006, at position: SIMD3<Float>, turn: simd_quatf? = nil) -> Sculpt {
+        let radius = min(max(r, 0.002), size.min() / 2 * 0.98)
+        return pad(size, corner: radius, edge: radius).placed(at: position, turn: turn)
     }
 
     // MARK: - 塊

@@ -275,6 +275,8 @@ enum Copy {
     static func areaLabel(_ kind: AreaKind, elapsed: String) -> String { "\(kind.displayName)、最後のお掃除は\(elapsed)" }
     static func instruments(_ count: Int) -> String { "楽器が\(count)つ鳴っています" }
     static func place(_ name: String) -> String { "\(name)を置く" }
+    static func choose(_ name: String, from count: Int) -> String { "\(name)、\(count)種類から選ぶ" }
+    static let backToCatalog = "家具の一覧に戻る"
     static let addZone = "場所を足す"
     static let removeZone = "場所を外す"
     static func preset(_ name: String) -> String { "見本、\(name)" }

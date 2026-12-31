@@ -69,7 +69,7 @@ struct RemodelView: View {
 
 private struct RemodelCard: View {
     let remodel: RemodelViewModel
-    @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var family: FurnitureFamily?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -77,7 +77,7 @@ private struct RemodelCard: View {
             if remodel.item == nil { toolPicker.padding(.horizontal, 16) }
             switch remodel.tool {
             case .furniture:
-                if let item = remodel.item { ItemEditor(remodel: remodel, item: item) } else { catalog }
+                if let item = remodel.item { ItemEditor(remodel: remodel, item: item) } else { FurnitureCatalog(opened: $family, add: remodel.add) }
             case .zones: zones
             }
         }
@@ -111,24 +111,6 @@ private struct RemodelCard: View {
         .background(.primary.opacity(0.06), in: .capsule)
     }
 
-    private var catalog: some View {
-        ScrollView(.horizontal) {
-            HStack(spacing: 8) {
-                ForEach(FurnitureKind.allCases, id: \.self) { kind in
-                    Button { remodel.add(kind) } label: {
-                        ChipLabel(symbol: kind.symbol, name: kind.name, fits: !typeSize.isAccessibilitySize)
-                            .frame(minWidth: 76, maxWidth: typeSize.isAccessibilitySize ? nil : 76, minHeight: 78)
-                            .background(Color.softFill, in: .rect(cornerRadius: 20))
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(Copy.place(kind.name))
-                }
-            }
-            .padding(.horizontal, 16)
-        }
-        .scrollIndicators(.hidden)
-    }
-
     private var zones: some View {
         VStack(alignment: .leading, spacing: 14) {
             ScrollView(.horizontal) { zoneChips.padding(.horizontal, 16) }.scrollIndicators(.hidden)
@@ -160,7 +142,7 @@ private struct RemodelCard: View {
             ForEach(AreaKind.allCases, id: \.self) { kind in
                 let isOn = remodel.layout.zone(kind) != nil
                 Button { remodel.toggleZone(kind) } label: {
-                    ChipLabel(symbol: isOn ? "checkmark" : "plus", name: kind.displayName, fits: false)
+                    ChipLabel(symbol: isOn ? "checkmark" : "plus", name: kind.displayName)
                         .frame(minWidth: 64, minHeight: 60)
                         .foregroundStyle(isOn ? Palette.tile(for: kind).labelColor : .primary)
                         .background(isOn ? Palette.tile(for: kind).color : .softFill, in: .rect(cornerRadius: 18))
@@ -177,15 +159,13 @@ private struct RemodelCard: View {
 private struct ChipLabel: View {
     let symbol: String
     let name: String
-    /// 決まった幅に縮めて収めるか。しないときは名前の長さに合わせて広がる
-    let fits: Bool
 
     var body: some View {
         VStack(spacing: 7) {
             Image(systemName: symbol).font(.system(size: 20)).frame(height: 24)
-            Text(name).font(.ui(11)).lineLimit(1).minimumScaleFactor(fits ? 0.65 : 1).fixedSize(horizontal: !fits, vertical: false)
+            Text(name).font(.ui(11)).lineLimit(1).fixedSize(horizontal: true, vertical: false)
         }
-        .padding(.horizontal, fits ? 4 : 12)
+        .padding(.horizontal, 12)
         .padding(.vertical, 8)
         .contentShape(Rectangle())
     }

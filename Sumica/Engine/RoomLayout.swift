@@ -125,7 +125,7 @@ struct RoomLayout: Codable, Equatable {
         case .bath: .tub
         case .toilet: .toilet
         }
-        guard let main, let zone = zone(kind), !items.contains(where: { $0.kind == main }) else { return }
+        guard let main, let zone = zone(kind), !items.contains(where: { $0.kind.family == main.family }) else { return }
         items.append(settled(Item(main, zone.point(0.5, 0.5)), wallSnap: 0))
     }
 

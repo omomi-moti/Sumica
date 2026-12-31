@@ -123,18 +123,18 @@ struct FurnitureBuilder {
         return f
     }
 
-    private func surface(_ f: Furniture, _ x: Float = 0, _ z: Float = 0, w: Float, d: Float, y: Float) {
+    func surface(_ f: Furniture, _ x: Float = 0, _ z: Float = 0, w: Float, d: Float, y: Float) {
         f.surfaces.append(Surface(minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2, y: y))
     }
 
-    private func lamp(_ f: Furniture, _ shade: ModelEntity?, at position: SIMD3<Float>, color: RGB, intensity: Float) {
+    func lamp(_ f: Furniture, _ shade: ModelEntity?, at position: SIMD3<Float>, color: RGB, intensity: Float) {
         let light = Entity()
         light.position = position
         f.entity.addChild(light)
         f.lamps.append(Lamp(shade: shade, light: light, color: color, intensity: intensity))
     }
 
-    private func turn(_ angle: Float, _ axis: SIMD3<Float>) -> simd_quatf { simd_quatf(angle: angle, axis: axis) }
+    func turn(_ angle: Float, _ axis: SIMD3<Float>) -> simd_quatf { simd_quatf(angle: angle, axis: axis) }
 
     private func build(_ f: Furniture, _ accent: RGB) {
         switch f.kind {
@@ -171,6 +171,38 @@ struct FurnitureBuilder {
             lamp(f, nil, at: [0, 1.7, 0], color: RGB(0xFFD9A8), intensity: 7000)
         case .shoeCabinet: shoeCabinet(f, accent)
         case .shoes: shoes(f, accent)
+        case .writingDesk: writingDesk(f, accent)
+        case .standingDesk: standingDesk(f, accent)
+        case .woodChair: woodChair(f, accent)
+        case .gamingChair: gamingChair(f, accent)
+        case .stool: stool(f, accent)
+        case .cubeShelf: cubeShelf(f, accent)
+        case .ladderShelf: ladderShelf(f, accent)
+        case .couchSofa: couchSofa(f, accent)
+        case .armchair: armchair(f, accent)
+        case .lowSofa: lowSofa(f, accent)
+        case .kotatsu: kotatsu(f, accent)
+        case .squareTable: squareTable(f, accent)
+        case .floorCushion: floorCushion(f, accent)
+        case .pouf: pouf(f, accent)
+        case .tvBoard: tvBoard(f, accent)
+        case .wallTV: wallTV(f, accent)
+        case .arcLamp: arcLamp(f, accent)
+        case .paperLamp: paperLamp(f)
+        case .tripodLamp: tripodLamp(f, accent)
+        case .futon: futon(f, accent)
+        case .storageBed: storageBed(f, accent)
+        case .pipeBed: pipeBed(f, accent)
+        case .nightstand: nightstand(f, accent)
+        case .cTable: cTable(f, accent)
+        case .chest: chest(f, accent)
+        case .wardrobe: wardrobe(f, accent)
+        case .checkRug: checkRug(f, accent)
+        case .tatamiRug: tatamiRug(f)
+        case .furRug: furRug(f, accent)
+        case .umbellata: umbellata(f, accent)
+        case .sansevieria: sansevieria(f, accent)
+        case .cactus: cactus(f, accent)
         }
     }
 
@@ -213,13 +245,13 @@ struct FurnitureBuilder {
         lamp(f, bulb, at: [-0.49, y + 0.33, -0.08], color: RGB(0xFFC988), intensity: 9000)
     }
 
-    private func keyboard(at p: SIMD3<Float>, in e: Entity) {
+    func keyboard(at p: SIMD3<Float>, in e: Entity) {
         kit.form(.pad([0.40, 0.016, 0.135], corner: 0.014, edge: 0.005), RGB(0xE6E3DC), at: p + [0, 0.008, 0], rough: 0.6, in: e)
         for row in 0..<4 { kit.box([0.375, 0.008, 0.024], Palette.white, at: p + [0, 0.018, -0.045 + Float(row) * 0.030], r: 0.0035, rough: 0.6, in: e) }
     }
 
     /// 上が開いた器。底から外側を上り、口を越えて内側へ下りる
-    private func vessel(radius: Float, height: Float, wall: Float, base: Float? = nil, round: Float = 0.006, around: Int = 32) -> Sculpt {
+    func vessel(radius: Float, height: Float, wall: Float, base: Float? = nil, round: Float = 0.006, around: Int = 32) -> Sculpt {
         let foot = base ?? radius
         return .lathe([
             [0, 0], [foot, 0], [radius, height], [radius - wall, height], [foot - wall, max(wall, height * 0.12)], [0, max(wall, height * 0.12)],
@@ -227,7 +259,7 @@ struct FurnitureBuilder {
     }
 
     /// 下が開いた傘。裏側まで続く
-    private func shade(top: Float, bottom: Float, height: Float, wall: Float = 0.004) -> Sculpt {
+    func shade(top: Float, bottom: Float, height: Float, wall: Float = 0.004) -> Sculpt {
         .lathe([[0, height - wall], [top - wall, height - wall], [bottom - wall, 0], [bottom, 0], [top, height], [0, height + top * 0.12]], round: 0.003, around: 40)
     }
 
@@ -265,13 +297,18 @@ struct FurnitureBuilder {
             [p.x, p.y + 1.1 * p.x * p.x - 0.5 * (p.z + 0.06) * (p.z + 0.06), p.z]
         }, accent, at: [0, 0.83, 0.205], .fabric, turn: turn(0.12, [1, 0, 0]) * turn(-.pi / 2, [1, 0, 0]), in: e)
         kit.form(.tube([[0, 0.43, 0.06], [0, 0.45, 0.20], [0, 0.56, 0.262], [0, 0.76, 0.262]], 0.016), Palette.steel, .metal, in: e)
+        casters(in: e)
+    }
+
+    /// 5本に分かれた、キャスターつきの脚
+    func casters(in e: Entity) {
         kit.cylinder(0.024, 0.30, Palette.steel, at: [0, 0.29, 0], .metal, in: e)
         kit.cylinder(0.034, 0.10, Palette.ink, at: [0, 0.16, 0], rough: 0.5, in: e)
-        for i in 0..<5 {
-            let leg = turn(Float(i) * 2 * .pi / 5, [0, 1, 0])
-            kit.form(.tube([[0.01, 0.105, 0], [0.12, 0.095, 0], [0.235, 0.062, 0]].map(leg.act), 0.021, end: 0.012), Palette.steel, .metal, in: e)
-            kit.cylinder(0.027, 0.034, Palette.ink, at: leg.act([0.235, 0.028, 0]), r: 0.008, rough: 0.5, turn: leg * turn(.pi / 2, [1, 0, 0]), in: e)
-        }
+        let around = (0..<5).map { turn(Float($0) * 2 * .pi / 5, [0, 1, 0]) }
+        let leg = Sculpt.tube([[0.01, 0.105, 0], [0.12, 0.095, 0], [0.235, 0.062, 0]], 0.021, end: 0.012)
+        let wheel = Sculpt.lathe([[0, -0.017], [0.027, -0.017], [0.027, 0.017], [0, 0.017]], round: 0.008, around: 20)
+        kit.form(.joined(around.map { leg.placed(at: .zero, turn: $0) }), Palette.steel, .metal, in: e)
+        kit.form(.joined(around.map { wheel.placed(at: $0.act([0.235, 0.028, 0]), turn: $0 * turn(.pi / 2, [1, 0, 0])) }), Palette.ink, rough: 0.5, in: e)
     }
 
     private func bookshelf(_ f: Furniture, _ accent: RGB) {
@@ -281,24 +318,33 @@ struct FurnitureBuilder {
         for i in 0...3 { kit.box([w, 0.028, d], accent, at: [0, 0.03 + Float(i) * (h - 0.045) / 3, 0], r: 0.006, .wood, in: e) }
         kit.box([w, h, 0.012], accent.mixed(Palette.white, 0.55), at: [0, h / 2, -d / 2 + 0.006], r: 0.002, in: e)
         var random = SeededRandom("books")
-        let covers = [Palette.tomato, Palette.marigold, Palette.teal, Palette.denim, Palette.blush, Palette.white, Palette.moss, Palette.ink]
         for row in 0..<3 {
-            var x = -w / 2 + 0.04
             let base = 0.045 + Float(row) * (h - 0.045) / 3
-            let end = [Float(0.22), 0.02, 0.32][row]
-            while x < end {
-                let thick = random.range(0.022...0.05), tall = random.range(0.18...0.28)
-                let cover = covers[Int(random.next() % 8)]
-                kit.box([thick, tall, 0.19], cover, at: [x + thick / 2, base + tall / 2, 0.02], r: 0.003, in: e)
-                // 背に入った帯
-                if thick > 0.034 { kit.box([thick * 0.98, 0.022, 0.004], cover.mixed(Palette.white, 0.6), at: [x + thick / 2, base + tall * 0.74, 0.1145], r: 0, in: e) }
-                x += thick + 0.003
-            }
+            books(from: -w / 2 + 0.04, to: [Float(0.22), 0.02, 0.32][row], at: [0, base, 0.02], tall: 0.18...0.28, &random, in: e)
         }
         kit.form(vessel(radius: 0.05, height: 0.17, wall: 0.006, base: 0.075, round: 0.03), Palette.marigold, at: [0.24, 0.416, 0.02], .ceramic, in: e)
         kit.box([0.15, 0.13, 0.17], Palette.blush, at: [0.31, 0.11, 0.02], r: 0.02, in: e)
         kit.plant(height: 0.46, leaves: 12, pot: Palette.white, seed: "shelf", in: e, at: [-0.22, h, 0])
         surface(f, w: w - 0.05, d: d - 0.05, y: h + 0.004)
+    }
+
+    /// 棚に立てた本。同じ色の本は1つの形にまとめる
+    func books(from start: Float, to end: Float, at p: SIMD3<Float>, tall: ClosedRange<Float>, deep: Float = 0.19, _ random: inout SeededRandom, in e: Entity) {
+        let covers = [Palette.tomato, Palette.marigold, Palette.teal, Palette.denim, Palette.blush, Palette.white, Palette.moss, Palette.ink]
+        var shelves = [[Sculpt]](repeating: [], count: covers.count), bands = shelves
+        var x = start
+        while x < end {
+            let thick = random.range(0.022...0.05), high = random.range(tall)
+            let cover = Int(random.next() % 8), middle: Float = x + thick / 2
+            shelves[cover].append(.block([thick, high, deep], r: 0.003, at: p + [middle, high / 2, 0]))
+            // 背に入った帯
+            if thick > 0.034 { bands[cover].append(.block([thick * 0.9, 0.022, 0.006], r: 0.002, at: p + [middle, high * 0.74, deep / 2 - 0.001])) }
+            x += thick + 0.003
+        }
+        for (i, color) in covers.enumerated() {
+            if !shelves[i].isEmpty { kit.form(.joined(shelves[i]), color, in: e) }
+            if !bands[i].isEmpty { kit.form(.joined(bands[i]), color.mixed(Palette.white, 0.6), in: e) }
+        }
     }
 
     private func sofa(_ f: Furniture, _ accent: RGB) {
@@ -386,17 +432,24 @@ struct FurnitureBuilder {
         kit.form(.pad([0.055, 0.80, depth], corner: 0.022, edge: 0.022) { p in [p.x, p.y + 0.05 * (1 - p.z * p.z / 0.13) * Ease.smooth(-0.1, 0.4, p.y), p.z] },
                  Palette.oak, at: [-1.0, 0.41, 0], .wood, in: e)
         kit.form(.pad([1.96, top - 0.22, depth - 0.05], corner: 0.07, edge: 0.045, crown: 0.008), Palette.white, at: [0.02, 0.22 + (top - 0.22) / 2, 0], .fabric, in: e)
-        // 掛け布団。体の上で平らに広がり、両脇と足元で垂れる
-        kit.form(quilt(length: 1.30, width: depth - 0.035, drop: 0.17, loft: 0.045), accent, at: [-0.29, top + 0.008, 0], .fabric, in: e)
-        kit.form(quilt(length: 0.27, width: depth - 0.020, drop: 0.165, loft: 0.040), accent.mixed(Palette.white, 0.75), at: [-0.37, top + 0.022, 0], .fabric, in: e)
+        bedding(f, accent, top: top, width: depth)
+    }
+
+    /// 掛け布団と枕。体の上で平らに広がり、両脇で垂れる
+    func bedding(_ f: Furniture, _ accent: RGB, top: Float, width: Float, drop: Float = 0.17, cushion: RGB? = Palette.marigold) {
+        let e = f.entity
+        kit.form(quilt(length: 1.30, width: width - 0.035, drop: drop, loft: 0.045), accent, at: [-0.29, top + 0.008, 0], .fabric, in: e)
+        kit.form(quilt(length: 0.27, width: width - 0.004, drop: drop - 0.005, loft: 0.040), accent.mixed(Palette.white, 0.75), at: [-0.37, top + 0.022, 0], .fabric, in: e)
         kit.form(Self.pillow([0.38, 0.17, 0.56], pinch: 0.06), Palette.white, at: [-0.75, top + 0.075, 0], .fabric, turn: turn(0.20, [0, 0, 1]), in: e)
-        kit.form(Self.pillow([0.30, 0.13, 0.30]), Palette.marigold, at: [-0.60, top + 0.135, 0.05], .fabric, turn: turn(0.5, [0, 1, 0]) * turn(0.55, [0, 0, 1]), in: e)
-        surface(f, 0.36, 0, w: 1.22, d: depth - 0.1, y: top + 0.056)
-        surface(f, -0.5, 0, w: 0.7, d: depth - 0.1, y: top + 0.03)
+        if let cushion {
+            kit.form(Self.pillow([0.30, 0.13, 0.30]), cushion, at: [-0.60, top + 0.135, 0.05], .fabric, turn: turn(0.5, [0, 1, 0]) * turn(0.55, [0, 0, 1]), in: e)
+        }
+        surface(f, 0.36, 0, w: 1.22, d: width - 0.1, y: top + 0.056)
+        surface(f, -0.5, 0, w: 0.7, d: width - 0.1, y: top + 0.03)
     }
 
     /// 台の上から両脇へ垂れる掛け布。頭側の端が原点で、+x へ伸びる
-    private func quilt(length: Float, width: Float, drop: Float, loft: Float) -> Sculpt {
+    func quilt(length: Float, width: Float, drop: Float, loft: Float) -> Sculpt {
         let bend: Float = 0.05, flat = width / 2 - bend, arc = bend * .pi / 2, reach = flat + arc + drop - bend
         return .cloth(34, max(8, Int(length * 22)), thickness: loft, hem: 0.035) { u, v in
             let s = (u - 0.5) * 2, d = abs(s) * reach, x = v * length
@@ -482,7 +535,7 @@ struct FurnitureBuilder {
 
     // MARK: - 敷物
 
-    private func mat(_ size: SIMD2<Float>, corner: Float, thick: Float, _ color: RGB, at y: Float, in e: Entity) {
+    func mat(_ size: SIMD2<Float>, corner: Float, thick: Float, _ color: RGB, at y: Float, in e: Entity) {
         kit.form(.pad([size.x, thick, size.y], corner: corner, edge: min(thick * 0.48, 0.007)), color, at: [0, y, 0], .fabric, in: e)
     }
 

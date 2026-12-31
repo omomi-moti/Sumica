@@ -41,7 +41,7 @@ struct SculptTests {
     }
 
     /// はみ出すと、壁や隣の家具にめり込む。葉だけは上で広がってよい
-    @Test(arguments: FurnitureKind.allCases.filter { $0 != .plant })
+    @Test(arguments: FurnitureKind.allCases.filter { $0 != .plant && $0 != .umbellata })
     func 家具は置く広さに収まる(kind: FurnitureKind) {
         let half = kind.footprint / 2 + 0.05
         for bounds in piece(kind).solids.map(\.bounds) {

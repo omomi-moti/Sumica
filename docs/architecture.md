@@ -142,7 +142,32 @@ WWDC25 の「Bring your SceneKit project to RealityKit」セッションで、Sc
 - 色だけでなく素材も指定する（`.wood`・`.fabric`・`.ceramic`・`.metal`）。つやと模様は素材で決まるので、家具ごとに `rough:` を変えない
 - 縁は必ず丸める。`kit.box` は `r:`、`Sculpt` は `edge:` や `round:`
 - ひと続きの物は1つの `Sculpt` にする（浴槽・便器・一本脚の机など）。重ねた箱や球でごまかさない
+- 同じ色の細かい部品（脚・桟・本など）は `Sculpt.joined` で1つにまとめる。部品の数だけ描く手間が増えるので、棒を10本並べるなら10個ではなく1つにする
 - 置く広さと、物が乗る高さは `FurnitureKind.footprint` と `surface(...)` に合わせる。ずれると、埃や猫が浮く（`SculptTests` で確かめている）
+
+### 家具の情報の持ち方
+
+**1件1行の表にする**（`Engine/FurnitureKind.swift` の `spec`）。以前は名前・大きさ・色などを項目ごとの `switch` に分けていて、1つ足すのに9か所を直し、`default` のある項目は書き忘れても通っていた。
+
+- 表には既定値も `default` も付けない。書き忘れた所は、コンパイルエラーで分かる
+- 家具どうしの違いは大きさや色などの値なので、型は分けない。プロトコルは、既定の実装を書くと書き忘れが通り、従う型の一覧も作れない。独自の動きをする家具を入れるときに、その動きだけに使う
+- 「猫が乗る」のような部屋での役割は、まとまり（`FurnitureFamily`）の表に置く。使う側は家具の名前を並べず、`family.spec.catSits` のように聞く
+- 値の間違いと、保存に使う名前の変更は、コンパイルでは見つからない。`FurnitureKindTests` で確かめる
+
+家具を足す手順:
+
+1. `FurnitureKind` に `case` と、表の1行を足す
+2. `Render/Furniture+Variants.swift` に形を作り、`Render/Furniture.swift` の `build` から呼ぶ
+3. `FurnitureKindTests` の `saved` に名前を足す
+4. 下のコマンドで、一覧の絵と [furniture.md](furniture.md)（絵つきの対応表）を書き出し直す
+
+1 と 2 を忘れるとコンパイルが、3 と 4 を忘れるとテストが通らない。形・色・表の値だけを変えたときも、4 は行う。**形や色を変えて絵を書き出し忘れたときだけは、何も落ちない。**
+
+絵を書き出してアプリに入れているのは、その場で描くと、一覧を開くたびに60個以上の家具を組み立てることになるため。
+
+```bash
+TEST_RUNNER_FURNITURE_ART="$PWD/Sumica/Assets.xcassets/Furniture" xcodebuild test -project Sumica.xcodeproj -scheme Sumica -destination 'platform=iOS Simulator,name=iPhone 17' -parallel-testing-enabled NO -only-testing:SumicaTests/FurnitureArtTests
+```
 
 ### 起動画面の決まり
 
@@ -272,7 +297,9 @@ flowchart LR
 | 曲と効果音の鳴らし方（音量・左右・残響） | `Shared/Music/SoundPlayer.swift` |
 | 楽器の録音 | `Shared/Music/Samples/`、読む側は `Shared/Music/Band.swift`。出どころは [music.md](music.md) |
 | 色・文字の大きさ | `Render/Palette.swift` |
-| 家具の種類・大きさ／形 | `Engine/FurnitureKind.swift`／`Render/Furniture.swift` |
+| 家具の種類・大きさ・最初の色・まとまり／形 | `Engine/FurnitureKind.swift` の表／`Render/Furniture.swift`、形違いは `Render/Furniture+Variants.swift` |
+| 模様替えの家具の一覧／その絵 | `Feature/Remodel/FurnitureCatalog.swift`／`Assets.xcassets/Furniture`（書き出し方は §3） |
+| どの家具がどれか | [furniture.md](furniture.md)（表から書き出したもの。手で直さない） |
 | ふくらみ・くぼみ・布など、箱や球で出せない形の作り方 | `Render/Sculpt.swift` |
 | 素材（木・布・陶器・金属）の手触りと模様 | `Render/Kit.swift` の `Stuff` と `Textures` |
 | 家具や壁の足元の暗がり | `Render/ContactShadow.swift` |

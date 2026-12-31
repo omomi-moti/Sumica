@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "furniture-pouf.png",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}
