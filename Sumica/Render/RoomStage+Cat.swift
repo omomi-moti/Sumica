@@ -28,7 +28,7 @@ struct CatCorner {
 
 /// 家具のうち、猫が乗って遊べる物
 private extension Furniture {
-    var isSoft: Bool { kind == .bed || kind == .sofa }
+    var isSoft: Bool { kind.family.spec.catSits }
 }
 
 extension CatRoute {
@@ -319,8 +319,10 @@ extension RoomStage {
 
     /// 布団やソファがあればその上、無ければ家具とぶつからず、手前に見える床
     private func catSpot(in kind: AreaKind?) -> SIMD3<Float> {
-        if let kind, let soft = model.furniture.first(where: { $0.zone == kind && ($0.kind == .bed || $0.kind == .sofa) }) {
-            let p = soft.home + soft.facing.act([0.12, 0, 0.25])
+        if let kind, let soft = model.furniture.first(where: { $0.zone == kind && $0.kind.family.spec.catSits }),
+           let seat = soft.surfaces.max(by: { $0.maxZ < $1.maxZ }) {
+            // 手前の端に寄せて座る。小さなソファでも、座る面からはみ出さない
+            let p = soft.home + soft.facing.act([min(max(0.12, seat.minX + 0.15), seat.maxX - 0.15), 0, min(0.25, seat.maxZ - 0.05)])
             if let y = model.surfaceHeight(p.x, p.z) { return [p.x, y, p.z] }
         }
         let rect = kind.flatMap { model.zones[$0]?.rect } ?? model.bounds

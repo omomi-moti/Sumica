@@ -13,6 +13,14 @@ extension RoomStage {
         return p
     }
 
+    /// 粒を定位置に戻す
+    func rest(_ grain: Grain, in zone: ZoneModel?) {
+        guard let zone else { return }
+        grains[grain.index] = DustGrains.Pose(
+            position: restingPosition(of: grain.grain, in: zone), turn: simd_quatf(angle: grain.grain.turn, axis: [0, 1, 0]), scale: grain.isReleased ? 0 : grain.visibleScale
+        )
+    }
+
     var isBusy: Bool {
         if garage.isCollecting { return true }
         if case .route = stroke, sessionKind == nil { return true }
@@ -120,7 +128,7 @@ extension RoomStage {
         // 玉へ飛ばすには小さすぎる粒も残さない
         for i in state.grains.indices where !state.grains[i].isReleased {
             state.grains[i].isReleased = true
-            state.grains[i].entity.isEnabled = false
+            grains[state.grains[i].index].scale = 0
         }
         sparkle(at: area.rect.center + [0, 0.5, 0], count: 8, spread: min(area.rect.width, area.rect.depth) * 0.4)
     }
@@ -182,14 +190,13 @@ extension RoomStage {
         var released = false
         let share = 1 / Float(max(1, state.grains.count { $0.scale > 0.05 }))
         for i in state.grains.indices where !state.grains[i].isReleased && state.grains[i].scale > 0.05 {
-            let entity = state.grains[i].entity
-            let offset = SIMD2(entity.position.x - p.x, entity.position.z - p.z)
+            let from = grains[state.grains[i].index].position, offset = SIMD2(from.x - p.x, from.z - p.z)
             guard simd_length(offset) < radius else { continue }
             state.grains[i].isReleased = true
             let outward = simd_length(offset) > 0.01 ? simd_normalize(offset) : [0, 1]
             let turn = state.grains[i].grain.turn
             flakes.append(Flake(
-                entity: entity, kind: kind, from: entity.position,
+                index: state.grains[i].index, kind: kind, from: from,
                 swing: SIMD3(outward.x * 0.55, 0.35 + 0.35 * abs(sin(turn)), outward.y * 0.55) + toolVelocity * 0.10,
                 duration: spread > 0 ? 0.42 + 0.14 * abs(cos(turn)) : 0.75 + 0.4 * abs(cos(turn)),
                 size: state.grains[i].scale, share: share, delay: spread * abs(sin(turn * 3))
@@ -221,7 +228,7 @@ extension RoomStage {
         for i in state.grains.indices {
             state.grains[i].isReleased = false
             state.grains[i].scale = 0
-            state.grains[i].entity.position = restingPosition(of: state.grains[i].grain, in: area)
+            rest(state.grains[i], in: area)
         }
         hud.wipeProgress = 0
         // 掃除中の拍は、ここで静かに止める
@@ -300,10 +307,10 @@ extension RoomStage {
                     hud.wipeProgress = max(0, hud.wipeProgress - dt * 1.4)
                     ball.amount = max(0, ball.amount - dt * 1.4)
                 }
-                for i in state.grains.indices where state.grains[i].isReleased && !flakes.contains(where: { $0.entity === state.grains[i].entity }) {
+                for i in state.grains.indices where state.grains[i].isReleased && !flakes.contains(where: { $0.index == state.grains[i].index }) {
                     state.grains[i].isReleased = false
                     state.grains[i].scale = 0
-                    state.grains[i].entity.position = restingPosition(of: state.grains[i].grain, in: area)
+                    rest(state.grains[i], in: area)
                 }
             }
         }
@@ -336,8 +343,7 @@ extension RoomStage {
             let scale = grain.size * Ease.smooth(grain.threshold, grain.threshold + 0.08, state.shown)
             guard abs(scale - state.grains[i].scale) > 0.002 else { continue }
             state.grains[i].scale = scale
-            state.grains[i].entity.isEnabled = scale > 0.02
-            state.grains[i].entity.scale = SIMD3(repeating: max(scale, 0.01))
+            grains[state.grains[i].index].scale = state.grains[i].visibleScale
         }
 
         let isFinishing = state.finish != nil

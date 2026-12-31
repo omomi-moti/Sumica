@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "furniture-kitchen.png",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

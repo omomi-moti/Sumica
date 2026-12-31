@@ -122,8 +122,15 @@ struct CatTests {
 
     // MARK: - 道のり
 
-    @Test(arguments: RoomLayout.Preset.allCases) func 家具と間仕切りをよけて歩く(preset: RoomLayout.Preset) {
-        let model = RoomStage(layout: preset.layout).model, route = CatRoute(model)
+    /// 形違いの家具は、大きさも乗れる面も違う。どの家具も `variant` 番目の形に替えて確かめる
+    @Test(arguments: RoomLayout.Preset.allCases, 0..<4) func 家具と間仕切りをよけて歩く(preset: RoomLayout.Preset, variant: Int) {
+        var layout = preset.layout
+        for i in layout.items.indices {
+            let variants = layout.items[i].kind.family.variants
+            layout.items[i].kind = variants[variant % variants.count]
+            layout.items[i] = layout.settled(layout.items[i], wallSnap: 0)
+        }
+        let model = RoomStage(layout: layout).model, route = CatRoute(model)
         func isBlocked(_ p: SIMD2<Float>) -> Bool {
             model.furniture.contains { !$0.kind.isFlat && simd_reduce_max(simd_abs($0.local(p.x, p.y)) - $0.kind.footprint / 2) < 0 } || model.fences.contains { $0.contains(p.x, p.y) }
         }
@@ -157,7 +164,7 @@ struct CatTests {
                 #expect(b.contains(x, z))
                 guard y > RoomModel.floorHeight + 0.05 else { continue }
                 beds += 1
-                #expect(model.furniture.contains { ($0.kind == .bed || $0.kind == .sofa) && $0.surfaceHeight(x, z) == y })
+                #expect(model.furniture.contains { $0.kind.family.spec.catSits && $0.surfaceHeight(x, z) == y })
             }
         }
         #expect(beds > 0)

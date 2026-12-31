@@ -14,11 +14,13 @@ final class Backdrop {
     private let stars = ModelEntity()
     private let texture: PixelTexture?
     private var painted: (sky: Sky, size: CGSize)?
+    /// 画素ごとの、背後の光の強さと、隅の落とし方と、縞を消すための散らし。画面の大きさが変わったときだけ求める
+    private var shape: [SIMD3<Float>] = []
     /// どの部屋よりも遠く、カメラに映る範囲（200m）より手前
     private static let distance: Float = 180
 
     init(device: (any MTLDevice)?) {
-        texture = device.flatMap { PixelTexture(columns: 64, rows: 160, device: $0) }
+        texture = device.flatMap { PixelTexture(columns: 128, rows: 256, device: $0) }
         entity.position = [0, 0, -Self.distance]
         stars.position = [0, 0, 0.5]
         entity.addChild(sheet)
@@ -38,26 +40,39 @@ final class Backdrop {
         stars.scale = [height, height, 1]
     }
 
-    /// 上から下への色の移り変わりと、部屋の背後のほのかな光を塗る。前と同じ空なら何もしない
+    /// 上から下への色の移り変わりと、部屋の背後にひろがる光を塗る。前と同じ空なら何もしない
     func paint(_ sky: Sky, size: CGSize) {
         guard size.width > 0, painted?.sky != sky || painted?.size != size else { return }
-        if painted?.size != size { stars.model?.mesh = Self.starField(aspect: Float(size.width / size.height)) ?? .generateBox(size: 0) }
+        if painted?.size != size {
+            stars.model?.mesh = Self.starField(aspect: Float(size.width / size.height)) ?? .generateBox(size: 0)
+            if let texture { shape = Self.shape(columns: texture.columns, rows: texture.rows, size: size) }
+        }
         painted = (sky, size)
         stars.isEnabled = sky.night > 0.02
         stars.components.set(OpacityComponent(opacity: sky.night * 0.7))
 
         guard let texture else { return }
-        let glow = sky.sunColor.mixed(sky.bottom, 0.4).v, strength = 0.55 - 0.35 * sky.night
+        let top = sky.top.v * 255, bottom = sky.bottom.v * 255, halo = sky.halo.v * 255, strength = sky.haloStrength
         texture.update { pixels in
             for row in 0..<texture.rows {
-                let v = Float(row) / Float(texture.rows - 1), base = simd_mix(sky.top.v, sky.bottom.v, SIMD3(repeating: v))
-                for column in 0..<texture.columns {
-                    let u = Float(column) / Float(texture.columns - 1)
-                    let away = simd_length(SIMD2((u - 0.5) * Float(size.width), (v - 0.46) * Float(size.height))) / 330
-                    let color = simd_clamp(simd_mix(base, glow, SIMD3(repeating: strength * max(0, 1 - away))) * 255 + 0.5, SIMD3(repeating: 0), SIMD3(repeating: 255))
-                    pixels[row * texture.columns + column] = SIMD4(UInt8(color.x), UInt8(color.y), UInt8(color.z), 255)
+                let base = simd_mix(top, bottom, SIMD3(repeating: Ease.smooth(0.05, 0.95, (Float(row) + 0.5) / Float(texture.rows))))
+                for i in (row * texture.columns)..<((row + 1) * texture.columns) {
+                    let color = simd_mix(base, halo, SIMD3(repeating: strength * shape[i].x)) * shape[i].y + shape[i].z
+                    let byte = SIMD3<UInt8>(simd_clamp(color, .zero, SIMD3(repeating: 255)))
+                    pixels[i] = SIMD4(byte, 255)
                 }
             }
+        }
+    }
+
+    private static func shape(columns: Int, rows: Int, size: CGSize) -> [SIMD3<Float>] {
+        // 部屋の大きさに合わせた、光の届く広さ
+        let reach = 0.82 * Float(min(size.width, size.height * 0.62))
+        return (0..<columns * rows).map { i in
+            let x = i % columns, y = i / columns
+            let u = (Float(x) + 0.5) / Float(columns) - 0.5, v = (Float(y) + 0.5) / Float(rows) - 0.47
+            let away = simd_length(SIMD2(u * Float(size.width), v * Float(size.height) * 0.9)) / reach
+            return [exp(-away * away * 1.6), 1 - 0.16 * Ease.smooth(0.9, 1.9, away), 0.5 + Float((x * 73 + y * 151) % 7) / 7 - 0.43]
         }
     }
 

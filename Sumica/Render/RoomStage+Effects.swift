@@ -22,13 +22,13 @@ extension RoomStage {
         confetti = [
             .star: kit.extrude(star, depth: 0.02),
             .petal: kit.extrude(petal, depth: 0.02),
-            .bubble: .generateSphere(radius: 0.30),
+            .bubble: Kit.sphere(around: 24, radius: 0.30),
             .paper: .generateBox(size: [0.42, 0.28, 0.02]),
         ]
     }
 
     func burst(_ kind: AreaKind, in area: ZoneModel) {
-        for flake in flakes where flake.kind == kind { flake.entity.isEnabled = false }
+        for flake in flakes where flake.kind == kind { grains[flake.index].scale = 0 }
         flakes.removeAll { $0.kind == kind }
         // 床と家具の上でも、少し遅れて光る
         for i in 0..<14 {
@@ -109,13 +109,12 @@ extension RoomStage {
             let flake = flakes[i], t = Ease.clamp(flake.age)
             // ふわりと浮いてから、玉へ吸い込まれる
             let pull = Ease.smooth(0.25, 1, t)
-            flake.entity.position = simd_mix(flake.from + flake.swing * sin(t * .pi * 0.8), ball.center, SIMD3(repeating: pull * pull))
-            flake.entity.orientation *= simd_quatf(angle: dt * 7, axis: simd_normalize([1, 0.4, 0.2]))
-            flake.entity.scale = SIMD3(repeating: max(0.01, flake.size * (1 - 0.6 * Ease.smooth(0.6, 1, t))))
-            if t >= 1 {
-                flake.entity.isEnabled = false
-                ball.absorb(flake.share)
-            }
+            grains[flake.index] = DustGrains.Pose(
+                position: simd_mix(flake.from + flake.swing * sin(t * .pi * 0.8), ball.center, SIMD3(repeating: pull * pull)),
+                turn: grains[flake.index].turn * simd_quatf(angle: dt * 7, axis: simd_normalize([1, 0.4, 0.2])),
+                scale: t < 1 ? flake.size * (1 - 0.6 * Ease.smooth(0.6, 1, t)) : 0
+            )
+            if t >= 1 { ball.absorb(flake.share) }
         }
         flakes.removeAll { $0.age >= 1 }
     }
