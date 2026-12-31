@@ -8,7 +8,7 @@ struct RoomSceneView: View {
     private var stage: RoomStage { app.stage }
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    private enum DragMode { case wipe, orbit, furniture }
+    private enum DragMode { case wipe, orbit, furniture, stroke, wand }
     @State private var dragMode: DragMode?
     /// 指が触れている間だけ true。操作が打ち切られると、`onEnded` を待たずに false に戻る
     @GestureState private var isDragging = false
@@ -79,7 +79,7 @@ struct RoomSceneView: View {
         }
     }
 
-    private var areaElements: some View {
+    @ViewBuilder private var areaElements: some View {
         ForEach(AreaKind.allCases, id: \.self) { kind in
             if let point = stage.hud.anchors[kind], isReachable(kind) {
                 Color.clear
@@ -91,6 +91,7 @@ struct RoomSceneView: View {
                     .position(point)
             }
         }
+        if app.screen == .room, !app.room.isPlaying { CatElement(hud: stage.hud) { app.tapCat() } }
     }
 
     private func isChosen(_ kind: AreaKind) -> Bool { app.screen == .onboarding && app.onboarding.selection.contains(kind) }
@@ -112,6 +113,10 @@ struct RoomSceneView: View {
                     lastTranslation = .zero
                     if app.screen == .remodel, app.remodel.beginDrag(at: value.startLocation) {
                         dragMode = .furniture
+                    } else if app.screen == .room, app.room.isPlaying {
+                        dragMode = .wand
+                    } else if app.screen == .room, app.room.isWithCat, stage.isCat(at: value.startLocation) {
+                        dragMode = .stroke
                     } else if app.screen == .room, let kind = app.room.focusedKind, stage.beginWipe(kind, at: value.startLocation) {
                         dragMode = .wipe
                     } else {
@@ -123,6 +128,10 @@ struct RoomSceneView: View {
                     if !isTurning { app.remodel.drag(to: value.location) }
                 case .wipe:
                     stage.continueWipe(at: value.location)
+                case .stroke:
+                    stage.strokeCat(at: value.location)
+                case .wand:
+                    stage.moveWand(to: value.location)
                 case .orbit where isTurning:
                     lastTranslation = value.translation
                 case .orbit:
@@ -141,8 +150,9 @@ struct RoomSceneView: View {
         switch dragMode {
         case .furniture: app.remodel.endDrag()
         case .wipe: stage.endWipe()
+        case .wand: stage.releaseWand()
         case .orbit: stage.endOrbit(velocity: velocity)
-        case nil: break
+        case .stroke, nil: break
         }
         dragMode = nil
     }
@@ -169,5 +179,23 @@ struct RoomSceneView: View {
                 stage.setZoom(start / Float(value.magnification))
             }
             .onEnded { _ in zoomStart = nil }
+    }
+}
+
+/// 猫に重ねる、読み上げの要素。位置は毎フレーム変わりうるので、部屋の画面ごと描き直さないよう分けておく
+private struct CatElement: View {
+    let hud: StageHUD
+    let action: () -> Void
+
+    var body: some View {
+        if let point = hud.catAnchor {
+            Color.clear
+                .frame(width: 44, height: 44)
+                .accessibilityElement()
+                .accessibilityLabel(Copy.catLabel)
+                .accessibilityAddTraits(.isButton)
+                .accessibilityAction(.default, action)
+                .position(point)
+        }
     }
 }

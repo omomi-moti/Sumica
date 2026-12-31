@@ -15,7 +15,7 @@ final class WidgetUpdater {
     private let kit: Kit
     private var waiting: Task<Void, Never>?
     /// 最後に撮った部屋
-    private var taken: (areas: [AreaSnapshot], layout: RoomLayout, aways: [OffPeriod], day: Int)?
+    private var taken: (areas: [AreaSnapshot], layout: RoomLayout, aways: [OffPeriod], cat: CatKind, day: Int)?
 
     init(room: RoomStore, garage: GarageStore, settings: SettingsStore, clock: AppClock, kit: Kit, folder: WidgetFolder? = .shared) {
         self.room = room
@@ -51,14 +51,14 @@ final class WidgetUpdater {
     }
 
     private func takePhotos(_ folder: WidgetFolder) async {
-        let areas = room.recordedAreas, layout = room.layout, aways = settings.aways, now = clock.realNow
+        let areas = room.recordedAreas, layout = room.layout, aways = settings.aways, cat = settings.cat, now = clock.realNow
         guard !areas.isEmpty else {
             taken = nil
             return folder.removeAlbum()
         }
         let day = now.dayKey
-        if let taken, taken == (areas, layout, aways, day) { return }
-        guard let studio = RoomStudio(layout: layout, kit: kit, tracked: Set(areas.map(\.kind)), pixels: 540) else { return }
+        if let taken, taken == (areas, layout, aways, cat, day) { return }
+        guard let studio = RoomStudio(layout: layout, kit: kit, catKind: cat, tracked: Set(areas.map(\.kind)), pixels: 540) else { return }
         let snapshot = WidgetSnapshot(areas: areas, bins: [], deadline: ClockTime(hour: 0), closures: [], aways: aways)
         for days in RoomAlbum.days {
             let levels = Dictionary(uniqueKeysWithValues: snapshot.dirtiness(at: now.addingTimeInterval(Double(days) * 86_400)).map { ($0.kind, $0.value) })
@@ -68,7 +68,7 @@ final class WidgetUpdater {
             }
         }
         try? folder.write(RoomAlbum(takenAt: now))
-        taken = (areas, layout, aways, day)
+        taken = (areas, layout, aways, cat, day)
         WidgetCenter.shared.reloadTimelines(ofKind: WidgetKind.room.rawValue)
     }
 }

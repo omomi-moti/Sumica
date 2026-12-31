@@ -60,7 +60,7 @@ struct RemodelView: View {
                     .accessibilityLabel(Copy.close)
                 }
             }
-            .sceneCaption()
+            .sceneCaption(isClose: model.tool == .cat)
         }
     }
 }
@@ -79,6 +79,7 @@ private struct RemodelCard: View {
             case .furniture:
                 if let item = remodel.item { ItemEditor(remodel: remodel, item: item) } else { catalog }
             case .zones: zones
+            case .cat: CatPicker(remodel: remodel)
             }
         }
         .padding(.vertical, 16)

@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 import Observation
 import simd
@@ -6,12 +7,13 @@ import simd
 @Observable
 final class RemodelViewModel {
     enum Tool: CaseIterable {
-        case furniture, zones
+        case furniture, zones, cat
 
         var label: String {
             switch self {
             case .furniture: Copy.furnitureTab
             case .zones: Copy.zonesTab
+            case .cat: Copy.catTab
             }
         }
     }
@@ -35,9 +37,14 @@ final class RemodelViewModel {
     /// 置けなかったときなどの短い案内
     private var note: String?
     private var history: [RoomLayout] = []
+    /// 描けた分から並ぶ、猫の顔
+    private(set) var portraits: [CatKind: CGImage] = [:]
+    /// 選んだ後の案内は、その猫の性格を伝える
+    private var hasChosenCat = false
 
     @ObservationIgnored private let stage: RoomStage
     @ObservationIgnored private let room: RoomStore
+    private let settings: SettingsStore
     /// 始める前の記録。途中で保存しても、外した区画を戻せば元の記録に戻る
     @ObservationIgnored private var before: RoomRecord?
     /// つかむ直前の間取り。離したときに変わっていれば1手として積む
@@ -45,8 +52,9 @@ final class RemodelViewModel {
     @ObservationIgnored private var heldTurn: Float = 0
     @ObservationIgnored private var noteTask: Task<Void, Never>?
 
-    init(room: RoomStore, stage: RoomStage) {
+    init(room: RoomStore, settings: SettingsStore, stage: RoomStage) {
         self.room = room
+        self.settings = settings
         self.stage = stage
         layout = room.layout
     }
@@ -58,10 +66,12 @@ final class RemodelViewModel {
         case .furniture: item == nil ? Copy.furnitureHint : Copy.selectedHint
         case .zones:
             if let partner { Copy.swapHint(partner.displayName) } else { selectedZone == nil ? Copy.zonesHint : Copy.zoneHint }
+        case .cat: hasChosenCat ? Copy.catNature(cat) : Copy.catHint
         }
     }
 
-    var canUndo: Bool { !history.isEmpty }
+    /// 猫を選んでいる間は、見えていない家具を戻さない
+    var canUndo: Bool { !history.isEmpty && tool != .cat }
     var item: RoomLayout.Item? { layout.items.first { $0.id == selectedItem } }
 
     // MARK: - 始める・終える
@@ -109,7 +119,11 @@ final class RemodelViewModel {
         tool = next
         select(nil)
         selectedZone = nil
-        stage.move(to: next == .zones ? .plan : .remodel, over: next == .zones ? 0.32 : 0.45)
+        switch next {
+        case .furniture: stage.move(to: .remodel, over: 0.45)
+        case .zones: stage.move(to: .plan, over: 0.32)
+        case .cat: stage.showCat()
+        }
     }
 
     func undo() {
@@ -157,6 +171,7 @@ final class RemodelViewModel {
     }
 
     func tap(at point: CGPoint) {
+        if tool == .cat { _ = stage.petCat(at: point) }
         guard tool == .furniture else { return }
         let id = stage.item(at: point)
         if id != nil { stage.onEvent(.tick) }
@@ -254,6 +269,24 @@ final class RemodelViewModel {
         next.items.removeAll { $0.id == selectedItem }
         select(nil)
         commit(next, rebuilds: false)
+    }
+
+    // MARK: - 猫
+
+    var cat: CatKind { settings.cat }
+
+    func choose(_ kind: CatKind) {
+        hasChosenCat = true
+        guard kind != cat else { return }
+        settings.cat = kind
+        stage.wearCat(kind)
+        stage.onEvent(.tick)
+    }
+
+    func drawPortraits() async {
+        let left = CatKind.allCases.filter { portraits[$0] == nil }
+        guard !left.isEmpty else { return }
+        await CatPortraits.draw(left) { portraits[$0] = $1 }
     }
 
     // MARK: - 区画

@@ -16,6 +16,8 @@ final class RoomViewModel {
         case away(until: Date)
         case resting
         case focus(AreaKind)
+        /// 猫のそばにいる。猫じゃらしを出していれば `isPlaying`
+        case cat(isPlaying: Bool)
     }
 
     private(set) var card: Card = .resting
@@ -68,7 +70,10 @@ final class RoomViewModel {
     var cues: [CleaningPromise.Cue] { CleaningPromise.cues(after: clock.now, calendar: .current) }
     var wipeProgress: Double { Double(stage.hud.wipeProgress) }
 
-    var isFocused: Bool { if case .focus = card { true } else { false } }
+    /// 区画か猫に寄っている
+    var isFocused: Bool { focusedKind != nil || isWithCat }
+    var isWithCat: Bool { if case .cat = card { true } else { false } }
+    var isPlaying: Bool { card == .cat(isPlaying: true) }
     var focusedKind: AreaKind? { if case .focus(let kind) = card { kind } else { nil } }
     var pinnedKind: AreaKind? { if case .question(let kind) = card { kind } else { nil } }
 
@@ -117,7 +122,7 @@ final class RoomViewModel {
         case .resting, .question, .promise, .away: if card != baseCard { showBase() }
         // 昨日の案に答えると、今日の問いに答えたことになってしまう
         case .suggestion, .later: if shownOn != clock.now.dayKey || away != nil { showBase() }
-        case .message, .focus: break
+        case .message, .focus, .cat: break
         }
     }
 
@@ -240,6 +245,26 @@ final class RoomViewModel {
             try? await Task.sleep(for: .seconds(1.1))
             if case .focus(kind) = stage.shot, focusedKind != kind { stage.move(to: .overview, over: 0.8) }
         }
+    }
+
+    // MARK: - 猫と遊ぶ
+
+    func meetCat() {
+        guard !stage.isBusy, !isPlaying else { return }
+        leavePlan()
+        if !isWithCat { stage.move(to: .cat, over: 0.6) }
+        show(.cat(isPlaying: false))
+    }
+
+    func takeOutWand() {
+        guard !stage.isBusy else { return }
+        stage.takeOutWand()
+        show(.cat(isPlaying: true))
+    }
+
+    func putWandAway() {
+        stage.move(to: .cat, over: 0.6)
+        show(.cat(isPlaying: false))
     }
 
     // MARK: - 視点

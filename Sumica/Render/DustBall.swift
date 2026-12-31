@@ -14,6 +14,8 @@ final class DustBall {
     private var shown: Float = 0
     private var velocity: Float = 0
     private var time: Float = 0
+    /// 下から押されて浮いた高さと、その速さ
+    private var lift: Float = 0, liftSpeed: Float = 0
 
     init(kit: Kit) {
         entity.addChild(body)
@@ -40,7 +42,9 @@ final class DustBall {
         guard entity.isEnabled else { return }
 
         var scale = SIMD3<Float>(repeating: shown * (1 + 0.32 * tension))
-        var offset = SIMD3<Float>(0, 0.04 * sin(time * 1.6), 0)
+        liftSpeed -= (lift * 60 + liftSpeed * 5) * dt
+        lift += liftSpeed * dt
+        var offset = SIMD3<Float>(0, 0.04 * sin(time * 1.6) + lift, 0)
         if !isCalm {
             if let beat, tension == 0 {
                 // 拍で弾む。縮むときは横へ広がる
@@ -61,7 +65,17 @@ final class DustBall {
         velocity += 0.10
     }
 
+    /// 玉の下の端。出ていなければ nil
+    var bottom: SIMD3<Float>? { shown > 0.15 ? center - [0, shown * 0.8, 0] : nil }
+
+    /// 下から押された
+    func bump() {
+        liftSpeed += 1.5
+        velocity += 0.35
+    }
+
     func clear() {
+        (lift, liftSpeed) = (0, 0)
         amount = 0
         tension = 0
         shown = 0

@@ -102,11 +102,33 @@ struct ViewModelTests {
         guard case .question = model.card else { Issue.record("問いに戻らない"); return }
     }
 
+    // MARK: - 猫と遊ぶ
+
+    @Test func 猫と遊んでも何も記録しない() throws {
+        let (store, model) = try room(SumicaTests.room())
+        let before = store.record, base = model.card
+        model.meetCat()
+        #expect(model.card == .cat(isPlaying: false) && model.isFocused && model.focusedKind == nil)
+        #expect(stage.shot == .cat)
+        model.takeOutWand()
+        #expect(model.isPlaying && stage.shot == .play)
+        // 遊んでいる間にもう一度猫に触れても、猫じゃらしは出たまま
+        model.meetCat()
+        #expect(model.isPlaying)
+        let aim = stage.wand.aim
+        #expect(stage.model.bounds.contains(aim.x, aim.z) && aim.y > stage.model.top(aim.x, aim.z))
+        model.putWandAway()
+        #expect(model.isWithCat && !model.isPlaying && stage.shot == .cat)
+        model.leaveFocus()
+        #expect(model.card == base && stage.shot == .overview)
+        #expect(store.record == before)
+    }
+
     // MARK: - 模様替え
 
     private func remodel() throws -> (RoomStore, RemodelViewModel) {
         let store = try RoomStore(repository: InMemoryRoomRepository(SumicaTests.room()), settings: settings, clock: hand.clock)
-        let model = RemodelViewModel(room: store, stage: stage)
+        let model = RemodelViewModel(room: store, settings: settings, stage: stage)
         model.begin()
         return (store, model)
     }

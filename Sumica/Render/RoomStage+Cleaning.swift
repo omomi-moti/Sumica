@@ -264,7 +264,7 @@ extension RoomStage {
                 finish.hasBurst = true
                 burst(kind, in: area)
             }
-            let wave = (finish.elapsed - finish.gather) / 0.85
+            let wave = finish.wave
             if wave > 0 {
                 let reach = simd_length(SIMD2(area.rect.width, area.rect.depth)) / 2 + 0.5
                 let radius = reach * (1 - (1 - Ease.clamp(wave)) * (1 - Ease.clamp(wave)))
@@ -279,7 +279,6 @@ extension RoomStage {
                 }
             }
             state.finish = finish
-            if wave >= 0.8, catZone != kind { sendCat(to: kind) }
             if wave >= 1.7 { completeFinish(kind) }
         } else {
             var target = mode == .live && isTracked && !isRemodeling ? Float(dirtiness(kind)) : 0

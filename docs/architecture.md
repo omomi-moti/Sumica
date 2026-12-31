@@ -144,6 +144,49 @@ WWDC25 の「Bring your SceneKit project to RealityKit」セッションで、Sc
 - ひと続きの物は1つの `Sculpt` にする（浴槽・便器・一本脚の机など）。重ねた箱や球でごまかさない
 - 置く広さと、物が乗る高さは `FurnitureKind.footprint` と `surface(...)` に合わせる。ずれると、埃や猫が浮く（`SculptTests` で確かめている）
 
+### 猫の体の作り方
+
+猫のコードは3つに分け、一方向にだけ使う。
+
+| 場所 | 受け持ち | 知らないもの |
+|---|---|---|
+| `Render/Pet/` | 四つ足の動物の体・毛・歩き方の仕組み | 猫、部屋 |
+| `Render/Cat/` | 猫の姿（`CatFigure`）と行動（`Cat`）、道のり（`CatRoute`） | 部屋、家具、掃除の進み具合 |
+| `Render/RoomStage+Cat.swift` | 部屋と猫をつなぐ。部屋の値を猫に渡し、居場所と視点を決める | — |
+
+- 部屋の一般的な型（`RoomModel` など）に、猫の名前や数字を書かない
+- 部屋の側から猫へ指図しない。`tickCat` が、毎フレーム部屋の様子を見て決める。指図が2か所から出ると、行き先を取り合う
+- 猫のために部屋が覚えておくことは `CatCorner` にまとめる。`RoomStage` に変数を足さない
+- 家具は、位置・大きさ・乗れる高さだけの値（`CatRoute.Block`）に写してから渡す
+
+別の動物を足すときは、`PetPlan`（骨の長さと肉づき）・姿勢・毛の柄に加えて、顔としぐさと行動も書く。使い回せるのは `Pet/` の仕組みだけ。`PetPlan` は、立った腰の高さが 0.2 ほどになる縮尺で書き、実際の大きさは `PetMotion` の `size` で決める。
+
+1. 肉づきを、距離の式で書いた塊の重なりとして `PetPlan` に書く。そこから、継ぎ目のないひと続きの面を作る（`PetShape`）
+2. 36本の骨に面をつけ、姿勢（`PetPose`）で動かす。足は着く位置で決め、ひざとひじの曲がりは計算で出す。着いた足が床を滑らないのは、このため
+3. 毛は、1枚の絵ではなく、少しずつ外へずらした12枚の薄い層で生やす。遠くて毛先が見えないときは描かない
+
+寄って見たときに猫らしく、かわいく見せるための決まり:
+
+- 目は大きく丸く、黒目を広くする。目の色は細い輪で見せる。黒目が小さく、まわりの色が一周見えると、驚いた顔になる
+- 目の光は、上に大きく1つ、反対の下に小さく1つ。上の縁だけを太くする
+- 頭は丸くし、鼻・口・耳は小さくして、目より目立たせない
+- 目を細めたり閉じたりしたとき、まぶたの外の端はまわりの毛の面に着ける。浮くと、目のまわりに丸い輪が見える
+- 寝そべる・丸まる・起き上がる動きでは、足を踏み替えず体と一緒に動かす（`isAirborne`）。踏み替えると、ひざやひじが背中から突き出る
+- 目や口の位置を動かしたら、`CatCoat` の柄の境目も合わせる。どちらも同じ座標で書いてある
+
+重くしないための決まり:
+
+- 体の形とシェーダは、裏で1度だけ作って使い回す（`CatFigure.mold`）。できるまで猫は出ない
+- 面を曲げる計算は GPU で行う
+- 着替えでは、毛の絵の中身だけを書き換える。材質を組み直すと、1匹ごとに画面が一瞬止まる
+- 材質は、値を初めて入れるたびに数ミリ秒かかる。顔の部品と猫じゃらしは、値を入れ終えた1つを写して使う（`CatFace.gloss`）
+- 部屋の全景では毛の層を描かない。描いても1〜3画素にしかならず、部屋全体と同じくらいの三角形がかかる
+- 歩ける所の地図（`CatRoute`）は、間取りが変わるまで使い回す。道は1コマのうちに何本も探すので、部屋じゅうの升を何度も見比べない
+- 猫を選ぶ一覧の絵は、並べる大きさに縮めてから持つ
+- 猫じゃらしは、初めて出すときに形を作る。毛は影を落とさない
+
+**Blender は使わない。** 外部のアプリと、画像や 3D のファイルを増やさずに済み、柄も体型も値を変えるだけで増やせるため。
+
 ### 起動画面の決まり
 
 - `LaunchLogo` は、`LaunchHouse`・`LaunchBroom`・`LaunchSparkle` を重ねた絵と同じにする。ずれると、起動の途中で絵が動いて見える
@@ -246,7 +289,7 @@ flowchart LR
 | Room | ○ | ○ | ○ | ○ | ○ | ○ |
 | Garage | | ○ | ○ | ○ | ○ | ○ |
 | Cleaning | ○ | | ○ | ○ | | ○ |
-| Remodel | ○ | | | | | ○ |
+| Remodel | ○ | | ○ | | | ○ |
 | Onboarding | ○ | | ○ | | ○ | ○ |
 | TimeTravel | | | | ○ | | |
 | CleaningDays | ○ | | ○ | | ○ | |
@@ -265,7 +308,13 @@ flowchart LR
 | 掃除中に綺麗になるまでの時間／道具が動く間隔 | `Engine/Tuning.swift` の `cleaningDuration`／`Engine/CleaningPace.swift` |
 | 「終わった」の演出 | `Render/RoomStage+Effects.swift`、溜める長さは `RoomStage.gatherSeconds` |
 | 家具が光って跳ねる「ポン」 | `Render/RoomStage+Cleaning.swift` |
-| 猫の見た目・動き／居場所 | `Render/Cat.swift`／`Render/RoomStage+Cat.swift` |
+| 猫の柄の種類／毛の色と模様 | `Engine/CatKind.swift`／`Render/Cat/CatCoat.swift` |
+| 猫の体つき／顔／体と顔の組み合わせ | `Render/Cat/CatPlan.swift`／`Render/Cat/CatFace.swift`／`Render/Cat/CatFigure.swift` |
+| 猫の姿勢／姿勢と姿勢のつなぎ・跳び方 | `Render/Cat/CatPoses.swift`／`Render/Cat/CatMoves.swift` |
+| 猫が次に何をするか／獲物のねらい方 | `Render/Cat/Cat.swift`／`Render/Cat/CatHunt.swift` |
+| 時刻と柄で変わる猫の過ごし方・性格 | `Engine/CatHabit.swift`。説明の文は `Shared/Copy.swift` の `catNature` |
+| 猫の居場所・なでる・掃除中のじゃれ方 | `Render/RoomStage+Cat.swift`、歩く道は `Render/Cat/CatRoute.swift` |
+| 猫じゃらしの形と揺れ方 | `Render/Cat/CatWand.swift` |
 | 曲の時間帯とテンポ | `Engine/MusicMood.swift` |
 | 曲の弾き方／和音と旋律 | `Shared/Music/Song.swift`／`Shared/Music/Harmony.swift` |
 | 効果音 | `Shared/Music/CleaningSounds.swift` |
@@ -350,6 +399,7 @@ UseCase/Interactor 層（中身が転送だけになる）、Coordinator/Router�
 - 汚れ度と間取り: 途中までの掃除の効き方。区画をでたらめに動かしても、重ならず、部屋からはみ出さないこと
 - 記録: 項目の足りない記録、読めない記録や保存の失敗の扱い、時間を進めて戻ったときの記録
 - ごみの日: 第何週の数え方、押し忘れたときの返事の付け先
+- 猫: 体の面に穴がないか、どの姿勢でも足が届くか、歩く間に足が滑らないか、性格の説明と実際の動きがそろっているか
 - 描画: 家具の形が置く広さと乗る高さに合っているか、どの向きから見ても部屋が画面の中央に来るか、文字と背景の色の差
 - 画面: カードの出し分け
 
