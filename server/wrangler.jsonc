@@ -1,0 +1,13 @@
+{
+  // 本番（sumica-api）と試験用（sumica-api-dev）の2つ。
+  // --env dev を付け忘れると本番に出る
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sumica-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "env": {
+    "dev": {}
+  }
+}

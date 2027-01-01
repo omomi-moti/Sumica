@@ -1,0 +1,37 @@
+# アプリだけの変更では走らせないよう、server/ とこのファイルの変更に絞る
+name: Server
+
+on:
+  push:
+    branches: [main]
+    paths: [server/**, .github/workflows/server.yml]
+  pull_request:
+    branches: [main]
+    paths: [server/**, .github/workflows/server.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  typecheck-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: server/.node-version
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
