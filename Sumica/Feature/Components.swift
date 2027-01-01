@@ -164,8 +164,8 @@ extension View {
     /// 下段のカードなどを、横に広い画面では部屋の右側に置く
     func besideRoom() -> some View { modifier(BesideRoom()) }
 
-    /// 3D の部屋に重ねる文字。大きい文字では部屋にかぶるので、ガラスを敷いて読めるようにする
-    func sceneCaption() -> some View { modifier(SceneCaption()) }
+    /// 3D の部屋に重ねる文字。大きい文字や、部屋に寄っているとき（`isClose`）は家具にかぶるので、ガラスを敷いて読めるようにする
+    func sceneCaption(isClose: Bool = false) -> some View { modifier(SceneCaption(isClose: isClose)) }
 
     /// 色の付いた面や空の上に直接置く小さな文字。どの色の上でも読めるよう、濃い地を敷く
     func tagSurface() -> some View {
@@ -177,10 +177,11 @@ extension View {
 }
 
 private struct SceneCaption: ViewModifier {
+    let isClose: Bool
     @Environment(\.dynamicTypeSize) private var typeSize
 
     func body(content: Content) -> some View {
-        if typeSize.isAccessibilitySize {
+        if isClose || typeSize.isAccessibilitySize {
             content
                 .padding(.horizontal, 16)
                 .padding(.vertical, 12)

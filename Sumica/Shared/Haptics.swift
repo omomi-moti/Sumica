@@ -43,9 +43,10 @@ final class Haptics {
     /// のどを鳴らすような、小さく続く震え
     private func purr() {
         Task {
-            for i in 0..<14 {
-                soft.impactOccurred(intensity: i.isMultiple(of: 2) ? 0.45 : 0.28)
-                try? await Task.sleep(for: .milliseconds(62))
+            let steps = 14
+            for step in 0..<steps {
+                soft.impactOccurred(intensity: step.isMultiple(of: 2) ? 0.45 : 0.28)
+                try? await Task.sleep(for: .seconds(Double(RoomStage.purrSeconds) / Double(steps)))
             }
         }
     }

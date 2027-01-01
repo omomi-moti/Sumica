@@ -69,6 +69,7 @@
 				Data/WidgetSnapshot.swift,
 				Engine/AreaKind.swift,
 				Engine/AreaSnapshot.swift,
+				Engine/CatKind.swift,
 				Engine/CleaningPace.swift,
 				Engine/CleaningPromise.swift,
 				Engine/CleaningSchedule.swift,

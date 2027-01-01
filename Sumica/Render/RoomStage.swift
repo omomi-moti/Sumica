@@ -14,6 +14,8 @@ final class StageHUD {
     var wipeProgress: Float = 0
     /// 平面図の区画名ラベルと、問いのピンの位置
     var anchors: [AreaKind: CGPoint] = [:]
+    /// 猫の居場所の、画面上の位置。姿がないときは nil。走り回る間も、読み上げの要素は居場所に置いたままにする
+    var catAnchor: CGPoint?
     /// ガレージの置き場の名札の位置
     var bins: [TrashKind: CGPoint] = [:]
     /// 平面図での部屋の範囲
@@ -51,6 +53,10 @@ final class RoomStage {
         case photo
         /// 模様替え。少し高いところから見下ろす
         case remodel
+        /// 猫に寄る。なでるときと、模様替えで猫を選ぶとき
+        case cat
+        /// 猫じゃらしで遊ぶ。猫が走り回れる広さを映す
+        case play
         case focus(AreaKind)
         case garage
         /// ガレージの1種類に寄る
@@ -94,7 +100,7 @@ final class RoomStage {
     private(set) var hasEnteredGarage = false
 
     /// 模様替えの間は埃と小物をしまい、家具だけを見せる
-    var isRemodeling = false { didSet { if !isRemodeling { hasCatSpot = false } } }
+    var isRemodeling = false
     var selectedItem: UUID?
     let ring = ModelEntity()
     var grab: (id: UUID, height: Float, offset: SIMD2<Float>)?
@@ -145,8 +151,10 @@ final class RoomStage {
     /// 「終わった」を押してから弾けるまで
     nonisolated static let gatherSeconds = 0.95
     let ball: DustBall
-    let cat: Cat
-    let catHearts: MeshResource
+    /// 猫と、猫のために部屋が覚えておくこと
+    var corner: CatCorner
+    /// 猫に寄る前の向きと、寄ったときの向き。寄っている間だけある
+    private var detour: (from: Float, to: Float)?
     /// 弾けた瞬間の灯り
     let flare = PointLight()
     let shockwave: ModelEntity
@@ -159,8 +167,6 @@ final class RoomStage {
     /// 仕上げで一瞬寄って、弾けると戻る
     var punch: Float = 0
     var punchVelocity: Float = 0
-    var catZone: AreaKind?
-    var hasCatSpot = false
     /// 掃除前の見た目を一時的に見せる
     var peek: (kind: AreaKind, level: Float)?
     /// 掃除中の区画。この間は、拭いた跡を戻さない
@@ -212,6 +218,8 @@ final class RoomStage {
         var hasBurst = false
         /// 波が通って跳ねた家具
         var hopped = Set<UUID>()
+        /// 弾けたあとに広がる波の進み具合。1 で区画の端まで届く
+        var wave: Float { (elapsed - gather) / 0.85 }
     }
 
     /// 埃の玉へ吸い込まれていく粒
@@ -263,15 +271,14 @@ final class RoomStage {
     // MARK: - 準備
 
     /// `kit` を渡すと、作り済みの形と材質を使い回す
-    init(layout: RoomLayout, kit: Kit = Kit()) {
+    init(layout: RoomLayout, kit: Kit = Kit(), catKind: CatKind = .grayWhite) {
         self.kit = kit
         rig = CameraRig(pose: CameraPose(yaw: 0, pitch: .pi / 2, distance: 40, fov: 11, target: .zero, lift: 0))
         model = RoomModel(layout: layout, kit: kit)
         garage = GarageModel(kit: kit)
         ball = DustBall(kit: kit)
         backdrop = Backdrop(device: device)
-        cat = Cat(kit: kit)
-        catHearts = Self.heartMesh(kit)
+        corner = CatCorner(cat: Cat(kind: catKind), heart: Self.heartMesh(kit))
         var ringPath = Path(ellipseIn: CGRect(x: -1, y: -1, width: 2, height: 2))
         ringPath.addPath(Path(ellipseIn: CGRect(x: -0.93, y: -0.93, width: 1.86, height: 1.86)))
         shockwave = ModelEntity(mesh: kit.extrude(Path(ringPath.cgPath.normalized(using: .evenOdd)), depth: 0.004))
@@ -279,6 +286,7 @@ final class RoomStage {
         camera.addChild(backdrop.entity)
         root.addChild(ball.entity)
         root.addChild(cat.entity)
+        root.addChild(wand.entity)
         root.addChild(shockwave)
         root.addChild(flare)
         root.addChild(garage.root)
@@ -291,6 +299,7 @@ final class RoomStage {
         setUpTools()
         buildSparkleMesh()
         garage.onMoment = { [weak self] in self?.handle($0) }
+        cat.onTouch = { [weak self] in self?.handle($0) }
         attachModel()
         applyMode()
     }
@@ -299,7 +308,7 @@ final class RoomStage {
     func load(_ layout: RoomLayout) {
         model.root.removeFromParent()
         for sparkle in sparkles { sparkle.entity.removeFromParent() }
-        hasCatSpot = false
+        corner.forget()
         flakes = []
         sparkles = []
         stroke = nil
@@ -441,7 +450,14 @@ final class RoomStage {
         self.shot = shot
         zoom = 1
         idleTime = 0
+        // 猫を見るために回り込んだ分は、離れるときに戻す。自分で回した向きは変えない
+        if let detour, shot != .play {
+            if abs(rig.goal.yaw - detour.to) < 0.001 { rig.goal.yaw = detour.from }
+            self.detour = nil
+        }
+        let before = rig.goal.pitch > 1.4 ? nearest(0.62) : rig.goal.yaw
         rig.goal = pose(for: shot)
+        if shot == .cat { detour = (before, rig.goal.yaw) }
         if hasEnteredGarage == isInGarage { rig.smoothTime = seconds } else { rig.travel(over: seconds) }
         hasEnteredGarage = isInGarage
         if !animated || reduceMotion { rig.snap() }
@@ -476,6 +492,7 @@ final class RoomStage {
                 yaw: yaw, pitch: 0.92, distance: rig.distance(toFitWidth: breadth, height: span + 0.6, free: 0.72, fov: fov) * zoom,
                 fov: fov, target: [0, 0.2, 0], lift: 0.12
             ).centered(on: outline(from: yaw))
+        case .cat, .play: return catPose(for: shot, turnsAside: detour == nil)
         case .plan, .blueprint:
             let fov: Float = 9
             return CameraPose(
@@ -609,11 +626,7 @@ final class RoomStage {
         ball.tick(dt, beat: beat(), isCalm: reduceMotion)
         tickSparkles(dt)
         tickBurst(dt)
-        placeCat()
-        cat.tick(
-            dt, isPresent: mode == .live && !isRemodeling && shot != .plan && !isInGarage, camera: camera.position,
-            watching: sessionKind != nil && toolBody.isEnabled ? toolBody.position : nil, isCalm: reduceMotion
-        )
+        tickCat(dt)
         tickAnchors()
 
         if !isReady {
@@ -629,6 +642,8 @@ final class RoomStage {
         while !isReady { tick(1 / 60) }
         // 小物と綿ぼこりは、汚れに少し遅れて出てくる
         for _ in 0..<40 { tick(1 / 20) }
+        cat.arrive()
+        tick(1 / 60)
     }
 
     private func tickCamera(_ dt: Float) {

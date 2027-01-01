@@ -29,9 +29,13 @@ struct RenderWeightTests {
         }
     }
 
-    /// いちばん重い、灯りが点いた汚れた部屋で数える。2026-12-31 の時点で、綿ぼこりを除いて502個、ぜんぶで44万枚
-    @Test func 部屋全体の重さは上限まで() {
-        let stage = stage(hour: 22, dirtiness: 0.6), room = weight(stage.root), dust = weight(stage.grains.root)
+    /// いちばん重い、灯りが点いた汚れた部屋で数える。2026-12-31 の時点で、綿ぼこりを除いて498個、ぜんぶで46万枚（うち猫が4万4千枚）
+    @Test func 部屋全体の重さは上限まで() async {
+        let stage = stage(hour: 22, dirtiness: 0.6)
+        await stage.cat.prepare()
+        stage.settle()
+        let room = weight(stage.root), dust = weight(stage.grains.root), cat = weight(stage.cat.entity)
+        #expect(cat.triangles > 0, "猫が出ていないと、部屋の重さを軽く見てしまう")
         #expect(room.parts - dust.parts <= 600)
         #expect(dust.parts <= 500)
         #expect(room.triangles <= 500_000)

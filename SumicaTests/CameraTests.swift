@@ -42,6 +42,34 @@ struct CameraTests {
         #expect(SidePanel.width(in: CGSize(width: 640, height: 600)) == 0)
     }
 
+    // MARK: - 猫に寄る
+
+    @Test(arguments: RoomLayout.Preset.allCases)
+    func 猫に寄ると家具の陰にならない向きから映る(preset: RoomLayout.Preset) {
+        let stage = RoomStage(layout: preset.layout)
+        stage.setViewSize(CGSize(width: 393, height: 852), sidePanel: 0)
+        stage.showLive()
+        for kind in stage.model.zones.keys.sorted(by: { $0.rawValue < $1.rawValue }) {
+            stage.sendCat(to: kind)
+            let before = stage.rig.goal.yaw
+            stage.move(to: .cat, animated: false)
+            #expect(stage.hiddenSpots(yaw: stage.rig.goal.yaw, pitch: stage.rig.goal.pitch) == 0, "\(preset) \(kind)")
+            // 離れると、寄る前の向きへ戻る
+            stage.move(to: .overview, animated: false)
+            #expect(abs(stage.rig.goal.yaw - before) < 0.001, "\(preset) \(kind)")
+        }
+    }
+
+    @Test func 猫に寄っている間に回した向きは離れても残る() {
+        let stage = stage(turnedBy: 0)
+        stage.move(to: .cat, animated: false)
+        stage.orbit(by: CGSize(width: -100, height: 0))
+        let turned = stage.rig.goal.yaw
+        stage.endOrbit(velocity: .zero)
+        stage.move(to: .overview, animated: false)
+        #expect(abs(stage.rig.goal.yaw - turned) < 0.001)
+    }
+
     // MARK: - 部屋とガレージの行き来
 
     /// 部屋の側で `turn` だけ回してから、ガレージへ移る

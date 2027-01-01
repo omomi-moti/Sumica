@@ -27,14 +27,6 @@ extension RoomStage {
         ]
     }
 
-    static func heartMesh(_ kit: Kit) -> MeshResource {
-        var heart = Path()
-        heart.move(to: CGPoint(x: 0, y: -0.42))
-        heart.addCurve(to: CGPoint(x: 0, y: 0.26), control1: CGPoint(x: -0.78, y: 0.10), control2: CGPoint(x: -0.36, y: 0.66))
-        heart.addCurve(to: CGPoint(x: 0, y: -0.42), control1: CGPoint(x: 0.36, y: 0.66), control2: CGPoint(x: 0.78, y: 0.10))
-        return kit.extrude(heart, depth: 0.06)
-    }
-
     func burst(_ kind: AreaKind, in area: ZoneModel) {
         for flake in flakes where flake.kind == kind { grains[flake.index].scale = 0 }
         flakes.removeAll { $0.kind == kind }

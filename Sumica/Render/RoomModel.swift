@@ -66,6 +66,11 @@ final class RoomModel {
     private(set) var zones: [AreaKind: ZoneModel] = [:]
     private(set) var walls: [Wall] = []
     let partitions = Entity()
+    /// 低い間仕切りが立つ所
+    private(set) var fences: [FloorRect] = []
+    private static let fenceHeight: Float = 0.42
+    /// 床に立つ物の、足元の高さ
+    static let floorHeight: Float = 0.02
     private(set) var furniture: [Furniture] = []
     private var shellLamps: [Lamp] = []
     private var layout: RoomLayout
@@ -179,6 +184,12 @@ final class RoomModel {
     /// その位置に家具の面があれば、いちばん高いものを返す
     func surfaceHeight(_ x: Float, _ z: Float) -> Float? {
         furniture.compactMap { $0.surfaceHeight(x, z) }.max()
+    }
+
+    /// 床・家具・間仕切りのうち、その位置でいちばん上に見える面の高さ
+    func top(_ x: Float, _ z: Float) -> Float {
+        let fence = fences.contains { $0.contains(x, z) } ? Self.fenceHeight : 0
+        return furniture.reduce(max(Self.floorHeight, fence)) { max($0, $1.obstacleHeight(x, z) ?? 0) }
     }
 
     /// 道具の頭を置いても、どの家具にもめり込まない高さ
@@ -435,8 +446,9 @@ final class RoomModel {
     }
 
     private func partition(_ a: SIMD2<Float>, _ b: SIMD2<Float>) {
-        let h: Float = 0.42, t: Float = 0.07
+        let h = Self.fenceHeight, t: Float = 0.07
         let center = (a + b) / 2, delta = simd_abs(b - a)
+        fences.append(FloorRect(minX: min(a.x, b.x) - t / 2, maxX: max(a.x, b.x) + t / 2, minZ: min(a.y, b.y) - t / 2, maxZ: max(a.y, b.y) + t / 2))
         kit.box([delta.x + t, h, delta.y + t], Palette.plaster, at: [center.x, h / 2, center.y], r: 0.008, in: partitions)
         // 上に木の笠木を載せ、壁と違う物だと分かるようにする
         kit.box([delta.x + t + 0.014, 0.022, delta.y + t + 0.014], Palette.oak, at: [center.x, h + 0.008, center.y], r: 0.007, .wood, in: partitions)

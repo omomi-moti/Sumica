@@ -16,6 +16,7 @@ struct RoomCard: View {
             case .away(let until): AwayCard(until: until) { model.endAway() }
             case .resting: resting
             case .focus(let kind): FocusCard(model: model, kind: kind)
+            case .cat(let isPlaying): CatCard(model: model, isPlaying: isPlaying)
             }
         }
         .transition(.blurReplace.combined(with: .scale(0.96, anchor: .bottom)))
@@ -182,5 +183,34 @@ private struct FocusCard: View {
         }
         .cardSurface()
         .animation(.snappy, value: model.wipeProgress > 0.01)
+    }
+}
+
+/// 猫のそばにいるとき
+private struct CatCard: View {
+    let model: RoomViewModel
+    let isPlaying: Bool
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(isPlaying ? Copy.playTitle : Copy.petTitle).font(.ui(20))
+                Text(!isPlaying ? Copy.petHint : reduceMotion ? Copy.calmPlayHint : Copy.playHint).font(.ui(14)).opacity(0.8)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            ButtonRow {
+                if isPlaying {
+                    Button(Copy.putAway) { model.putWandAway() }.buttonStyle(SoftButtonStyle())
+                } else {
+                    Button(Copy.takeOutWand) { model.takeOutWand() }.buttonStyle(WarmButtonStyle())
+                    Button(Copy.back) { model.leaveFocus() }
+                        .buttonStyle(SoftButtonStyle())
+                        .frame(maxWidth: typeSize.isAccessibilitySize ? .infinity : 100)
+                }
+            }
+        }
+        .cardSurface()
     }
 }

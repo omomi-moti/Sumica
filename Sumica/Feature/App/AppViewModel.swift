@@ -53,7 +53,7 @@ final class AppViewModel {
         let roomStore = try RoomStore(repository: rooms, settings: settings, clock: clock)
         let garageStore = try GarageStore(repository: garages, settings: settings, clock: clock)
         let notifications = NotificationService(room: roomStore, garage: garageStore, settings: settings, clock: clock)
-        let stage = RoomStage(layout: roomStore.layout)
+        let stage = RoomStage(layout: roomStore.layout, catKind: settings.cat)
         self.clock = clock
         self.settings = settings
         self.roomStore = roomStore
@@ -66,7 +66,7 @@ final class AppViewModel {
         garage = GarageViewModel(garage: garageStore, settings: settings, notifications: notifications, clock: clock, stage: stage)
         cleaning = CleaningViewModel(room: roomStore, settings: settings, clock: clock, stage: stage, sound: sound)
         timeTravel = TimeTravelViewModel(clock: clock)
-        remodel = RemodelViewModel(room: roomStore, stage: stage)
+        remodel = RemodelViewModel(room: roomStore, settings: settings, stage: stage)
         screen = roomStore.hasRoom ? .room : .onboarding
 
         roomStore.onSaveFailed = { [weak self] in self?.isSaveFailed = true }
@@ -200,6 +200,8 @@ final class AppViewModel {
         remodel.end()
         stage.move(to: .overview, over: 0.7)
         show(.room)
+        // 猫だけを替えたときは、記録が変わらない
+        widgets.update()
     }
 
     private func saveRemodel() {
@@ -224,7 +226,7 @@ final class AppViewModel {
     private func keepWidgetsCurrent() {
         widgets.isCalm = { [weak self] in
             guard let self else { return false }
-            return isActive && isLaunchOver && showsTabs && sheet == nil && !stage.isBusy
+            return isActive && isLaunchOver && showsTabs && sheet == nil && !stage.isBusy && !room.isWithCat
         }
         func followed(_ notify: @escaping () -> Void) -> () -> Void {
             { [widgets] in
@@ -323,8 +325,22 @@ final class AppViewModel {
             return
         }
         if stage.isInGarage { return }
-        if screen != .onboarding, stage.petCat(at: point) { return }
+        if screen == .room, room.isPlaying {
+            stage.moveWand(to: point)
+            return stage.releaseWand()
+        }
+        if screen != .onboarding, stage.petCat(at: point) {
+            if screen == .room { room.meetCat() }
+            return
+        }
+        if screen == .room, room.isWithCat { return room.leaveFocus() }
         if let kind = stage.area(at: point) { tap(kind) } else if screen == .room { room.tapOutside() }
+    }
+
+    /// 指で触れない人のための、同じ意味の操作
+    func tapCat() {
+        stage.petCat()
+        room.meetCat()
     }
 
     func tap(_ kind: AreaKind) {

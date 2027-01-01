@@ -124,6 +124,16 @@ enum Copy {
     static let back = "戻る"
     static func wiped(_ kind: AreaKind) -> String { "\(kind.displayName)が、きれいになりましたね" }
 
+    // MARK: - 猫のそばにいるとき
+
+    static let petTitle = "なでてみてください"
+    static let petHint = "なで続けると、おなかを見せてくれます"
+    static let playTitle = "指で動かしてみてください"
+    static let playHint = "止めて待つと、飛びついてきます"
+    /// 「視差効果を減らす」がオンのとき
+    static let calmPlayHint = "猫が、目で追いかけてくれます"
+    static let takeOutWand = "猫じゃらしで遊ぶ"
+
     // MARK: - 掃除中
 
     static func cleaning(_ kind: AreaKind) -> String { "\(kind.displayName)をお掃除中" }
@@ -255,12 +265,43 @@ enum Copy {
     static let complete = "完了"
     static let furnitureTab = "家具"
     static let zonesTab = "間取り"
+    static let catTab = "猫"
     static let furnitureHint = "家具は指で動かせます。\n床をなぞって見回せます。"
     static let selectedHint = "2本の指でひねると、向きが変わります"
     static let zonesHint = "場所を別の場所に重ねると、入れ替わります"
     static func swapHint(_ name: String) -> String { "離すと「\(name)」と入れ替わります" }
     static func swapAction(_ name: String) -> String { "\(name)と入れ替える" }
     static let zoneHint = "黄色い角を引くと、隣の場所も一緒に動きます"
+    static let catHint = "好きな猫を選んでみてください。\n床をなぞって見回せます。"
+    static func cat(_ kind: CatKind) -> String {
+        switch kind {
+        case .grayWhite: "灰白ハチワレ"
+        case .white: "白"
+        case .black: "黒"
+        case .orange: "茶トラ"
+        case .brownTabby: "キジトラ"
+        case .silverTabby: "サバトラ"
+        case .calico: "三毛"
+        case .tortoiseshell: "サビ"
+        case .tuxedo: "黒白ハチワレ"
+        case .siamese: "シャム"
+        }
+    }
+    /// 選んだ猫の性格。中身は `CatNature` にそろえる
+    static func catNature(_ kind: CatKind) -> String {
+        switch kind {
+        case .grayWhite: "おだやかで、なでられるのが好きです"
+        case .white: "用心深く、じっくりねらって飛びつきます"
+        case .black: "人懐こくて、よくこちらを見ます"
+        case .orange: "甘えんぼうで、すぐにおなかを見せます"
+        case .brownTabby: "とても元気で、夜によく走り回ります"
+        case .silverTabby: "慎重で、よくねらってから飛びつきます"
+        case .calico: "気まぐれで、なかなかおなかを見せません"
+        case .tortoiseshell: "落ち着いていて、夜も静かに過ごします"
+        case .tuxedo: "遊び好きで、すぐに飛びつきます"
+        case .siamese: "甘えんぼうで、夜は元気に走り回ります"
+        }
+    }
     static let rotate = "回す"
     static let putAway = "しまう"
     static let deselect = "選ぶのをやめる"
@@ -273,6 +314,7 @@ enum Copy {
     // MARK: - 読み上げだけで使う言葉
 
     static func areaLabel(_ kind: AreaKind, elapsed: String) -> String { "\(kind.displayName)、最後のお掃除は\(elapsed)" }
+    static let catLabel = "猫"
     static func instruments(_ count: Int) -> String { "楽器が\(count)つ鳴っています" }
     static func place(_ name: String) -> String { "\(name)を置く" }
     static func choose(_ name: String, from count: Int) -> String { "\(name)、\(count)種類から選ぶ" }
