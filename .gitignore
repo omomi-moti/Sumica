@@ -63,3 +63,11 @@ fastlane/test_output
 
 # Cloudflare（wrangler の作業用）
 .wrangler/
+
+# サーバー（server/）
+node_modules/
+# 手元用の鍵。絶対にコミットしない
+.dev.vars*
+.env*
+# wrangler types が設定から作る
+worker-configuration.d.ts

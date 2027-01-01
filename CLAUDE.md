@@ -26,7 +26,26 @@ xcodebuild test -project Sumica.xcodeproj -scheme Sumica -destination 'platform=
 
 `name=iPhone 17` が見つからない場合は `xcrun simctl list devices available` で実在するシミュレータに置き換える（destination の形式は変えない）。
 
-push 前にテストが通ること。GitHub Actions で同じテストが走る。
+サーバーは `server/` で実行する（Node.js 26）。
+
+```bash
+# 最初と、package-lock.json が変わったとき
+npm ci
+
+# 型の検査
+npm run typecheck
+
+# テスト
+npm test
+
+# 手元で動かす（http://localhost:8787/health）
+npm run dev
+
+# 試験用に公開する。--env dev のない wrangler deploy は本番に出るので、使わない
+npm run deploy:dev
+```
+
+push 前にテストが通ること。GitHub Actions で同じテストが走る（サーバーのテストは `server/` を変えたときだけ）。
 
 ## ディレクトリ構成
 
@@ -36,7 +55,7 @@ push 前にテストが通ること。GitHub Actions で同じテストが走る
 - `Feature/` 画面ごとに View と ViewModel を1組ずつ（`Room/` など）
 - `Shared/` 通知・音・振動・文言
 - `SumicaWidget/` ホーム画面のウィジェット（別のターゲット。アプリが書いた写しを読むだけ）
-- `server/` フレンド機能のサーバー（Cloudflare Workers。まだない）。層は `routes` → `usecases` → `repositories` / `notifiers` の一方向（[docs/friends.md](docs/friends.md) §3）
+- `server/` フレンド機能のサーバー（Cloudflare Workers。いまは `/health` だけ）。層は `routes` → `usecases` → `repositories` / `notifiers` の一方向（[docs/friends.md](docs/friends.md) §3）
 
 依存は `Feature` → `Shared` → `Data` / `Render` → `Engine` の一方向。間の層を飛ばして使うのはよいが、逆向きには使わない。`Data/` と `Render/` は互いを知らない。
 `Data/` は永続化とその入出力、サーバーとの通信。`Shared/` はそれ以外の副作用。迷ったら聞く。

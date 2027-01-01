@@ -55,7 +55,7 @@
 
 ## フレンド機能
 
-まだ作っていない。設計は [friends.md](friends.md)、作業は GitHub の Issue。
+サーバーの土台（`/health` だけ）まで作った。設計は [friends.md](friends.md)、作業は GitHub の Issue。
 
 | 反復 | できること | 親 Issue | 終わったと言える条件 |
 |---|---|---|---|
