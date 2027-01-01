@@ -53,6 +53,21 @@
 
 ---
 
+## フレンド機能
+
+まだ作っていない。設計は [friends.md](friends.md)、作業は GitHub の Issue。
+
+| 反復 | できること | 親 Issue | 終わったと言える条件 |
+|---|---|---|---|
+| 1 | 通知が Workers から実機に届く | [#63](https://github.com/omomi-moti/Sumica/issues/63) | 公開した Worker から送った通知が、実機に届く |
+| 2 | サインインしてグループに入れる | [#64](https://github.com/omomi-moti/Sumica/issues/64) | 2台の実機で、コードを使って同じグループに入れる。アカウントを削除すると、サーバーに何も残らない |
+| 3 | なかまの様子が見える | [#65](https://github.com/omomi-moti/Sumica/issues/65) | 片方で掃除を終えると、もう片方に見え、24時間で消える |
+| 4 | スタンプを送り合える | [#66](https://github.com/omomi-moti/Sumica/issues/66) | 続けて押しても1時間に1回しか届かず、通知を切った人には送られない |
+
+**1 は関門。** 届かなければ、2 へ進まずに送り方を決め直す。入り口は 4 の最後まで閉じておき、途中の版を公開しても見えず、通信もしない。
+
+---
+
 ## 移したあとの候補
 
 順番は [retention-research.md](retention-research.md) §1 の「入れる順番」に従う。どれも spec とぶつかる所があるので、先にどちらを取るかを決める（同 §4）。
@@ -93,6 +108,7 @@
 | 14 | 2D 版 | 作らない |
 | 15 | Bundle ID | `io.omomi-moti.sumica`。App Store Connect に一度上げると変えられない |
 | 16 | 公開 | App Store で、日本だけに無料で出す。名前は「Sumica」のまま（[spec.md](spec.md) §1.4、§1.6） |
+| 17 | フレンド機能 | 招待制の小さなグループとスタンプ。見せるのは掃除とごみ出しだけで、汚れ具合は見せない（[friends.md](friends.md) §1） |
 
 ---
 
@@ -104,3 +120,6 @@
 | 2 | 最初の7日間は毎朝1通（[spec.md](spec.md) §5.1）とあるが、問いは3通で止まるので、開かない人には3通しか届かない | 移したあとの候補 1 と一緒に |
 | 3 | 3通で止まったあと、どう呼び戻すか | 同上 |
 | 4 | 実機での 3D の重さ | 実機に入れてから測る |
+| 5 | Workers から APNs へ通知が届くか | 反復1（[#69](https://github.com/omomi-moti/Sumica/issues/69)） |
+| 6 | 電気通信事業の届け出が要るか | 反復4の前。総合通信局に確かめる |
+| 7 | スタンプ4種類の絵と言葉 | 作るとき（[#78](https://github.com/omomi-moti/Sumica/issues/78)）。案は [friends.md](friends.md) §3 |

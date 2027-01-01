@@ -1,6 +1,6 @@
 # アーキテクチャ上の決定
 
-**なぜそうするか** を書く。何を作るかは [spec.md](spec.md)、データと関数の定義は [domain-model.md](domain-model.md)、行動ルールは [CLAUDE.md](../CLAUDE.md)。
+**なぜそうするか** を書く。何を作るかは [spec.md](spec.md)、データと関数の定義は [domain-model.md](domain-model.md)、行動ルールは [CLAUDE.md](../CLAUDE.md)。フレンド機能のサーバーは [friends.md](friends.md)。
 
 実装しながら変わりうる。変わったらこのファイルを更新する。
 
@@ -56,7 +56,7 @@
 | テスト | Swift Testing | 対象が純粋関数なので `@Test(arguments:)` で境界値を表として渡せる。XCTest だと同じことをループで書くことになる |
 | **アプリに入る依存** | **ゼロ** | 描画・永続化・通知・テストがすべて標準フレームワークで揃っており、入れる候補が存在しない |
 
-「依存ゼロ」は**アプリバイナリに入るもの**の話。開発ツールは別枠（§6）。依存を減らすこと自体が目的ではなく、必要が生じていないだけ。
+「依存ゼロ」は**アプリバイナリに入るもの**の話。開発ツールは別枠（§6）。サーバー（`server/`、まだない）も別枠で、Hono と Drizzle を使う。選んだ理由と、比べた候補は [friends.md](friends.md) §3 にある。依存を減らすこと自体が目的ではなく、必要が生じていないだけ。
 
 ### 2.1 デプロイメントターゲット
 
@@ -363,6 +363,14 @@ flowchart LR
 - `SettingsStore` は1つずつ独立した値しか持たないので、Repository を挟まない
 - 組み立てるのは `AppViewModel` の `init`。保存先だけは `SumicaApp` が選んで渡す。DI コンテナは使わない
 
+### サーバーとの通信（まだ作っていない）
+
+- フレンド機能の通信は `Data/` に置く。`FriendStore` が `FriendRepository`（protocol）だけを知り、`URLSession` を使うのは `RemoteFriendRepository` だけ。部屋やガレージの記録と同じ形にする
+- 理由: 使うのが Store だから。`Shared/` に置くと `Data/` から `Shared/` を呼ぶことになり、依存が逆向きになる
+- `FriendStore` は `RoomStore` を知らない。つなぐのは `AppViewModel`
+- **`usecases` を置くのはサーバーだけ。** アプリの側では ViewModel から Store への転送になるだけで、中身がない。サーバーの側には「だれに何を許すか」「いつまで待たせるか」の判断があり、HTTP の受け口（`routes`）にも表の読み書き（`repositories`）にも属さない。1か所に置けば、HTTP も D1 も通さずに読める
+- 詳しくは [friends.md](friends.md) §3・§4
+
 ### どの ViewModel が何を使うか
 
 | ViewModel | RoomStore | GarageStore | SettingsStore | AppClock | NotificationService | RoomStage（3D） |
@@ -436,7 +444,7 @@ flowchart LR
 
 ### 足さないもの
 
-UseCase/Interactor 層（中身が転送だけになる）、Coordinator/Router（`AppViewModel` で足りる）、Mapper/DTO（サーバがない）、アーキテクチャライブラリ（依存ゼロ方針と衝突）。
+UseCase/Interactor 層（アプリでは中身が転送だけになる。サーバーには置く。上の「サーバーとの通信」）、Coordinator/Router（`AppViewModel` で足りる）、Mapper/DTO（保存する形と使う形が同じ。フレンド機能でも、サーバーの返事を `Engine/` の値型でそのまま受ける）、アーキテクチャライブラリ（依存ゼロ方針と衝突）。
 
 ---
 

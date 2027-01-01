@@ -36,25 +36,28 @@ push 前にテストが通ること。GitHub Actions で同じテストが走る
 - `Feature/` 画面ごとに View と ViewModel を1組ずつ（`Room/` など）
 - `Shared/` 通知・音・振動・文言
 - `SumicaWidget/` ホーム画面のウィジェット（別のターゲット。アプリが書いた写しを読むだけ）
+- `server/` フレンド機能のサーバー（Cloudflare Workers。まだない）。層は `routes` → `usecases` → `repositories` / `notifiers` の一方向（[docs/friends.md](docs/friends.md) §3）
 
 依存は `Feature` → `Shared` → `Data` / `Render` → `Engine` の一方向。間の層を飛ばして使うのはよいが、逆向きには使わない。`Data/` と `Render/` は互いを知らない。
-`Data/` は永続化とその入出力、`Shared/` はそれ以外の副作用。迷ったら聞く。
+`Data/` は永続化とその入出力、サーバーとの通信。`Shared/` はそれ以外の副作用。迷ったら聞く。
 
 配置のルール:
 
 - **IMPORTANT: `Engine/` 内の関数は `Date()` を呼ばない。現在時刻は必ず引数で受け取る。** 記録に使う時刻は `AppClock` から受け取る。テストでも `Date()` ではなく固定日時（`SumicaTests/Support.swift` の `noon`）を使う。
 - テストはタイムゾーンに依存させない。手元は JST、CI は UTC で走る。
 - 汚れ・通知・ごみの日の計算は `Engine/` に置く。View・ViewModel・描画層に書かない。
-- 画面と通知の文言は `Shared/Copy.swift` に集める。
+- 画面と通知の文言は `Shared/Copy.swift` に集める。サーバーが作る通知の文だけは `server/src/copy.ts` に置く。
 - 運用しながら変える値は `Engine/Tuning.swift` に置く。
 - 区画は**長方形のみ**。1部屋あたり最大6区画。最小タップ領域は 44pt 四方以上。
 - 保存する項目を足すときは、`init(from:)` に `?? 既定値` で足す。`init(from:)` のない部屋の記録には Optional で足す。守らないと以前の記録を読めなくなる（[docs/architecture.md](docs/architecture.md) §5）。
+- サーバーでも、現在時刻は `routes` で1度だけ読み、`usecases` と `repositories` には引数で渡す。
 
 ## ドキュメント
 
 - [docs/spec.md](docs/spec.md) — 何を作るか（背景・方針・画面・通知）
 - [docs/domain-model.md](docs/domain-model.md) — データと計算の定義。実装と同期が要る
 - [docs/architecture.md](docs/architecture.md) — なぜそうするか（技術選定・層構成・テスト方針）
+- [docs/friends.md](docs/friends.md) — フレンド機能の設計（まだ作っていない）。サーバーと通信はここを先に読む
 - [docs/music.md](docs/music.md) — 楽器の録音の出どころとライセンス、曲の作り方
 - [docs/roadmap.md](docs/roadmap.md) — 進め方と未決事項。最も早く古くなる
 - [docs/hypotheses.md](docs/hypotheses.md)・[docs/retention-research.md](docs/retention-research.md) — 何を根拠に入れたか、何を見送ったか
@@ -63,7 +66,8 @@ push 前にテストが通ること。GitHub Actions で同じテストが走る
 
 ## 制約
 
-依存ライブラリを追加しない（開発ツールを除く）。必要だと判断した場合は追加せず提案する。
+iOS アプリに依存ライブラリを追加しない（開発ツールを除く）。サーバー（`server/`）で使うのは Hono と Drizzle だけ（開発ツールを除く）。ほかに必要だと判断した場合は追加せず提案する。
+鍵・トークン・Apple のチーム ID は、リポジトリにも Issue にも書かない。サーバーの鍵は Cloudflare の secret に入れる。
 
 ## Git
 
